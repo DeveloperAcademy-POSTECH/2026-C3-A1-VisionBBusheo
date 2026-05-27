@@ -1,10 +1,3 @@
-//
-//  ContentView.swift
-//  OVO
-//
-//  Created by 김한슬 on 5/27/26.
-//
-
 import SwiftUI
 import RealityKit
 import RealityKitContent
