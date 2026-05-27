@@ -1,26 +1,25 @@
-//
-//  ImmersiveView.swift
-//  OVO
-//
-//  Created by 김한슬 on 5/27/26.
-//
-
 import SwiftUI
 import RealityKit
-import RealityKitContent
 
 struct ImmersiveView: View {
 
+    @Environment(AppModel.self) private var appModel
+    @State private var sceneCoordinator = RealitySceneCoordinator()
+
     var body: some View {
         RealityView { content in
-            // Add the initial RealityKit content
-            if let immersiveContentEntity = try? await Entity(named: "Immersive", in: realityKitContentBundle) {
-                content.add(immersiveContentEntity)
-
-                // Put skybox here.  See example in World project available at
-                // https://developer.apple.com/
-            }
+            await sceneCoordinator.setup(
+                content: content,
+                appModel: appModel
+            )
         }
+        .gesture(
+            SpatialTapGesture()
+                .targetedToAnyEntity()
+                .onEnded { event in
+                    sceneCoordinator.handleTap(on: event.entity)
+                }
+        )
     }
 }
 
