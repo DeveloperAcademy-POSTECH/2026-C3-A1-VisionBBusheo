@@ -1,10 +1,3 @@
----
-name: PR Template
-about: 비전 뿌셔의 피알 템플릿입니다.
-title: "[태그(소문자)/#이슈번호] PR 제목"
-labels: ''
-assignees: ''
----
 <!-- PR 제목의 컨벤션은 "[태그(소문자)/#이슈번호] PR 제목" 입니다!  -->
 <!-- 작업 태그를 label로 꼭 달아주세요! 본인을 assignees로 추가해주세요! -->
 
