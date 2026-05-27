@@ -131,6 +131,9 @@ iOSInjectionProject/
 *.xcconfig
 .build/*
 
+# Reality Composer Pro user data
+*.rcuserdata
+
 
 # End of https://www.toptal.com/developers/gitignore/api/xcode,macos,swift,swiftpackagemanager,cocoapods
 temp_auto_push.bat
