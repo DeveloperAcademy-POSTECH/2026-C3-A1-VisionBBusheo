@@ -7,11 +7,17 @@ struct ImmersiveView: View {
     @State private var sceneCoordinator = RealitySceneCoordinator()
 
     var body: some View {
-        RealityView { content in
+        RealityView { content, attachments in
             await sceneCoordinator.setup(
                 content: content,
-                appModel: appModel
+                appModel: appModel,
+                attachments: attachments
             )
+        } attachments: {
+            Attachment(id: "control") {
+                ControlPanelView()
+                    .environment(appModel)
+            }
         }
         .gesture(
             SpatialTapGesture()
