@@ -1,0 +1,69 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "Reality Composer Pro Version 2.0 (494.60.2)"
+    }
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root"
+{
+    def Xform "DirectionalLight" (
+        customData = {
+            float3 rotationEulerHint = (-0.5713002, -1.1536027, -3.677515e-7)
+        }
+    )
+    {
+        quatf xformOp:orient = (0.8042458, -0.23619236, -0.52324736, -0.15366831)
+        float3 xformOp:translate = (-3.9257946, 1.1016777, 1.6141236)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 1200
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
+    }
+
+    def "mixed_house" (
+        active = true
+        prepend references = @mixed_house.usdc@
+    )
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (0.01, 0.01, 0.01)
+        double3 xformOp:translate = (0, -4.76837158203125e-7, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Xform "DirectionalLight_1" (
+        customData = {
+            float3 rotationEulerHint = (-0.5713002, -1.1536027, -3.677515e-7)
+        }
+    )
+    {
+        float2 ui:nodegraph:node:pos = (20, 20)
+        int ui:nodegraph:node:stackingOrder = 1
+        quatf xformOp:orient = (0.8042458, -0.23619233, -0.52324736, -0.1536683)
+        float3 xformOp:scale = (0.99999994, 0.9999998, 0.99999994)
+        float3 xformOp:translate = (-3.9257946, 1.1016777, 1.6141236)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 800
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
+    }
+}
+

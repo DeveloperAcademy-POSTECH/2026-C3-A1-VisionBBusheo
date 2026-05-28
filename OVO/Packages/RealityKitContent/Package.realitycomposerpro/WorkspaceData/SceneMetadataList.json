@@ -1,4 +1,84 @@
 {
+  "01E4F8B2-186E-477C-8E69-A153B89274FB" : {
+    "objectMetadataList" : [
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "Tree_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "log"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "Subdivision_Surface"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "House"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Materials"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "Tree_02_1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
   "0A9B4653-B11E-4D6A-850E-C6FCB621626C" : {
     "objectMetadataList" : [
       [
@@ -40,10 +120,52 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "GridMaterial"
+        "SkyDome_1"
       ],
       {
-        "isExpanded" : true,
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkyDome",
+        "Dome_01"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkySphere"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkyDome"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkySphere_1"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
         "isLocked" : false
       },
       [
@@ -58,7 +180,36 @@
       },
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "DirectionalLight"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "Material"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkyDome",
+        "Looks"
       ],
       {
         "isExpanded" : true,
@@ -87,8 +238,28 @@
       }
     ]
   },
+  "B84D3CCF-53EB-4F39-8378-5C9538E9E619" : {
+    "objectMetadataList" : [
+      [
+        "B84D3CCF-53EB-4F39-8378-5C9538E9E619",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
   "CB766F92-EE55-4A63-9401-E7B8C009764D" : {
     "objectMetadataList" : [
+      [
+        "CB766F92-EE55-4A63-9401-E7B8C009764D",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
       [
         "CB766F92-EE55-4A63-9401-E7B8C009764D",
         "Root",
@@ -97,10 +268,52 @@
       {
         "isExpanded" : true,
         "isLocked" : false
+      }
+    ]
+  },
+  "D0D69C97-1AEC-4720-93F9-1092649394A9" : {
+    "objectMetadataList" : [
+      [
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
+        "Root",
+        "Full_house",
+        "Tree_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
       },
       [
-        "CB766F92-EE55-4A63-9401-E7B8C009764D",
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
+        "Root",
+        "Full_house"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
+        "Root",
+        "Materials"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
+        "Root",
+        "Full_house",
+        "Tree_02_1"
       ],
       {
         "isExpanded" : true,
@@ -117,7 +330,9 @@
     "objectMetadataList" : [
       [
         "D66134B1-3681-4A8E-AFE5-29F257229F3B",
-        "Root"
+        "Root",
+        "GridMaterial",
+        "GridMaterial"
       ],
       {
         "isExpanded" : true,
@@ -125,9 +340,59 @@
       },
       [
         "D66134B1-3681-4A8E-AFE5-29F257229F3B",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "F7F040CA-EB75-443A-9927-420F7BBD908A" : {
+    "objectMetadataList" : [
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "GridMaterial",
-        "GridMaterial"
+        "SkySphere"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "SkyDome"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "SkySphere",
+        "SkySphere_mat"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "SkyDome",
+        "Looks"
       ],
       {
         "isExpanded" : true,

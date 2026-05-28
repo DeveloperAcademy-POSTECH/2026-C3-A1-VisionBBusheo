@@ -4,16 +4,24 @@
     "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Immersive.usda" : "65F6F990-A780-4474-B78B-572E0E4E273D",
     "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Scene.usda" : "0A9B4653-B11E-4D6A-850E-C6FCB621626C",
     "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Untitled Scene.usda" : "D560BB77-AAF3-4BDE-B7C4-989332A4688B",
+    "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Untitled%20Scene.usda" : "F7F040CA-EB75-443A-9927-420F7BBD908A",
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/07_full_house.usdc" : "01E4F8B2-186E-477C-8E69-A153B89274FB",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Cha_02.usdc" : "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/GridMaterial.usda" : "66168B71-AB05-424E-8B6C-D33D6E61B08F",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Immersive.usda" : "AF09ED6F-1707-48FD-8720-65B998362C09",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Scene.usda" : "D66134B1-3681-4A8E-AFE5-29F257229F3B",
-    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/character.usdc" : "503BC1B1-E8AA-4B1D-BC27-BE52A1CB6743"
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/character.usdc" : "503BC1B1-E8AA-4B1D-BC27-BE52A1CB6743",
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/full_house.usdc" : "D0D69C97-1AEC-4720-93F9-1092649394A9",
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/mixed.usda" : "B84D3CCF-53EB-4F39-8378-5C9538E9E619"
   },
   "projectID" : 4290223452541751757,
   "uuidToIntID" : {
+    "01E4F8B2-186E-477C-8E69-A153B89274FB" : -561171365714516428,
     "503BC1B1-E8AA-4B1D-BC27-BE52A1CB6743" : 7063367899512226805,
     "AF09ED6F-1707-48FD-8720-65B998362C09" : -5263738169047835012,
-    "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB" : -6222584459472850694
+    "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB" : -6222584459472850694,
+    "B84D3CCF-53EB-4F39-8378-5C9538E9E619" : -7252442058336514221,
+    "D0D69C97-1AEC-4720-93F9-1092649394A9" : -4781302577463155608,
+    "F7F040CA-EB75-443A-9927-420F7BBD908A" : -4563392583055846485
   }
 }
