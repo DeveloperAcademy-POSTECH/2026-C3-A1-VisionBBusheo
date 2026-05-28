@@ -1,0 +1,109 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "Reality Composer Pro Version 2.0 (494.60.2)"
+    }
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root"
+{
+    def "full_house" (
+        active = true
+        prepend references = @full_house.usdc@
+    )
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (0.01, 0.01, 0.01)
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def "full_sign" (
+        active = true
+        customData = {
+            float3 rotationEulerHint = (0, -1.1694186, 0)
+        }
+        prepend references = @full_sign.usdc@
+    )
+    {
+        quatf xformOp:orient = (0.83387256, 0, -0.551957, 0)
+        float3 xformOp:scale = (0.01, 0.01, 0.01)
+        double3 xformOp:translate = (1.5552688837051392, 0.7349169254302979, -0.3983182907104492)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def Xform "DirectionalLight" (
+        customData = {
+            float3 rotationEulerHint = (-0.43895113, -0.7357124, -0.0000033767933)
+        }
+    )
+    {
+        quatf xformOp:orient = (0.91071683, -0.20315315, -0.35098895, -0.078296304)
+        float3 xformOp:translate = (-3.9257946, 2.7469895, 1.6141236)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 1000
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
+    }
+
+    def "SkyDome" (
+        active = true
+        prepend references = @SkyDome.usdz@
+    )
+    {
+        float3 xformOp:scale = (0.01, 0.01, 0.01)
+        float3 xformOp:translate = (0, -2.3290014, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        over "Looks"
+        {
+            over "GridMATSG"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+
+                over "GridMAT"
+                {
+                    color3f inputs:diffuseColor = (0, 0, 0)
+                }
+            }
+
+            over "GroundMATSG"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+
+                over "GroundMAT"
+                {
+                    color3f inputs:diffuseColor = (0.5687501, 0.88171244, 0.8141452) (
+                        colorSpace = "lin_srgb"
+                    )
+                }
+            }
+
+            over "DomeMATSG"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+
+                over "DomeMAT"
+                {
+                    color3f inputs:diffuseColor = (0.8117647, 0.9411765, 0.9137255) (
+                        colorSpace = "lin_srgb"
+                    )
+                }
+            }
+        }
+    }
+}
+
