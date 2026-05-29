@@ -28,13 +28,15 @@ final class CharacterController {
     // coordinator에서 캐릭터 연결
     func connect(
         to character: Entity,
-        content: RealityViewContent
+        content: RealityViewContent,
+        attachments: RealityViewAttachments // 추가
     ) {
         self.character = character
 
         setupCharacterRig(
             character: character,
-            content: content
+            content: content,
+            attachments: attachments
         )
     }
 
@@ -109,10 +111,18 @@ final class CharacterController {
 
     private func setupCharacterRig(
         character: Entity,
-        content: RealityViewContent
+        content: RealityViewContent,
+        attachments: RealityViewAttachments
     ) {
         // 1. 클릭용 control cube 생성 -> 섬으로 구현 시 coordinator에서 생성하게 되는 게 나을지도
         let controlCube = makeControlCube()
+        
+        // attachment
+        attachControlPanel(
+            to: controlCube,
+            attachments: attachments
+        )
+        
         content.add(controlCube)
 
         // 2. 공전용 중심축 (Orbit Pivot) 생성
@@ -183,8 +193,25 @@ final class CharacterController {
 
         return cube
     }
+    
+    // MARK: - View Attachment
+    private func attachControlPanel(
+        to controlCube: Entity,
+        attachments: RealityViewAttachments
 
+    ) {
+        guard let controlPanel = attachments.entity(for: "control") else {
+            print("attachment 못찾음")
+            return
+        }
 
+        controlPanel.position = [0.2, 0, 0] // 위치 다시?
+        controlCube.addChild(controlPanel)
+
+        print("attachment 완")
+
+    }
+    
     // MARK: - Bobbing Animation
 
     private func startBobbingAnimation(on bobbingPivot: Entity) {

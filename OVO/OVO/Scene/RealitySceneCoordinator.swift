@@ -17,7 +17,9 @@ final class RealitySceneCoordinator {
 
     func setup(
         content: RealityViewContent,
-        appModel: AppModel
+        appModel: AppModel,
+        attachments: RealityViewAttachments
+        
     ) async {
         // Hand Tracking 시작
         await handTrackingSystem.start()
@@ -40,7 +42,8 @@ final class RealitySceneCoordinator {
         // 캐릭터 컨트롤러와 캐릭터 연결
         characterController.connect(
             to: character,
-            content: content
+            content: content,
+            attachments: attachments
         )
 
         // 핸드 트래커와 연결 후 마커 배치
@@ -83,9 +86,11 @@ final class RealitySceneCoordinator {
             print("\(SceneConfig.immersiveSceneName) 씬을 불러오지 못했습니다.")
             return nil
         }
-
+        
         return scene
     }
+    
+
 
     // 접촉 이벤트 발생 시 캐릭터 컨트롤러에 해당 이벤트 전달
     private func handleInteractionEvent(_ event: CharacterInteractionEvent) {
