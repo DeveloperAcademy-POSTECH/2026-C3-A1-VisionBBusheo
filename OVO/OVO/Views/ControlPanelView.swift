@@ -4,11 +4,12 @@ import SwiftUI
 
 struct ControlPanelView: View {
     @Environment(AppModel.self) private var appmodel
+    @Environment(\.dismissWindow) var dismissWindow
     @Environment(\.openImmersiveSpace) var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) var dismissImmersiveSpace
     
     var body: some View {
-        VStack(spacing: 17) {
+        VStack(spacing: 50) {
             Toggle(isOn: Binding( // Fully로 진입해야 함
                     get: { appmodel.selectedMode == .full },
                     set: { appmodel.selectedMode = $0 ? .full : nil }
@@ -20,6 +21,7 @@ struct ControlPanelView: View {
                         if newMode == .full {
                             await dismissImmersiveSpace()
                             await openImmersiveSpace(id: appmodel.fullSpaceID)
+                            dismissWindow(id: "main")
                         } else {
                             await dismissImmersiveSpace()
                             await openImmersiveSpace(id: appmodel.immersiveSpaceID)
@@ -41,14 +43,14 @@ struct ControlPanelView: View {
                     Label("gear", systemImage: "gearshape.fill")
                 }
         } // VStack
+        .font(.system(size: 32)) // 32
         .toggleStyle(.button)
         .buttonStyle(.borderless)
         .labelStyle(.iconOnly)
-        .padding(12)
+        .padding(24) // 12
         .glassBackgroundEffect(in: .rect(cornerRadius: 50)) // toggle 뒷배경
     }
 }
-
 
 
 #Preview {

@@ -4,8 +4,9 @@
 import Foundation
 
 enum SceneConfig {
-    static let immersiveSceneName = "mixed" // Immersive / ovo
-    static let characterEntityName = "ovo" // character / Cha
+    static let immersiveSceneName = "mixed" // Immersive
+    static let characterEntityName = "ovo" // character
+    static let fullyImmersiveSignName = "full_sign"
 
     // 0.0 = 캐릭터 visualBounds의 중앙
     static let targetHeightOffsetRatio: Float = 0.0
@@ -26,6 +27,7 @@ enum SceneConfig {
     static let controlCubeSize: Float = 0.2
     static let orbitCenter: SIMD3<Float> = [0, 1.5, -1.5]
     static let orbitRadius: Float = 0.5
+    static let islandPosition:  SIMD3<Float> = [1.2, 0.5, -0.8] // 수정 필요
 
     // 캐릭터 스케일 -> 추후 캐릭터 수정 시 삭제 가능
     static let characterScale: SIMD3<Float> = [0.001, 0.001, 0.001]

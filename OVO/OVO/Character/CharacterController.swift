@@ -27,17 +27,17 @@ final class CharacterController {
 
     // coordinator에서 캐릭터 연결
     func connect(
-        to character: Entity,
+//        to character: Entity,
         content: RealityViewContent,
         attachments: RealityViewAttachments // 추가
     ) {
-        self.character = character
-
-        setupCharacterRig(
-            character: character,
-            content: content,
-            attachments: attachments
-        )
+//        self.character = character
+//
+//        setupCharacterRig(
+//            character: character,
+//            content: content,
+//            attachments: attachments
+//        )
     }
 
     // coordinator에서 전달받는 이벤트
