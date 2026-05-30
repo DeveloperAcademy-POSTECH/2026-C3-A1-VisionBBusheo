@@ -10,9 +10,10 @@
 
 def Xform "Root"
 {
+    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "AudioMixGroups", "BGM_01", "BGM_02", "ChannelAudio"]
     def "full_house" (
         active = true
-        prepend references = @full_house.usdc@
+        references = @full_house.usdc@
     )
     {
         quatf xformOp:orient = (1, 0, 0, 0)
@@ -24,14 +25,14 @@ def Xform "Root"
     def "full_sign" (
         active = true
         customData = {
-            float3 rotationEulerHint = (0, -1.1694186, 0)
+            float3 rotationEulerHint = (0, 2.5486872, 0)
         }
-        prepend references = @full_sign.usdc@
+        references = @full_sign.usdc@
     )
     {
-        quatf xformOp:orient = (0.83387256, 0, -0.551957, 0)
+        quatf xformOp:orient = (0.2921295, 0, 0.95637876, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (1.5552688837051392, 0.7349169254302979, -0.3983182907104492)
+        double3 xformOp:translate = (-1.0736122131347656, 0.7349169254302979, 2.208836317062378)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -41,7 +42,7 @@ def Xform "Root"
         }
     )
     {
-        quatf xformOp:orient = (0.91071683, -0.20315315, -0.35098895, -0.078296304)
+        quatf xformOp:orient = (0.91071683, -0.20315336, -0.35098884, -0.07829693)
         float3 xformOp:translate = (-3.9257946, 2.7469895, 1.6141236)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -58,7 +59,7 @@ def Xform "Root"
 
     def "SkyDome" (
         active = true
-        prepend references = @SkyDome.usdz@
+        references = @SkyDome.usdz@
     )
     {
         float3 xformOp:scale = (0.01, 0.01, 0.01)
@@ -103,6 +104,87 @@ def Xform "Root"
                     )
                 }
             }
+        }
+    }
+
+    def RealityKitComponent "AudioMixGroups"
+    {
+        uniform token info:id = "RealityKit.AudioMixGroups"
+
+        def RealityKitAudioMixGroup "MixGroup"
+        {
+            float gain = 0
+            bool mute = 0
+            float speed = 1
+        }
+    }
+
+    def Xform "BGM_01"
+    {
+        reorder nameChildren = ["AmbientAudio", "loop_sound_mp3"]
+        def RealityKitComponent "AmbientAudio"
+        {
+            uniform token info:id = "RealityKit.AmbientAudio"
+        }
+
+        def RealityKitAudioFile "loop_sound_mp3"
+        {
+            uniform asset file = @sound/loop_sound.mp3@
+            uniform bool shouldLoop = 0
+        }
+    }
+
+    def Xform "BGM_02"
+    {
+        reorder nameChildren = ["dbsound_avala_nature_landscape_trekking_246777_mp3", "AmbientAudio"]
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "AmbientAudio"
+        {
+            uniform token info:id = "RealityKit.AmbientAudio"
+        }
+
+        def RealityKitAudioFile "dbsound_avala_nature_landscape_trekking_246777_mp3"
+        {
+            uniform asset file = @sound/dbsound-avala-nature-landscape-trekking-246777.mp3@
+            uniform bool shouldLoop = 0
+        }
+    }
+
+    def Xform "ChannelAudio"
+    {
+        reorder nameChildren = ["ChannelAudio", "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"]
+        float3 xformOp:translate = (-4.4535427, 0.41407752, 3.9303503)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "ChannelAudio"
+        {
+            uniform token info:id = "RealityKit.ChannelAudio"
+        }
+
+        def RealityKitAudioFile "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
+        {
+            uniform asset file = @sound/creature/daviddumaisaudio-high-tech-spectral-creature-194036.mp3@
+            uniform bool shouldLoop = 0
+        }
+    }
+
+    def Xform "ChannelAudio2"
+    {
+        reorder nameChildren = ["ChannelAudio", "freesound_community_game_creature_90736_mp3"]
+        float3 xformOp:translate = (1.664124, 0.067254454, 2.789814)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "ChannelAudio"
+        {
+            uniform token info:id = "RealityKit.ChannelAudio"
+        }
+
+        def RealityKitAudioFile "freesound_community_game_creature_90736_mp3"
+        {
+            uniform asset file = @sound/creature/freesound_community-game-creature-90736.mp3@
+            uniform bool shouldLoop = 0
         }
     }
 }
