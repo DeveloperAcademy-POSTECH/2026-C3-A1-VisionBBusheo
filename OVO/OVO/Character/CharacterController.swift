@@ -7,7 +7,9 @@ final class CharacterController {
 
     // MARK: - Properties
 
-    private var character: Entity?
+    var character: Entity?
+    var rootEntity: Entity?
+    var motionRoot: Entity?
 
     private var currentState: CharacterState = .idle
 
@@ -28,15 +30,12 @@ final class CharacterController {
     // coordinator에서 캐릭터 연결
     func connect(
         to character: Entity,
-        content: RealityViewContent,
+        rootEntity: Entity,
+        motionRoot: Entity
     ) {
-//        self.character = character
-//
-//        setupCharacterRig(
-//            character: character,
-//            content: content,
-//            attachments: attachments
-//        )
+        self.character = character
+        self.rootEntity = rootEntity
+        self.motionRoot = motionRoot
     }
 
     // coordinator에서 전달받는 이벤트

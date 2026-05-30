@@ -41,12 +41,23 @@ final class RealitySceneCoordinator { // 연결해주려는
         guard let character = await loadCharacterEntity() else {
             return
         }
-        content.add(character)
+
+        let ovoRootEntity = Entity()
+        ovoRootEntity.name = SceneConfig.ovoRootEntityName
+        ovoRootEntity.position = SceneConfig.characterPosition
+
+        let motionRoot = Entity()
+        motionRoot.name = SceneConfig.motionRootName
+
+        content.add(ovoRootEntity)
+        ovoRootEntity.addChild(motionRoot)
+        motionRoot.addChild(character)
 
         // 캐릭터 컨트롤러와 캐릭터 연결
         characterController.connect(
             to: character,
-            content: content
+            rootEntity: ovoRootEntity,
+            motionRoot: motionRoot
         )
 
         // 핸드 트래커와 연결 후 마커 배치
@@ -130,7 +141,7 @@ final class RealitySceneCoordinator { // 연결해주려는
             )
 
             character.name = SceneConfig.characterEntityName
-            character.position = SceneConfig.characterPosition
+            character.position = .zero
             character.scale = SceneConfig.characterScale
 
             print("캐릭터 로드 성공:", character.name)
