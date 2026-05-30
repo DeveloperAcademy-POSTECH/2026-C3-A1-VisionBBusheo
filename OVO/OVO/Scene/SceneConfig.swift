@@ -25,8 +25,6 @@ enum SceneConfig {
     // 애니메이션 / 이동 설정
     static let ovoRootEntityName = "OVORootEntity"
     static let motionRootName = "MotionRoot"
-    static let controlCubeName = "control_cube"
-    static let controlCubeSize: Float = 0.2
     static let orbitCenter: SIMD3<Float> = [0, 1.5, -1.5]
     static let orbitRadius: Float = 0.5
     static let islandPosition:  SIMD3<Float> = [1.2, 0.5, -0.8] // 수정 필요
