@@ -32,12 +32,6 @@ struct PanelAttachmentView: View {
             immersiveScene.position = SceneConfig.islandPosition
             content.add(immersiveScene)
             
-            controller.connect(
-//                to: character,
-                content: content,
-                attachments: attachments
-            )
-            
             if let controlPanel = attachments.entity(for: "control") {
                 controlPanel.position = [0.33, 0, 0]
                     immersiveScene.addChild(controlPanel)

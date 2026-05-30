@@ -31,4 +31,46 @@ enum SceneConfig {
 
     // 캐릭터 스케일 -> 추후 캐릭터 수정 시 삭제 가능
     static let characterScale: SIMD3<Float> = [0.001, 0.001, 0.001]
+    static let characterPosition: SIMD3<Float> = [0, 0, -1.0]
+    
+    // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
+    static let characterPalmYOffset: Float = 0.08
+    
+    // 손바닥이 위를 향했다고 판단하는 기준
+    // palmUpDot은 손바닥 normal과 world up vector의 내적값
+    // 1.0에 가까울수록 위를 향함
+    static let palmUpDotEnterThreshold: Float = 0.65
+    static let palmUpDotExitThreshold: Float = 0.45
+
+    // 손가락이 벌어져 있는지 판단하는 기준
+    // 손가락 끝 사이 거리를 손바닥 너비로 나눈 값
+    static let fingerSpreadEnterThreshold: Float = 0.7
+    static let fingerSpreadExitThreshold: Float = 0.6
+
+    // 손가락이 실제로 곧게 펴졌는지
+    static let fingerStraightnessEnterThreshold: Float = 0.9
+    static let fingerStraightnessExitThreshold: Float = 0.8
+
+    // 엄지와 검지가 너무 붙어 있지 않은지 확인
+    static let thumbIndexSpreadEnterThreshold: Float = 0.5
+    static let thumbIndexSpreadExitThreshold: Float = 0.4
+
+    // 포즈가 이 시간 이상 유지되어야 최종 이벤트 발생
+    static let openPalmHoldDuration: TimeInterval = 3.0
+
+    // 포즈 디버그 로그 출력 간격
+    static let poseDebugLogInterval: TimeInterval = 3.0
+
+    // 포즈 디버그 마커
+    static let shouldShowPoseDebugMarkers = true
+    static let shouldPrintPoseDebugLog = true
+
+    static let palmCenterMarkerRadius: Float = 0.025
+    static let palmNormalMarkerRadius: Float = 0.018
+    static let palmNormalMarkerDistance: Float = 0.12
+
+    // 손바닥 normal 방향이 반대로 잡히면 true/false를 바꿔서 보정
+    // 테스트 중 palmUpDot이 손바닥 위에서 -값으로 나오면 해당 손 값을 반대로 바꾸면 됨
+    static let flipPalmNormalForLeftHand = false
+    static let flipPalmNormalForRightHand = true
 }

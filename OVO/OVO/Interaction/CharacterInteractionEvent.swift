@@ -4,6 +4,6 @@
 enum CharacterInteractionEvent {
     case touchBegan(hand: HandSide)
     case touchEnded(hand: HandSide)
-    // TODO: 손 위로 올라오는 로직 구현
-    case openPalmUpDetected(hand: HandSide)
+    // 손바닥 중심 좌표 전달
+    case openPalmUpDetected(hand: HandSide, palmPosition: SIMD3<Float>)
 }
