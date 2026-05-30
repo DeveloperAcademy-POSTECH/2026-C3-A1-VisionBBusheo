@@ -18,7 +18,7 @@ final class RealitySceneCoordinator { // 연결해주려는
 
     func setup(
         content: RealityViewContent,
-        appModel: AppModel,
+        appModel: AppModel
 //        attachments: RealityViewAttachments
         
     ) async {

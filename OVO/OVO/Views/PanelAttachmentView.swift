@@ -35,7 +35,9 @@ struct PanelAttachmentView: View {
             if let controlPanel = attachments.entity(for: "control") {
                 controlPanel.position = [0.33, 0, 0]
                     immersiveScene.addChild(controlPanel)
+//                controlPanel.components.set(billboard)
                 }
+            
         } attachments: {
             Attachment(id: "control") {
                 ControlPanelView()

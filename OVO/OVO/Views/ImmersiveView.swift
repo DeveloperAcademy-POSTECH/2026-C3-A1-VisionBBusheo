@@ -11,7 +11,7 @@ struct ImmersiveView: View {
         RealityView { content in
             await sceneCoordinator.setup(
                 content: content,
-                appModel: appModel,
+                appModel: appModel
             )
         }
         PanelAttachmentView(controller: controller)
@@ -23,4 +23,3 @@ struct ImmersiveView: View {
     ImmersiveView()
         .environment(AppModel())
 }
-
