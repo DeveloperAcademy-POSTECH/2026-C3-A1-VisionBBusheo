@@ -4,8 +4,8 @@
 import Foundation
 
 enum SceneConfig {
-    static let immersiveSceneName = "ovo" // Immersive
-    static let characterEntityName = "Cha" // character
+    static let immersiveSceneName = "mixed" // Immersive / ovo
+    static let characterEntityName = "ovo" // character / Cha
 
     // 0.0 = 캐릭터 visualBounds의 중앙
     static let targetHeightOffsetRatio: Float = 0.0
