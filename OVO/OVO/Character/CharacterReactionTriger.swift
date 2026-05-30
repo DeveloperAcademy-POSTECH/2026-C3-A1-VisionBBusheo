@@ -3,5 +3,5 @@
 enum CharacterReactionTrigger {
     case touchedByHand(HandSide)
     case releasedByHand(HandSide)
-    case openPalmUpPresented(HandSide)
+    case openPalmUpPresented(HandSide, palmPosition: SIMD3<Float>)
 }

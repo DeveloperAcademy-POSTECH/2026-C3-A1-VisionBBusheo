@@ -27,9 +27,8 @@ final class CharacterController {
 
     // coordinator에서 캐릭터 연결
     func connect(
-//        to character: Entity,
+        to character: Entity,
         content: RealityViewContent,
-        attachments: RealityViewAttachments // 추가
     ) {
 //        self.character = character
 //
@@ -49,7 +48,7 @@ final class CharacterController {
         case .releasedByHand:
             transition(to: .idle)
 
-        case .openPalmUpPresented(let hand):
+        case .openPalmUpPresented(let hand, let palmPosition):
             transition(to: .movingToHand(hand))
         }
     }
