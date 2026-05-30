@@ -127,9 +127,11 @@ fastlane/test_output
 
 iOSInjectionProject/
 
-### Xcode config file ###
-*.xcconfig
-.build/*
+### Xcode local config ###
+**/Signing.local.xcconfig
+
+### Swift Package Manager ###
+.build/
 
 # Reality Composer Pro user data
 *.rcuserdata
