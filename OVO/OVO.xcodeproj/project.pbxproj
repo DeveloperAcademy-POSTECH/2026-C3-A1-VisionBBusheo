@@ -7,10 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		332E32532FCB185000DB8E28 /* Signing.example.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 332E32522FCB185000DB8E28 /* Signing.example.xcconfig */; };
+		332E32552FCB188C00DB8E28 /* Signing.local.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 332E32542FCB188C00DB8E28 /* Signing.local.xcconfig */; };
 		338535DD2FC73182006993DC /* RealityKitContent in Frameworks */ = {isa = PBXBuildFile; productRef = 338535DC2FC73182006993DC /* RealityKitContent */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		332E32522FCB185000DB8E28 /* Signing.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.example.xcconfig; path = Config/Signing.example.xcconfig; sourceTree = "<group>"; };
+		332E32542FCB188C00DB8E28 /* Signing.local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.local.xcconfig; sourceTree = "<group>"; };
 		338535D72FC73182006993DC /* OVO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OVO.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		338535DB2FC73182006993DC /* RealityKitContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RealityKitContent; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -51,6 +55,8 @@
 		338535CE2FC73182006993DC = {
 			isa = PBXGroup;
 			children = (
+				332E32542FCB188C00DB8E28 /* Signing.local.xcconfig */,
+				332E32522FCB185000DB8E28 /* Signing.example.xcconfig */,
 				338535D92FC73182006993DC /* OVO */,
 				338535DA2FC73182006993DC /* Packages */,
 				338535D82FC73182006993DC /* Products */,
@@ -138,6 +144,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				332E32532FCB185000DB8E28 /* Signing.example.xcconfig in Resources */,
+				332E32552FCB188C00DB8E28 /* Signing.local.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -161,7 +169,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 2AAC88PZ64;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "$(TARGET_NAME)/Info.plist";
@@ -191,7 +198,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 2AAC88PZ64;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "$(TARGET_NAME)/Info.plist";
@@ -249,7 +255,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 6547C68J2J;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -313,7 +318,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 6547C68J2J;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
