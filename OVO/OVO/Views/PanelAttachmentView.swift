@@ -8,6 +8,7 @@
 import SwiftUI
 import RealityKit
 
+// MARK: - 섬에 버튼 붙여야 함 -> 지금은 box에 붙임
 struct PanelAttachmentView: View {
 
     let controller: CharacterController

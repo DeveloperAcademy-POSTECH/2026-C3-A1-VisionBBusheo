@@ -23,21 +23,28 @@ final class RealitySceneCoordinator {
     ) async {
         // Hand Tracking 시작
         await handTrackingSystem.start()
-
+        
+        
+        // named: SceneConfig.immersiveSceneName으로 섬을 불러와 scene(섬)을 return
         guard let immersiveScene = await loadImmersiveScene() else {
             return
         }
-
-        content.add(immersiveScene)
+        
+        immersiveScene.position = SceneConfig.orbitCenter // 눈 앞에 뜨게 position 지정
+        content.add(immersiveScene) // 섬을 mixed immersive에 load
+        
+        
+        
 
         // 캐릭터 찾기
+        // TODO: 지금 scene에 종속적으로 불러오는게 아니니 RCP에 있는 파일(.usdc)을 불러오는 방식으로 새롭게 로직 구현해야 함
         guard let character = immersiveScene.findEntity(
             named: SceneConfig.characterEntityName
         ) else {
             print("\(SceneConfig.characterEntityName) Entity를 찾지 못했습니다.")
             print("Reality Composer Pro에서 캐릭터 이름을 확인해주세요.")
             return
-        }
+        } //
 
         // 캐릭터 컨트롤러와 캐릭터 연결
         characterController.connect(
@@ -77,7 +84,9 @@ final class RealitySceneCoordinator {
         // 이벤트 구독
         eventSubscriptions.append(subscription)
     }
-
+    
+    
+    // mixed.usda 불러오는 부분
     private func loadImmersiveScene() async -> Entity? {
         guard let scene = try? await Entity(
             named: SceneConfig.immersiveSceneName,
