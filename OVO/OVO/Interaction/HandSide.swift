@@ -40,6 +40,19 @@ enum HandSide: Equatable {
 
     // 손에 맞추어 앵커 생성
     func makeIndexFingerAnchor() -> AnchorEntity {
+        #if targetEnvironment(simulator)
+        let anchor = AnchorEntity(world: .zero)
+
+        switch self {
+        case .left:
+            anchor.name = "SimulatorLeftHandAnchor"
+
+        case .right:
+            anchor.name = "SimulatorRightHandAnchor"
+        }
+
+        return anchor
+        #else
         switch self {
         case .left:
             return AnchorEntity(
@@ -53,5 +66,6 @@ enum HandSide: Equatable {
                 trackingMode: .continuous
             )
         }
+        #endif
     }
 }

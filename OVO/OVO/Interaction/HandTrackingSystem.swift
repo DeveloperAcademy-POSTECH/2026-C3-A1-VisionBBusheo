@@ -25,6 +25,10 @@ final class HandTrackingSystem {
     // MARK: - Start
     // 핸드 트래킹 시작
     func start() async {
+        #if targetEnvironment(simulator)
+        print("Simulator에서는 hand tracking을 시작하지 않습니다.")
+        return
+        #else
         // 공간 추적 세션 생성
         let session = SpatialTrackingSession()
 
@@ -46,6 +50,7 @@ final class HandTrackingSystem {
         } catch {
             print("ARKit HandTrackingProvider 시작 실패:", error)
         }
+        #endif
     }
     
     // MARK: - Palm Pose Detection
@@ -53,6 +58,10 @@ final class HandTrackingSystem {
         poseDebugMarkers: PoseDebugMarkers?,
         onOpenPalmUp: @escaping (HandSide, SIMD3<Float>) -> Void
     ) {
+        #if targetEnvironment(simulator)
+        print("Simulator에서는 palm pose detection을 시작하지 않습니다.")
+        return
+        #else
         palmDetectionTask?.cancel()
 
         palmDetectionTask = Task { @MainActor in
@@ -90,6 +99,7 @@ final class HandTrackingSystem {
                 )
             }
         }
+        #endif
     }
     
     private func updateOpenPalmUpState(
