@@ -8,6 +8,9 @@ final class CharacterController {
     var character: Entity?
     var rootEntity: Entity?
     var motionRoot: Entity?
+    var bobbingPivot: Entity?
+    var bobbingController: AnimationPlaybackController?
+    var billboard = BillboardComponent()
 
     private var currentState: CharacterState = .idle
 
@@ -18,11 +21,15 @@ final class CharacterController {
     func connect(
         to character: Entity,
         rootEntity: Entity,
-        motionRoot: Entity
+        motionRoot: Entity,
+        bobbingPivot: Entity
     ) {
         self.character = character
         self.rootEntity = rootEntity
         self.motionRoot = motionRoot
+        self.bobbingPivot = bobbingPivot
+
+        playIdleAnimation()
     }
 
     // coordinator에서 전달받는 이벤트
@@ -56,7 +63,7 @@ final class CharacterController {
 
         switch newState {
         case .idle:
-            play(.idle)
+            playIdleAnimation()
 
         case .touched:
             play(.touched)

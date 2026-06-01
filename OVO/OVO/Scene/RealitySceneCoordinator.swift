@@ -49,15 +49,20 @@ final class RealitySceneCoordinator { // 연결해주려는
         let motionRoot = Entity()
         motionRoot.name = SceneConfig.motionRootName
 
+        let bobbingPivot = Entity()
+        bobbingPivot.name = SceneConfig.bobbingPivotName
+
         content.add(ovoRootEntity)
         ovoRootEntity.addChild(motionRoot)
-        motionRoot.addChild(character)
+        motionRoot.addChild(bobbingPivot)
+        bobbingPivot.addChild(character)
 
         // 캐릭터 컨트롤러와 캐릭터 연결
         characterController.connect(
             to: character,
             rootEntity: ovoRootEntity,
-            motionRoot: motionRoot
+            motionRoot: motionRoot,
+            bobbingPivot: bobbingPivot
         )
 
         // 핸드 트래커와 연결 후 마커 배치
