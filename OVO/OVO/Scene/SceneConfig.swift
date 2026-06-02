@@ -21,6 +21,7 @@ enum SceneConfig {
 
     static let shouldShowDebugMarkers = true
     static let shouldPrintBoundsInfo = true
+    static let shouldShowDebugConsole = true // 이거 끄면 디버그 콘솔 안보임
     
     // 애니메이션 / 이동 설정
     static let ovoRootEntityName = "OVORootEntity"
@@ -28,10 +29,14 @@ enum SceneConfig {
     static let bobbingPivotName = "BobbingPivot"
     static let orbitCenter: SIMD3<Float> = [0, 1.5, -1.5]
     static let orbitRadius: Float = 0.5
-    static let islandPosition:  SIMD3<Float> = [1.2, 0.5, -0.8] // 수정 필요
+    static let islandRootEntityName = "IslandRootEntity"
+    static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5] // 수정 필요
+//    static let islandPosition:  SIMD3<Float> = [1.2, 0.5, -0.8] // 수정 필요
+    static let islandBobbingAmplitude: Float = 0.03
+    static let islandBobbingDuration: TimeInterval = 1.8
 
     // 캐릭터 스케일 -> 추후 캐릭터 수정 시 삭제 가능
-    static let characterScale: SIMD3<Float> = [0.001, 0.001, 0.001]
+    static let characterScale: SIMD3<Float> = [0.0009, 0.0009, 0.0009]
     static let characterPosition: SIMD3<Float> = [0, 1.2, -1.0]
     
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이

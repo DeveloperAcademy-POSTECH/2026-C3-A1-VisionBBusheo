@@ -64,7 +64,7 @@ struct FullyImmersiveView: View {
             
         } attachments: {
             Attachment(id: "control") {
-                ControlPanelView()
+                ControlPanelView(sceneCoordinator: nil)
                     .environment(model)
             } // Attachment
         }

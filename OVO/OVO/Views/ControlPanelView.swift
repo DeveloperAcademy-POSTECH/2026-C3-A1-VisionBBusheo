@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ControlPanelView: View {
     @Environment(AppModel.self) private var appModel
+    let sceneCoordinator: RealitySceneCoordinator?
 
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
@@ -57,7 +58,7 @@ struct ControlPanelView: View {
             .transition(.opacity.combined(with: .move(edge: .leading)))
 
         case .setting:
-            SettingView {
+            SettingView(sceneCoordinator: sceneCoordinator) {
                 appModel.selectedMode = nil
             }
             .frame(width: 520, height: 520)
