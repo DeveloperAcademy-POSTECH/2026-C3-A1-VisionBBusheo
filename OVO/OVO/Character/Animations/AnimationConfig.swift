@@ -7,4 +7,6 @@ enum AnimationConfig {
     static let glideSpeed: Float = 0.35
     static let glideTurnDuration: TimeInterval = 0.45
     static let userLookAtPosition: SIMD3<Float> = [0, 1.2, 0]
+
+    static let defaultTouchAnimationVariant: TouchAnimationVariant = .reaction
 }

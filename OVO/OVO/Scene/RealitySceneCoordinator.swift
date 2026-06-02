@@ -200,4 +200,18 @@ final class RealitySceneCoordinator { // 연결해주려는
     func resetCharacterPosition() {
         characterController.resetPosition()
     }
+
+    func setTouchAnimationVariant(_ variant: TouchAnimationVariant) {
+        characterController.selectedTouchAnimationVariant = variant
+    }
+
+    func playTouchAnimationForDebug() {
+        characterController.playTouchAnimation(
+            variant: characterController.selectedTouchAnimationVariant
+        )
+    }
+
+    func releaseTouchAnimationForDebug() {
+        characterController.releaseTouchAnimation()
+    }
 }
