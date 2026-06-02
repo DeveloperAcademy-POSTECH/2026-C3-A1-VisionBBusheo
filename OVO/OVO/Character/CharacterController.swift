@@ -62,6 +62,17 @@ final class CharacterController {
         // control cube가 제거되어 현재는 tap 대상 엔티티를 처리하지 않음
     }
 
+    func resetPosition() {
+        interruptGlide()
+        resetBobbing()
+
+        rootEntity?.position = SceneConfig.characterPosition
+        motionRoot?.transform = Transform()
+        bobbingPivot?.transform = Transform()
+
+        transition(to: .idle, force: true)
+    }
+
 
     // MARK: - State
 

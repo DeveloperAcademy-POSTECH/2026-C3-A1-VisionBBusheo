@@ -3,6 +3,9 @@ import SwiftUI
 struct SettingView: View {
     @State private var bgVolume: Double = 0.1
     @State private var sfxVolume: Double = 0.8
+    @State private var isDebugConsolePresented = false
+
+    let sceneCoordinator: RealitySceneCoordinator?
 
     var onClose: () -> Void = {}
 
@@ -52,6 +55,32 @@ struct SettingView: View {
             Divider()
                 .padding(.bottom, 8)
 
+            if SceneConfig.shouldShowDebugConsole {
+                Button {
+                    isDebugConsolePresented.toggle()
+                } label: {
+                    HStack {
+                        Label(
+                            isDebugConsolePresented ? "디버그 콘솔 끄기" : "디버그 콘솔 켜기",
+                            systemImage: "terminal"
+                        )
+
+                        Spacer()
+
+                        Image(systemName: isDebugConsolePresented ? "chevron.up" : "chevron.down")
+                            .opacity(0.5)
+                    }
+                    .font(.title3)
+                    .padding(.vertical, 12)
+                }
+                .buttonStyle(.bordered)
+
+                if isDebugConsolePresented {
+                    DebugConsoleView(sceneCoordinator: sceneCoordinator)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+
             VStack(spacing: 20) {
                 ForEach(["크레딧", "오픈소스 라이선스", "개인정보 처리방침"], id: \.self) { item in
                     Button {
@@ -83,5 +112,5 @@ struct SettingView: View {
 }
 
 #Preview(windowStyle: .automatic) {
-    SettingView()
+    SettingView(sceneCoordinator: nil)
 }

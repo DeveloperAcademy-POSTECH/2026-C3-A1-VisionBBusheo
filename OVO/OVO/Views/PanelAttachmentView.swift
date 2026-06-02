@@ -9,9 +9,7 @@ import SwiftUI
 import RealityKit
 
 struct PanelAttachmentView: View {
-    @State private var sceneCoordinator = RealitySceneCoordinator() // 지우기
-
-    let controller: CharacterController // 불러오는 방식 수정
+    let sceneCoordinator: RealitySceneCoordinator
 
     @Environment(AppModel.self) private var appmodel
     var body: some View {
@@ -19,19 +17,27 @@ struct PanelAttachmentView: View {
             guard let immersiveScene = await sceneCoordinator.loadImmersiveScene() else {
                 return
             }
-            
-            immersiveScene.position = SceneConfig.islandPosition
-            content.add(immersiveScene)
+
+            let islandRootEntity = Entity()
+            islandRootEntity.name = SceneConfig.islandRootEntityName
+            islandRootEntity.position = SceneConfig.islandPosition
+
+            var billboard = BillboardComponent()
+            billboard.blendFactor = 0.5
+            islandRootEntity.components.set(billboard)
+
+            content.add(islandRootEntity)
+            islandRootEntity.addChild(immersiveScene)
+            startIslandBobbing(on: immersiveScene)
             
             if let controlPanel = attachments.entity(for: "control") {
                 controlPanel.position = [0.33, 0, 0]
-                    immersiveScene.addChild(controlPanel)
-//                controlPanel.components.set(billboard)
-                }
+                islandRootEntity.addChild(controlPanel)
+            }
             
         } attachments: {
             Attachment(id: "control") {
-                ControlPanelView()
+                ControlPanelView(sceneCoordinator: sceneCoordinator)
                     .environment(appmodel)
             }
         }
@@ -39,9 +45,45 @@ struct PanelAttachmentView: View {
             SpatialTapGesture()
                 .targetedToAnyEntity()
                 .onEnded { event in
-                    controller.handleTap(on: event.entity)
+                    sceneCoordinator.handleTap(on: event.entity)
                 }
         )
+    }
+
+    private func startIslandBobbing(on island: Entity) {
+        var bobbingAnimation = FromToByAnimation<Transform>(
+            name: "islandBobbing",
+            from: .init(
+                scale: island.scale,
+                rotation: island.transform.rotation,
+                translation: [
+                    0,
+                    -SceneConfig.islandBobbingAmplitude,
+                    0
+                ]
+            ),
+            to: .init(
+                scale: island.scale,
+                rotation: island.transform.rotation,
+                translation: [
+                    0,
+                    SceneConfig.islandBobbingAmplitude,
+                    0
+                ]
+            ),
+            duration: SceneConfig.islandBobbingDuration,
+            timing: .easeInOut,
+            bindTarget: .transform
+        )
+
+        bobbingAnimation.repeatMode = .autoReverse
+
+        guard let resource = try? AnimationResource.generate(with: bobbingAnimation) else {
+            print("PanelAttachmentView: island bobbing animation resource 생성 실패")
+            return
+        }
+
+        island.playAnimation(resource.repeat())
     }
 }
 

@@ -186,4 +186,18 @@ final class RealitySceneCoordinator { // 연결해주려는
     func handleTap(on entity: Entity) {
         characterController.handleTap(on: entity)
     }
+
+    func playGlide(by offset: SIMD3<Float>) {
+        guard let motionRoot = characterController.motionRoot else {
+            print("RealitySceneCoordinator: motionRoot이 아직 연결되지 않았습니다.")
+            return
+        }
+
+        let currentPosition = motionRoot.position(relativeTo: nil)
+        characterController.playGlideAnimation(to: currentPosition + offset)
+    }
+
+    func resetCharacterPosition() {
+        characterController.resetPosition()
+    }
 }
