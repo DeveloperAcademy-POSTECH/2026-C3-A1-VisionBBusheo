@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		332E32532FCB185000DB8E28 /* Signing.example.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 332E32522FCB185000DB8E28 /* Signing.example.xcconfig */; };
 		338535DD2FC73182006993DC /* RealityKitContent in Frameworks */ = {isa = PBXBuildFile; productRef = 338535DC2FC73182006993DC /* RealityKitContent */; };
+		3399BA062FCDDB6D00B2FEB1 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 3399BA052FCDDB6D00B2FEB1 /* Lottie */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,6 +46,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				338535DD2FC73182006993DC /* RealityKitContent in Frameworks */,
+				3399BA062FCDDB6D00B2FEB1 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +101,7 @@
 			name = OVO;
 			packageProductDependencies = (
 				338535DC2FC73182006993DC /* RealityKitContent */,
+				3399BA052FCDDB6D00B2FEB1 /* Lottie */,
 			);
 			productName = OVO;
 			productReference = 338535D72FC73182006993DC /* OVO.app */;
@@ -128,6 +131,9 @@
 			);
 			mainGroup = 338535CE2FC73182006993DC;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3399BA042FCDDB6D00B2FEB1 /* XCRemoteSwiftPackageReference "lottie-ios" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 338535D82FC73182006993DC /* Products */;
 			projectDirPath = "";
@@ -366,10 +372,26 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		3399BA042FCDDB6D00B2FEB1 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		338535DC2FC73182006993DC /* RealityKitContent */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RealityKitContent;
+		};
+		3399BA052FCDDB6D00B2FEB1 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3399BA042FCDDB6D00B2FEB1 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
