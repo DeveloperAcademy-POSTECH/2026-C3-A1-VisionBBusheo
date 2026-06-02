@@ -29,44 +29,41 @@ struct FullyImmersiveView: View {
             
             full.position = [0, 0, -1.0]
             content.add(full)
+
+            // TODO: Fully immersive 공간에서도 OVO를 로드해 content에 추가하기.
             
-            // MARK: go to mixed
-//            if let exitButton = attachments.entity(for: "exit") {
-//                    exitButton.position = [0, 1.2, -1.0]  // 눈높이 앞쪽
-//                    content.add(exitButton)
-//            }
-            
-            // MARK: 이정표를 따로 findEntity로 찾아서 불러와야 함
+
             guard let sign = full.findEntity(named: SceneConfig.fullyImmersiveSignName
             ) else {
                 print("이정표 못찾음")
                 return
             }
-            let sign_pos = sign.position // [1.5, 0.7, -0.4]
-//            print(sign_pos)
+            let sign_pos = sign.position // SIMD3<Float>(-1.0736122, 0.7349169, 2.2088363)
+            print("sign position: \(sign_pos)")
             
             
             if let controlPanel =  attachments.entity(for: "control") {
-                controlPanel.position = [2.0, 0.9, -0.4]
-                full.addChild(controlPanel) // full이 아니라 이정표에다 attach 해야 함
+                controlPanel.position = [-1.45, 1.0, 2.0] // rotation을 적용하면 버튼이 안눌림
+                controlPanel.orientation = simd_quatf (
+                    angle: .pi * 0.8,
+                    axis: [0, 1, 0]
+                )
+//                full.addChild(controlPanel) // 왜 sign에 attach하면 안보임?
+                let panelRoot = Entity()
+                    panelRoot.position = [-1.45, 1.0, 2.0]
+                    panelRoot.orientation = simd_quatf(
+                        angle: 0,
+                        axis: [0, 1, 0]
+                    )
+
+                    controlPanel.position = .zero
+                    panelRoot.addChild(controlPanel)
+                    full.addChild(panelRoot)
+                
             }
             
         } attachments: {
-            Attachment(id: "control") { // 여기에 attachment 붙이면 됨
-//                Button {
-//                    Task {
-//                        await dismissImmersiveSpace()
-//                        await openImmersiveSpace(id: model.immersiveSpaceID)
-//                        model.selectedMode = nil
-//                    }
-//                } label: {
-//                    Label("exit", systemImage: "photo" )
-//                }
-//                .toggleStyle(.button)
-//                .buttonStyle(.borderless)
-//                .labelStyle(.iconOnly)
-//                .padding(12)
-//                .glassBackgroundEffect(in: .rect(cornerRadius: 50))
+            Attachment(id: "control") {
                 ControlPanelView()
                     .environment(model)
             } // Attachment
