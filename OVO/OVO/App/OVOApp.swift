@@ -10,7 +10,10 @@ struct OVOApp: App {
         WindowGroup(id: "main") {
             ContentView()
                 .environment(appModel)
+                .frame(width: 600, height: 600)
         }
+        .persistentSystemOverlays(.hidden)
+        .windowResizability(.contentSize)
 
         ImmersiveSpace(id: appModel.immersiveSpaceID) {
             ImmersiveView()
@@ -20,23 +23,32 @@ struct OVOApp: App {
                 }
                 .onDisappear {
                     appModel.immersiveSpaceState = .closed
+                    
+                    if appModel.appPhase == .immersive {
+                        appModel.leaveImmersiveExperience()
+                    }
                 }
         }
         .immersionStyle(selection: .constant(.mixed), in: .mixed)
         
         ImmersiveSpace(id: appModel.fullSpaceID) {
-                ZStack {
-                    FullyImmersiveView()
-                        .environment(appModel)
-                }
-                .onAppear {
-                    appModel.immersiveSpaceState = .open
-                }
-                .onDisappear {
-                    appModel.immersiveSpaceState = .closed
-                    appModel.selectedMode = nil
+            ZStack {
+                FullyImmersiveView()
+                    .environment(appModel)
+            }
+            .onAppear {
+                appModel.immersiveSpaceState = .open
+                appModel.enterImmersiveExperience()
+            }
+            .onDisappear {
+                appModel.immersiveSpaceState = .closed
+                appModel.selectedMode = nil
+                
+                if appModel.appPhase == .immersive {
+                    appModel.leaveImmersiveExperience()
                 }
             }
-            .immersionStyle(selection: $fullImmersionStyle, in: .full)
+        }
+        .immersionStyle(selection: $fullImmersionStyle, in: .full)
      }
 }
