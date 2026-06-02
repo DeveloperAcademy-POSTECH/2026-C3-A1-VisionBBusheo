@@ -16,10 +16,148 @@ def Xform "Root"
         references = @full_house.usdc@
     )
     {
+        reorder nameChildren = ["Materials", "Full_house", "clover", "clover_2", "flower", "flower_1", "flower_2", "flower_3", "flower_4", "clover_1", "clover_3"]
         quatf xformOp:orient = (1, 0, 0, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (0, 2.316509246826172, 0)
+        double3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def "clover" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0.069023184, -1.0105501, -0.23097646)
+            }
+            references = @clover.usdc@
+        )
+        {
+            quatf xformOp:orient = (0.87061936, -0.02575254, -0.48401672, -0.08418173)
+            float3 xformOp:scale = (0.99999994, 0.99999994, 1)
+            double3 xformOp:translate = (-2.474060297012329, 2.251535654067993, -0.30481675267219543)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "clover_2" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (-0.1739125, -0.7328301, 1.50358e-8)
+            }
+            references = @clover.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (40, 40)
+            int ui:nodegraph:node:stackingOrder = 2
+            quatf xformOp:orient = (0.9300902, -0.08108163, -0.35691708, -0.031114632)
+            float3 xformOp:scale = (0.99999994, 0.99999994, 0.9999999)
+            double3 xformOp:translate = (1.0755739212036133, 2.2475051879882812, 2.370009660720825)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (3.0449155e-7, 0.3768755, -0.3906248)
+            }
+            references = @flower.usdc@
+        )
+        {
+            quatf xformOp:orient = (0.96362174, 0.03635477, 0.1837629, -0.19063754)
+            float3 xformOp:scale = (0.6673028, 0.6673027, 0.6673028)
+            double3 xformOp:translate = (-2.690589427947998, 2.2436349391937256, -0.1147012710571289)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_1" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0.051367115, 0.7263673, 0.24398392)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (20, 20)
+            int ui:nodegraph:node:stackingOrder = 1
+            quatf xformOp:orient = (0.92862767, -0.01938905, 0.3554169, 0.10465903)
+            float3 xformOp:scale = (0.6673027, 0.6673027, 0.6673028)
+            double3 xformOp:translate = (3.2410037517547607, 2.2524783611297607, -0.18375122547149658)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_2" (
+            active = true
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (40, 40)
+            int ui:nodegraph:node:stackingOrder = 2
+            quatf xformOp:orient = (0.99999994, 0, 0, 0)
+            float3 xformOp:scale = (0.6673028, 0.6673028, 0.6673028)
+            double3 xformOp:translate = (0.08839565515518188, 2.2524783611297607, 2.50176739692688)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_3" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0.17491399, 0.10722114, 2.5197278e-7)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (60, 60)
+            int ui:nodegraph:node:stackingOrder = 3
+            quatf xformOp:orient = (0.99474686, 0.087220035, 0.053380094, -0.0046802755)
+            float3 xformOp:scale = (0.56557006, 0.56557, 0.56557)
+            double3 xformOp:translate = (-0.6211665272712708, 2.2561066150665283, -1.6545075178146362)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_4" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0.559488, 0.5183923, 0.23738968)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (80, 80)
+            int ui:nodegraph:node:stackingOrder = 4
+            quatf xformOp:orient = (0.9308645, 0.23583803, 0.27621055, 0.039741296)
+            float3 xformOp:scale = (0.6673027, 0.6673028, 0.66730267)
+            double3 xformOp:translate = (-1.1714900732040405, 2.267500162124634, -2.7559704780578613)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "clover_1" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0.06902366, -1.0654868, 0.06136747)
+            }
+            references = @clover.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (20, 20)
+            int ui:nodegraph:node:stackingOrder = 1
+            quatf xformOp:orient = (0.8599611, 0.045281675, -0.50644517, 0.043928377)
+            float3 xformOp:scale = (0.99999994, 0.99999994, 0.99999994)
+            double3 xformOp:translate = (3.2355406284332275, 2.267648458480835, -0.3638591170310974)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "clover_3" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (-2.8223538, -2.9636297, 3.2012303)
+            }
+            references = @clover.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (40, 40)
+            int ui:nodegraph:node:stackingOrder = 2
+            quatf xformOp:orient = (0.9825236, 0.16085906, -0.08297543, 0.043436956)
+            float3 xformOp:scale = (0.99999994, 1, 0.99999994)
+            double3 xformOp:translate = (-0.9781308770179749, 2.267648458480835, -2.635735511779785)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
     }
 
     def "full_sign" (
@@ -64,7 +202,7 @@ def Xform "Root"
     {
         quatf xformOp:orient = (0.99999994, 0, 0, 0)
         float3 xformOp:scale = (0.014087952, 0.014087952, 0.014087952)
-        float3 xformOp:translate = (-0.017610788, -0.20921052, -9.185145e-9)
+        float3 xformOp:translate = (-0.017610788, -2.7584548, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
         over "Looks"
@@ -196,143 +334,6 @@ def Xform "Root"
             uniform asset file = @sound/loop_sound.mp3@
             uniform bool shouldLoop = 0
         }
-    }
-
-    def "clover" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (0.069023184, -1.0105501, -0.23097646)
-        }
-        prepend references = @clover.usdc@
-    )
-    {
-        quatf xformOp:orient = (0.87061936, -0.02575254, -0.48401675, -0.08418174)
-        float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (-2.474060297012329, 2.251535654067993, -0.30481675267219543)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "clover_2" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (-0.1739125, -0.7328301, 1.50358e-8)
-        }
-        prepend references = @clover.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (40, 40)
-        int ui:nodegraph:node:stackingOrder = 2
-        quatf xformOp:orient = (0.9300902, -0.08108162, -0.35691708, -0.031114629)
-        float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (1.0755739212036133, 2.2475051879882812, 2.370009660720825)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "flower" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (3.0449155e-7, 0.3768755, -0.3906248)
-        }
-        prepend references = @flower.usdc@
-    )
-    {
-        quatf xformOp:orient = (0.96362174, 0.036354776, 0.18376291, -0.19063756)
-        float3 xformOp:scale = (0.0066730278, 0.0066730278, 0.0066730278)
-        double3 xformOp:translate = (-2.690589427947998, 2.2436349391937256, -0.1147012710571289)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "flower_1" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (0.051367115, 0.7263673, 0.24398392)
-        }
-        prepend references = @flower.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (20, 20)
-        int ui:nodegraph:node:stackingOrder = 1
-        quatf xformOp:orient = (0.9286277, -0.019389028, 0.35541677, 0.10465901)
-        float3 xformOp:scale = (0.0066730278, 0.0066730278, 0.0066730278)
-        double3 xformOp:translate = (3.2410037517547607, 2.2524783611297607, -0.18375122547149658)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "flower_2" (
-        active = true
-        prepend references = @flower.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (40, 40)
-        int ui:nodegraph:node:stackingOrder = 2
-        quatf xformOp:orient = (1, 0, 0, 0)
-        float3 xformOp:scale = (0.0066730278, 0.0066730278, 0.0066730278)
-        double3 xformOp:translate = (0.08839565515518188, 2.2524783611297607, 2.50176739692688)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "flower_3" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (0.17491399, 0.10722114, 2.5197278e-7)
-        }
-        prepend references = @flower.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (60, 60)
-        int ui:nodegraph:node:stackingOrder = 3
-        quatf xformOp:orient = (0.99474686, 0.08722005, 0.05338011, -0.0046802764)
-        float3 xformOp:scale = (0.0056557003, 0.0056557, 0.0056557)
-        double3 xformOp:translate = (-0.6211665272712708, 2.2561066150665283, -1.6545075178146362)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "flower_4" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (0.559488, 0.5183923, 0.23738968)
-        }
-        prepend references = @flower.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (80, 80)
-        int ui:nodegraph:node:stackingOrder = 4
-        quatf xformOp:orient = (0.9308645, 0.23583803, 0.2762106, 0.039741296)
-        float3 xformOp:scale = (0.0066730278, 0.0066730278, 0.0066730278)
-        double3 xformOp:translate = (-1.1714900732040405, 2.267500162124634, -2.7559704780578613)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "clover_1" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (0.06902366, -1.0654868, 0.06136747)
-        }
-        prepend references = @clover.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (20, 20)
-        int ui:nodegraph:node:stackingOrder = 1
-        quatf xformOp:orient = (0.8599611, 0.04528168, -0.5064452, 0.04392838)
-        float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (3.2355406284332275, 2.267648458480835, -0.3638591170310974)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def "clover_3" (
-        active = true
-        customData = {
-            float3 rotationEulerHint = (-2.8223538, -2.9636297, 3.2012303)
-        }
-        prepend references = @clover.usdc@
-    )
-    {
-        float2 ui:nodegraph:node:pos = (40, 40)
-        int ui:nodegraph:node:stackingOrder = 2
-        quatf xformOp:orient = (0.9825236, 0.16085902, -0.0829754, 0.04343694)
-        float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (-0.9781308770179749, 2.267648458480835, -2.635735511779785)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 }
 
