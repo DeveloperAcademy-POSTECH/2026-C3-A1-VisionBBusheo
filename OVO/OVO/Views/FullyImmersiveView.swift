@@ -29,6 +29,8 @@ struct FullyImmersiveView: View {
             
             full.position = [0, 0, -1.0]
             content.add(full)
+
+            // TODO: Fully immersive 공간에서도 OVO를 로드해 content에 추가하기.
             
 
             guard let sign = full.findEntity(named: SceneConfig.fullyImmersiveSignName
