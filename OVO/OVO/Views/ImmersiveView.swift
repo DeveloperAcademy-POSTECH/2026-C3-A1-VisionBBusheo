@@ -8,15 +8,21 @@ struct ImmersiveView: View {
     @State private var controller = CharacterController()
 
     var body: some View {
-        RealityView { content in
-            await sceneCoordinator.setup(
-                content: content,
-                appModel: appModel
-            )
+        ZStack {
+            RealityView { content in
+                await sceneCoordinator.setup(
+                    content: content,
+                    appModel: appModel
+                )
+            }
+
+            PanelAttachmentView(controller: controller)
+                .environment(appModel)
         }
-        PanelAttachmentView(controller: controller)
-            .environment(appModel)
-    } 
+        .onAppear {
+            appModel.enterImmersiveExperience()
+        }
+    }
 }
 
 #Preview(immersionStyle: .mixed) {

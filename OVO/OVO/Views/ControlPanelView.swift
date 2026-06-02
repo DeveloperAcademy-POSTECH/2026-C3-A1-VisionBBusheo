@@ -1,59 +1,93 @@
-// MARK: 섬 옆에 붙일거 (toggle)
-
 import SwiftUI
 
 struct ControlPanelView: View {
-    @Environment(AppModel.self) private var appmodel
-    @Environment(\.dismissWindow) var dismissWindow
-    @Environment(\.openImmersiveSpace) var openImmersiveSpace
-    @Environment(\.dismissImmersiveSpace) var dismissImmersiveSpace
-    
+    @Environment(AppModel.self) private var appModel
+
+    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\.dismissWindow) private var dismissWindow
+
     var body: some View {
-        VStack(spacing: 50) {
-            Toggle(isOn: Binding( // Fully로 진입해야 함
-                    get: { appmodel.selectedMode == .full },
-                    set: { appmodel.selectedMode = $0 ? .full : nil }
-                )) {
-                    Label("full", systemImage: "photo")
-                }
-                .onChange(of: appmodel.selectedMode) { _, newMode in
-                    Task {
-                        if newMode == .full {
-                            await dismissImmersiveSpace()
-                            await openImmersiveSpace(id: appmodel.fullSpaceID)
-                            dismissWindow(id: "main")
-                            // 배경 문제 여기서 바꿔보기
-                        } else {
-                            await dismissImmersiveSpace()
-                            await openImmersiveSpace(id: appmodel.immersiveSpaceID)
-                        }
-                    }
-                }
-            
-                Toggle(isOn: Binding(
-                    get: { appmodel.selectedMode == .info },
-                    set: { appmodel.selectedMode = $0 ? .info : nil }
-                )) {
-                    Label("question", systemImage: "questionmark")
-                }
-                
-                Toggle(isOn: Binding(
-                    get: { appmodel.selectedMode == .setting },
-                    set: { appmodel.selectedMode = $0 ? .setting : nil }
-                )) {
-                    Label("gear", systemImage: "gearshape.fill")
-                }
-        } // VStack
-        .font(.system(size: 32)) // 32
-        .toggleStyle(.button)
-        .buttonStyle(.borderless)
-        .labelStyle(.iconOnly)
-        .padding(24) // 12
-        .glassBackgroundEffect(in: .rect(cornerRadius: 50)) // toggle 뒷배경
+        HStack(alignment: .top, spacing: 20) {
+            controlButtons
+
+            selectedPanel
+        }
+        .animation(.easeInOut(duration: 0.25), value: appModel.selectedMode)
     }
-}
 
+    private var controlButtons: some View {
+        VStack(spacing: 12) {
+            Button {
+                openFullImmersiveSpace()
+            } label: {
+                Label("Full", systemImage: "photo")
+            }
+            .buttonStyle(.borderedProminent)
 
-#Preview {
-    ControlPanelView()
+            Button {
+                togglePanel(.info)
+            } label: {
+                Label("Tutorial", systemImage: "questionmark.circle")
+            }
+            .buttonStyle(.bordered)
+            .tint(appModel.selectedMode == .info ? .accentColor : nil)
+
+            Button {
+                togglePanel(.setting)
+            } label: {
+                Label("Setting", systemImage: "gearshape")
+            }
+            .buttonStyle(.bordered)
+            .tint(appModel.selectedMode == .setting ? .accentColor : nil)
+        }
+        .padding(16)
+        .glassBackgroundEffect()
+    }
+
+    @ViewBuilder
+    private var selectedPanel: some View {
+        switch appModel.selectedMode {
+        case .info:
+            TutorialView {
+                appModel.selectedMode = nil
+            }
+            .frame(width: 600, height: 600)
+            .glassBackgroundEffect()
+            .transition(.opacity.combined(with: .move(edge: .leading)))
+
+        case .setting:
+            SettingView {
+                appModel.selectedMode = nil
+            }
+            .frame(width: 520, height: 520)
+            .glassBackgroundEffect()
+            .transition(.opacity.combined(with: .move(edge: .leading)))
+
+        case .full, .none:
+            EmptyView()
+        }
+    }
+
+    private func togglePanel(_ mode: AppModel.ControlMode) {
+        if appModel.selectedMode == mode {
+            appModel.selectedMode = nil
+        } else {
+            appModel.selectedMode = mode
+        }
+    }
+
+    private func openFullImmersiveSpace() {
+        Task {
+            appModel.selectedMode = nil
+
+            await dismissImmersiveSpace()
+
+            let result = await openImmersiveSpace(id: appModel.fullSpaceID)
+
+            if case .opened = result {
+                dismissWindow(id: "main")
+            }
+        }
+    }
 }

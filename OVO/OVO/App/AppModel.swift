@@ -1,4 +1,5 @@
 import SwiftUI
+import ARKit
 
 /// Maintains app-wide state
 @MainActor
@@ -7,6 +8,49 @@ class AppModel {
     let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
     let fullSpaceID = "FullSpace" // 공간 전환 시 필요한 id
     
+    // MARK: - Feature Flags
+    /// 주변 공간 인식 기능을 사용하게 될 경우  true로 전환 필요.
+    /// false이면 권한 안내 화면에서 주변 공간 인식 항목을 숨기고, 권한을 요청하지 않음.
+    var shouldUseWorldSensingPermission = false
+
+    /// 나중에 주변 공간 인식이 앱 실행에 필수적이 되면 true로 바꿀 것.
+    var isWorldSensingPermissionRequired = false
+
+    // MARK: - App Flow
+    // 앱의 현재 화면을 결정하는 enum
+    enum AppPhase {
+        case splash
+        case permissionOnboarding
+        case tutorial
+        case readyToEnterImmersive
+        case immersive
+    }
+
+    // 초기 화면 -> splash
+    var appPhase: AppPhase = .splash
+
+    // 화면 전환용 함수
+    func finishSplash() {
+        appPhase = .permissionOnboarding
+    }
+
+    func finishPermissionOnboarding() {
+        appPhase = .tutorial
+    }
+
+    func finishTutorial() {
+        appPhase = .readyToEnterImmersive
+    }
+
+    func enterImmersiveExperience() {
+        appPhase = .immersive
+    }
+
+    func leaveImmersiveExperience() {
+        appPhase = .readyToEnterImmersive
+    }
+    
+    // MARK: - Immersive Space State
     enum ImmersiveSpaceState {
         case closed
         case inTransition
@@ -24,4 +68,140 @@ class AppModel {
     }
     
     var immersiveSpaceState = ImmersiveSpaceState.closed
+    
+    // MARK: - Permission State
+    // 권한 요청 상태 분기 처리
+    enum PermissionState: Equatable {
+        case notDetermined              // 권한 요청 전
+        case requesting                 // 권한 요청 중
+        case allowed                    // 허용됨
+        case denied                     // 거부됨
+        case unavailableOnSimulator     // 시뮬레이터 상태여서 실제 손 추적 불가
+        case failed(String)             // 오류
+
+        var isAllowedForAppFlow: Bool {
+            switch self {
+            case .allowed, .unavailableOnSimulator:
+                return true
+            default:
+                return false
+            }
+        }
+
+        var displayText: String {
+            switch self {
+            case .notDetermined:
+                return "아직 요청하지 않음"
+            case .requesting:
+                return "요청 중"
+            case .allowed:
+                return "허용됨"
+            case .denied:
+                return "거부됨"
+            case .unavailableOnSimulator:
+                return "시뮬레이터에서는 사용할 수 없음"
+            case .failed(let message):
+                return "오류: \(message)"
+            }
+        }
+
+        init(_ status: ARKitSession.AuthorizationStatus?) {
+            guard let status else {
+                self = .notDetermined
+                return
+            }
+
+            switch status {
+            case .allowed:
+                self = .allowed
+            case .denied:
+                self = .denied
+            case .notDetermined:
+                self = .notDetermined
+            @unknown default:
+                self = .failed("알 수 없는 권한 상태")
+            }
+        }
+    }
+
+    var handTrackingPermissionState: PermissionState = .notDetermined
+    var worldSensingPermissionState: PermissionState = .notDetermined
+
+    var canContinueAfterPermissionRequest: Bool {
+        let handTrackingIsReady = handTrackingPermissionState.isAllowedForAppFlow
+
+        guard isWorldSensingPermissionRequired else {
+            return handTrackingIsReady
+        }
+
+        return handTrackingIsReady && worldSensingPermissionState.isAllowedForAppFlow
+    }
+
+    var hasDeniedRequiredPermission: Bool {
+        if handTrackingPermissionState == .denied {
+            return true
+        }
+
+        if isWorldSensingPermissionRequired && worldSensingPermissionState == .denied {
+            return true
+        }
+
+        return false
+    }
+
+    private let permissionSession = ARKitSession()
+
+    private var requiredAuthorizationTypes: [ARKitSession.AuthorizationType] {
+        var types: [ARKitSession.AuthorizationType] = [.handTracking]
+
+        if shouldUseWorldSensingPermission {
+            types.append(.worldSensing)
+        }
+
+        return types
+    }
+
+    func refreshPermissionStatus() async {
+        #if targetEnvironment(simulator)
+        handTrackingPermissionState = .unavailableOnSimulator
+        worldSensingPermissionState = shouldUseWorldSensingPermission ? .unavailableOnSimulator : .notDetermined
+        #else
+        let result = await permissionSession.queryAuthorization(for: requiredAuthorizationTypes)
+        applyAuthorizationResult(result)
+        #endif
+    }
+
+    @discardableResult
+    func requestRequiredPermissions() async -> Bool {
+        #if targetEnvironment(simulator)
+        handTrackingPermissionState = .unavailableOnSimulator
+        worldSensingPermissionState = shouldUseWorldSensingPermission ? .unavailableOnSimulator : .notDetermined
+        return canContinueAfterPermissionRequest
+        #else
+        handTrackingPermissionState = .requesting
+
+        if shouldUseWorldSensingPermission {
+            worldSensingPermissionState = .requesting
+        } else {
+            worldSensingPermissionState = .notDetermined
+        }
+
+        let result = await permissionSession.requestAuthorization(for: requiredAuthorizationTypes)
+        applyAuthorizationResult(result)
+
+        return canContinueAfterPermissionRequest
+        #endif
+    }
+
+    private func applyAuthorizationResult(
+        _ result: [ARKitSession.AuthorizationType: ARKitSession.AuthorizationStatus]
+    ) {
+        handTrackingPermissionState = PermissionState(result[.handTracking])
+
+        if shouldUseWorldSensingPermission {
+            worldSensingPermissionState = PermissionState(result[.worldSensing])
+        } else {
+            worldSensingPermissionState = .notDetermined
+        }
+    }
 }

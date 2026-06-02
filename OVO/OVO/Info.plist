@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSHandsTrackingUsageDescription</key>
-	<string>NSHandsTrackingUsageDescription</string>
+	<string>오보와 손으로 상호작용하기 위해 손 추적 권한이 필요합니다.</string>
+	<key>NSWorldSensingUsageDescription</key>
+	<string>오보가 주변 공간을 이해하고 자연스럽게 배치될 수 있도록 공간 인식 권한이 필요합니다.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationPreferredDefaultSceneSessionRole</key>
