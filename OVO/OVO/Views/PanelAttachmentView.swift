@@ -8,19 +8,10 @@
 import SwiftUI
 import RealityKit
 
-// MARK: - 섬에 버튼 붙여야 함 -> 지금은 box에 붙임
 struct PanelAttachmentView: View {
-    @State private var sceneCoordinator = RealitySceneCoordinator()
+    @State private var sceneCoordinator = RealitySceneCoordinator() // 지우기
 
-    let controller: CharacterController
-//    let character: Entity
-    
-//    guard let immersiveScene = await loadImmersiveScene() else {
-//        return
-//    }
-//    
-//    immersiveScene.position = SceneConfig.orbitCenter // 눈 앞에 뜨게 position 지정
-//    content.add(immersiveScene) // 섬을 mixed immersive에 load
+    let controller: CharacterController // 불러오는 방식 수정
 
     @Environment(AppModel.self) private var appmodel
     var body: some View {
