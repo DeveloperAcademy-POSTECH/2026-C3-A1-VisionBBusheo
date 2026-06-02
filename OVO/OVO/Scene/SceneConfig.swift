@@ -28,8 +28,6 @@ enum SceneConfig {
     static let bobbingPivotName = "BobbingPivot"
     static let orbitCenter: SIMD3<Float> = [0, 1.5, -1.5]
     static let orbitRadius: Float = 0.5
-    static let bobbingAmplitude: Float = 0.05
-    static let bobbingDuration: TimeInterval = 1.2
     static let islandPosition:  SIMD3<Float> = [1.2, 0.5, -0.8] // 수정 필요
 
     // 캐릭터 스케일 -> 추후 캐릭터 수정 시 삭제 가능

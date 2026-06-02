@@ -1,0 +1,10 @@
+import Foundation
+
+enum AnimationConfig {
+    static let bobbingAmplitude: Float = 0.05
+    static let bobbingDuration: TimeInterval = 1.2
+
+    static let glideSpeed: Float = 0.35
+    static let glideTurnDuration: TimeInterval = 0.45
+    static let userLookAtPosition: SIMD3<Float> = [0, 1.2, 0]
+}

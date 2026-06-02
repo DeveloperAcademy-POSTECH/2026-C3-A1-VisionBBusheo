@@ -10,6 +10,9 @@ final class CharacterController {
     var motionRoot: Entity?
     var bobbingPivot: Entity?
     var bobbingController: AnimationPlaybackController?
+    var glideTask: Task<Void, Never>?
+    var glideController: AnimationPlaybackController?
+    var turnController: AnimationPlaybackController?
     var billboard = BillboardComponent()
 
     private var currentState: CharacterState = .idle
@@ -36,13 +39,21 @@ final class CharacterController {
     func handle(_ trigger: CharacterReactionTrigger) {
         switch trigger {
         case .touchedByHand:
+            interruptGlide()
             transition(to: .touched)
 
         case .releasedByHand:
+            interruptGlide()
             transition(to: .idle)
 
-        case .openPalmUpPresented(let hand, _):
-            transition(to: .movingToHand(hand))
+        case .openPalmUpPresented(_, let palmPosition):
+            playGlideAnimation(
+                to: palmPosition + [
+                    0,
+                    SceneConfig.characterPalmYOffset,
+                    0
+                ]
+            )
         }
     }
 
@@ -54,8 +65,8 @@ final class CharacterController {
 
     // MARK: - State
 
-    private func transition(to newState: CharacterState) {
-        guard currentState != newState else {
+    func transition(to newState: CharacterState, force: Bool = false) {
+        guard force || currentState != newState else {
             return
         }
 
@@ -67,6 +78,9 @@ final class CharacterController {
 
         case .touched:
             play(.touched)
+
+        case .gliding:
+            play(.idle)
 
         case .movingToHand:
             play(.climbOnHand)
