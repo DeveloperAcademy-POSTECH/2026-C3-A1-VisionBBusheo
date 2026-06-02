@@ -22,6 +22,7 @@ struct ControlPanelView: View {
                             await dismissImmersiveSpace()
                             await openImmersiveSpace(id: appmodel.fullSpaceID)
                             dismissWindow(id: "main")
+                            // 배경 문제 여기서 바꿔보기
                         } else {
                             await dismissImmersiveSpace()
                             await openImmersiveSpace(id: appmodel.immersiveSpaceID)
