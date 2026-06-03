@@ -4,74 +4,110 @@ struct DebugConsoleView: View {
     let sceneCoordinator: RealitySceneCoordinator?
 
     @State private var selectedStep: DebugMoveStep = .small
+    @State private var selectedTouchVariant = AnimationConfig.defaultTouchAnimationVariant
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Button {
-                sceneCoordinator?.resetCharacterPosition()
-            } label: {
-                Label("OVO 위치 리셋", systemImage: "arrow.counterclockwise")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(sceneCoordinator == nil)
-
-            Picker("이동 거리", selection: $selectedStep) {
-                ForEach(DebugMoveStep.allCases, id: \.self) { step in
-                    Text(step.title).tag(step)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Button {
+                    sceneCoordinator?.resetCharacterPosition()
+                } label: {
+                    Label("OVO 위치 리셋", systemImage: "arrow.counterclockwise")
+                        .frame(maxWidth: .infinity)
                 }
-            }
-            .pickerStyle(.segmented)
+                .buttonStyle(.borderedProminent)
+                .disabled(sceneCoordinator == nil)
 
-            HStack(alignment: .center, spacing: 20) {
-                VStack(spacing: 8) {
+                Picker("터치 애니메이션", selection: $selectedTouchVariant) {
+                    ForEach(TouchAnimationVariant.allCases) { variant in
+                        Text(variant.rawValue).tag(variant)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: selectedTouchVariant) { _, newValue in
+                    sceneCoordinator?.setTouchAnimationVariant(newValue)
+                }
+                .disabled(sceneCoordinator == nil)
+
+                HStack(spacing: 8) {
                     Button {
-                        glide(by: [0, 0, -selectedStep.distance])
+                        sceneCoordinator?.setTouchAnimationVariant(selectedTouchVariant)
+                        sceneCoordinator?.playTouchAnimationForDebug()
                     } label: {
-                        Image(systemName: "arrow.up")
+                        Label("Touch", systemImage: "hand.tap")
+                            .frame(maxWidth: .infinity)
                     }
 
-                    HStack(spacing: 8) {
+                    Button {
+                        sceneCoordinator?.releaseTouchAnimationForDebug()
+                    } label: {
+                        Label("Release", systemImage: "hand.raised")
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(sceneCoordinator == nil)
+
+                Divider()
+
+                HStack(alignment: .center, spacing: 20) {
+                    VStack(spacing: 8) {
                         Button {
-                            glide(by: [-selectedStep.distance, 0, 0])
+                            glide(by: [0, 0, -selectedStep.distance])
                         } label: {
-                            Image(systemName: "arrow.left")
+                            Image(systemName: "arrow.up")
+                        }
+
+                        HStack(spacing: 8) {
+                            Button {
+                                glide(by: [-selectedStep.distance, 0, 0])
+                            } label: {
+                                Image(systemName: "arrow.left")
+                            }
+
+                            Button {
+                                glide(by: [selectedStep.distance, 0, 0])
+                            } label: {
+                                Image(systemName: "arrow.right")
+                            }
                         }
 
                         Button {
-                            glide(by: [selectedStep.distance, 0, 0])
+                            glide(by: [0, 0, selectedStep.distance])
                         } label: {
-                            Image(systemName: "arrow.right")
+                            Image(systemName: "arrow.down")
                         }
                     }
 
-                    Button {
-                        glide(by: [0, 0, selectedStep.distance])
-                    } label: {
-                        Image(systemName: "arrow.down")
+                    VStack(spacing: 8) {
+                        Button {
+                            glide(by: [0, selectedStep.distance, 0])
+                        } label: {
+                            Label("위", systemImage: "arrow.up.circle")
+                        }
+
+                        Button {
+                            glide(by: [0, -selectedStep.distance, 0])
+                        } label: {
+                            Label("아래", systemImage: "arrow.down.circle")
+                        }
                     }
                 }
+                .font(.title3)
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .disabled(sceneCoordinator == nil)
 
-                VStack(spacing: 8) {
-                    Button {
-                        glide(by: [0, selectedStep.distance, 0])
-                    } label: {
-                        Label("위", systemImage: "arrow.up.circle")
-                    }
-
-                    Button {
-                        glide(by: [0, -selectedStep.distance, 0])
-                    } label: {
-                        Label("아래", systemImage: "arrow.down.circle")
+                Picker("이동 거리", selection: $selectedStep) {
+                    ForEach(DebugMoveStep.allCases, id: \.self) { step in
+                        Text(step.title).tag(step)
                     }
                 }
+                .pickerStyle(.segmented)
             }
-            .font(.title3)
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            .disabled(sceneCoordinator == nil)
+            .padding(16)
         }
-        .padding(16)
+        .frame(maxHeight: 360)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
     }
 
