@@ -39,7 +39,7 @@ struct LottieView: UIViewRepresentable {
         guard let path = Bundle.main.path(
             forResource: name,
             ofType: "json",
-            inDirectory: "resources"
+            inDirectory: "resources/lottie"
         ) else {
             return nil
         }
