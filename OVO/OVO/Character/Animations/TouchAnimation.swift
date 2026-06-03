@@ -25,6 +25,8 @@ enum TouchAnimationVariant: String, CaseIterable, Identifiable {
 @MainActor
 private final class TouchAnimationRuntime {
     var task: Task<Void, Never>?
+    var lookTask: Task<Void, Never>?
+    var guaranteeTask: Task<Void, Never>?
     var scaleController: AnimationPlaybackController?
     var shakeController: AnimationPlaybackController?
     var tintEntity: ModelEntity?
@@ -33,6 +35,9 @@ private final class TouchAnimationRuntime {
     var baseCharacterOrientation: simd_quatf?
     var baseMotionRootOrientation: simd_quatf?
     var centerPosition: SIMD3<Float>?
+    var isTouching = false
+    var isGuaranteeingCycle = false
+    var shouldReleaseAfterCycle = false
 }
 
 @MainActor
@@ -45,32 +50,56 @@ extension CharacterController {
             return
         }
 
+        let runtime = touchRuntime()
+        runtime.isTouching = true
+        runtime.shouldReleaseAfterCycle = false
+
+        if runtime.isGuaranteeingCycle {
+            print("[Touch]: 터치 1회 보장 중, 현재 애니메이션 유지")
+            return
+        }
+
         prepareTouchAnimation()
 
-        let runtime = touchRuntime()
         runtime.baseScale = runtime.baseScale ?? character.scale
         runtime.baseCharacterOrientation = runtime.baseCharacterOrientation ?? character.orientation
+        runtime.baseMotionRootOrientation = motionRoot?.orientation
+        runtime.isTouching = true
+        runtime.isGuaranteeingCycle = true
+        runtime.shouldReleaseAfterCycle = false
 
         transition(to: .touched, force: true)
 
-        runtime.task = Task { @MainActor in
+        runtime.lookTask = Task { @MainActor in
             await self.lookAtUserBeforeTouch()
+            guard !Task.isCancelled else { return }
+            self.touchRuntime().baseMotionRootOrientation = self.motionRoot?.orientation
+        }
+
+        switch variant {
+        case .reaction:
+            playReactionTouchAnimation()
+        case .pulse:
+            playPulseTouchAnimation()
+        case .jumpSpin:
+            playJumpSpinTouchAnimation()
+        }
+
+        runtime.guaranteeTask = Task { @MainActor in
+            let duration = self.guaranteedTouchCycleDuration(for: variant)
+            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
             guard !Task.isCancelled else { return }
 
             let runtime = self.touchRuntime()
-            runtime.baseMotionRootOrientation = self.motionRoot?.orientation
+            runtime.isGuaranteeingCycle = false
+            runtime.guaranteeTask = nil
 
-            switch variant {
-            case .reaction:
-                self.playReactionTouchAnimation()
-            case .pulse:
-                self.playPulseTouchAnimation()
-            case .jumpSpin:
-                self.playJumpSpinTouchAnimation()
+            if runtime.shouldReleaseAfterCycle || !runtime.isTouching {
+                self.finishTouchReleaseAnimation()
             }
-
-            print("[Touch]: 터치 반응 시작 variant \(variant.rawValue)")
         }
+
+        print("[Touch]: 터치 반응 시작 variant \(variant.rawValue)")
     }
 
     func releaseTouchAnimation() {
@@ -80,6 +109,31 @@ extension CharacterController {
         }
 
         let runtime = touchRuntime()
+        runtime.isTouching = false
+
+        if runtime.isGuaranteeingCycle {
+            runtime.shouldReleaseAfterCycle = true
+            print("[Touch]: 터치 해제 감지, 1회 재생 완료 후 복귀 예정")
+            return
+        }
+
+        finishTouchReleaseAnimation(character: character)
+    }
+
+    private func finishTouchReleaseAnimation(character existingCharacter: Entity? = nil) {
+        guard let character = existingCharacter ?? character else {
+            print("TouchAnimation: character가 연결되지 않았습니다.")
+            return
+        }
+
+        let runtime = touchRuntime()
+        runtime.isTouching = false
+        runtime.isGuaranteeingCycle = false
+        runtime.shouldReleaseAfterCycle = false
+        runtime.guaranteeTask?.cancel()
+        runtime.guaranteeTask = nil
+        runtime.lookTask?.cancel()
+        runtime.lookTask = nil
         runtime.task?.cancel()
         runtime.task = nil
         runtime.scaleController?.stop()
@@ -115,6 +169,13 @@ extension CharacterController {
 
     func stopTouchAnimationImmediately(restoreAppearance: Bool = true) {
         let runtime = touchRuntime()
+        runtime.isTouching = false
+        runtime.isGuaranteeingCycle = false
+        runtime.shouldReleaseAfterCycle = false
+        runtime.guaranteeTask?.cancel()
+        runtime.guaranteeTask = nil
+        runtime.lookTask?.cancel()
+        runtime.lookTask = nil
         runtime.task?.cancel()
         runtime.task = nil
         runtime.scaleController?.stop()
@@ -140,6 +201,12 @@ extension CharacterController {
 
     private func prepareTouchAnimation() {
         let runtime = touchRuntime()
+        runtime.isGuaranteeingCycle = false
+        runtime.shouldReleaseAfterCycle = false
+        runtime.guaranteeTask?.cancel()
+        runtime.guaranteeTask = nil
+        runtime.lookTask?.cancel()
+        runtime.lookTask = nil
         runtime.task?.cancel()
         runtime.task = nil
         runtime.scaleController?.stop()
@@ -148,6 +215,17 @@ extension CharacterController {
         interruptGlide()
         stopTouchShake(resetPosition: true)
         character?.components.remove(BillboardComponent.self)
+    }
+
+    private func guaranteedTouchCycleDuration(for variant: TouchAnimationVariant) -> TimeInterval {
+        switch variant {
+        case .reaction:
+            0.6
+        case .pulse:
+            0.75
+        case .jumpSpin:
+            0.82
+        }
     }
 
     private func lookAtUserBeforeTouch() async {
