@@ -17,6 +17,8 @@ struct PermissionOnboardingView: View {
                 .font(.largeTitle)
                 .frame(width: 500)
                 .padding(.bottom, 40)
+            
+            Spacer()
 
             // 주변 공간 인식은 현재 필요하지 않아서 비활성화 해두었음
             if appModel.shouldUseWorldSensingPermission {
@@ -65,6 +67,8 @@ struct PermissionOnboardingView: View {
                     .foregroundStyle(.red)
                     .padding(.bottom, 16)
             }
+            
+            Spacer()
 
             Button {
                 requestPermissionsAndContinue()

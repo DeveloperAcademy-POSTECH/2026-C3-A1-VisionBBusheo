@@ -4,50 +4,58 @@ struct ControlPanelView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator?
 
-    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
-    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
-    @Environment(\.dismissWindow) private var dismissWindow
+    private let buttonPanelWidth: CGFloat = 92
+    private let contentPanelWidth: CGFloat = 600
+    private let contentPanelHeight: CGFloat = 600
+    private let gap: CGFloat = 20
 
     var body: some View {
-        HStack(alignment: .top, spacing: 20) {
+        ZStack(alignment: .topLeading) {
             controlButtons
+                .frame(width: buttonPanelWidth, alignment: .topLeading)
+
             selectedPanel
+                .frame(width: contentPanelWidth, height: contentPanelHeight)
+                .offset(x: buttonPanelWidth + gap, y: 0)
         }
+        .frame(
+            width: buttonPanelWidth + gap + contentPanelWidth,
+            height: contentPanelHeight,
+            alignment: .topLeading
+        )
         .animation(.easeInOut(duration: 0.25), value: appModel.selectedMode)
     }
-    
-    // 버튼에서 직접 공간 전환 요청을 하면 안됨
+
     private var controlButtons: some View {
         VStack(spacing: 12) {
-            Button {
-//                openFullImmersiveSpace()
-                // 현재 full이면 mixed로 mixed면 full로
+            ControlPanelIconButton(
+                imageName: "Home",
+                accessibilityLabel: "Full",
+                isSelected: appModel.isShowingFull,
+                isDisabled: appModel.immersiveSpaceState == .inTransition
+            ) {
+                appModel.selectedMode = nil
                 appModel.isShowingFull.toggle()
-            } label: {
-                Label("Full", systemImage: "photo")
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(appModel.immersiveSpaceState == .inTransition) // 전환 중에 연타 방지
 
-            
-            Button {
+            ControlPanelIconButton(
+                imageName: "Tutorial",
+                accessibilityLabel: "Tutorial",
+                isSelected: appModel.selectedMode == .info
+            ) {
                 togglePanel(.info)
-            } label: {
-                Label("Tutorial", systemImage: "questionmark.circle")
             }
-            .buttonStyle(.bordered)
-            .tint(appModel.selectedMode == .info ? .accentColor : nil)
 
-            
-            Button {
+            ControlPanelIconButton(
+                imageName: "Setting",
+                accessibilityLabel: "Setting",
+                isSelected: appModel.selectedMode == .setting
+            ) {
                 togglePanel(.setting)
-            } label: {
-                Label("Setting", systemImage: "gearshape")
             }
-            .buttonStyle(.bordered)
-            .tint(appModel.selectedMode == .setting ? .accentColor : nil)
         }
         .padding(16)
+        .frame(width: buttonPanelWidth)
         .glassBackgroundEffect()
     }
 
@@ -58,20 +66,22 @@ struct ControlPanelView: View {
             TutorialView {
                 appModel.selectedMode = nil
             }
-            .frame(width: 600, height: 600)
+            .frame(width: contentPanelWidth, height: contentPanelHeight)
             .glassBackgroundEffect()
-            .transition(.opacity.combined(with: .move(edge: .leading)))
+            .transition(.opacity)
 
         case .setting:
             SettingView(sceneCoordinator: sceneCoordinator) {
                 appModel.selectedMode = nil
             }
             .frame(width: 520, height: 520)
+            .frame(width: contentPanelWidth, height: contentPanelHeight)
             .glassBackgroundEffect()
-            .transition(.opacity.combined(with: .move(edge: .leading)))
+            .transition(.opacity)
 
         case .full, .none:
-            EmptyView()
+            Color.clear
+                .frame(width: contentPanelWidth, height: contentPanelHeight)
         }
     }
 
@@ -82,18 +92,33 @@ struct ControlPanelView: View {
             appModel.selectedMode = mode
         }
     }
+}
 
-//    private func openFullImmersiveSpace() {
-//        Task {
-//            appModel.selectedMode = nil
-//
-//            await dismissImmersiveSpace()
-//
-//            let result = await openImmersiveSpace(id: appModel.fullSpaceID)
-//
-//            if case .opened = result {
-//                dismissWindow(id: "main")
-//            }
-//        }
-//    }
+
+private struct ControlPanelIconButton: View {
+    let imageName: String
+    let accessibilityLabel: String
+    let isSelected: Bool
+    var isDisabled: Bool = false
+    let action: () -> Void
+
+    private let buttonSize: CGFloat = 60
+    private let iconSize: CGFloat = 44
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            Image(imageName)
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .frame(width: iconSize, height: iconSize)
+                .frame(width: buttonSize, height: buttonSize)
+        }
+        .buttonBorderShape(.circle)
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.45 : 1)
+        .accessibilityLabel(accessibilityLabel)
+    }
 }

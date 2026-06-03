@@ -5,6 +5,8 @@ import ARKit
 @MainActor
 @Observable
 class AppModel {
+    let splashWindowID = "splash"
+    let mainWindowID = "main"
     let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
     let fullSpaceID = "FullSpace" // 공간 전환 시 필요한 id
     
@@ -33,7 +35,7 @@ class AppModel {
 
     // 초기 화면 -> splash
 //    var appPhase: AppPhase = .splash //실제 출시할 때 이 모드로
-    var appPhase: AppPhase = .readyToEnterImmersive //디버깅할때는 이 모드로
+    var appPhase: AppPhase = .splash //디버깅할때는 이 모드로
 
     // 화면 전환용 함수
     func finishSplash() {
