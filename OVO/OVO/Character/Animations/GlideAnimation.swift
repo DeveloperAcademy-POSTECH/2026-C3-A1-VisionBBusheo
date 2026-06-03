@@ -4,6 +4,7 @@ import simd
 
 extension CharacterController {
     func playGlideAnimation(to targetPosition: SIMD3<Float>) {
+        stopTouchAnimationImmediately()
         interruptGlide()
 
         glideTask = Task { @MainActor in
@@ -34,32 +35,13 @@ extension CharacterController {
         character?.components.remove(BillboardComponent.self)
         transition(to: .gliding)
 
-        pauseBobbing()
-
         let startWorldPosition = motionRoot.position(relativeTo: nil)
+        let startLocalPosition = motionRoot.position
+        let startRotation = motionRoot.transform.rotation
         let targetRotation = lookRotation(
             from: startWorldPosition,
             to: targetPosition
         )
-
-        await animateMotionRoot(
-            from: Transform(
-                scale: motionRoot.scale,
-                rotation: motionRoot.transform.rotation,
-                translation: motionRoot.position
-            ),
-            to: Transform(
-                scale: motionRoot.scale,
-                rotation: targetRotation,
-                translation: motionRoot.position
-            ),
-            duration: AnimationConfig.glideTurnDuration,
-            controller: \CharacterController.turnController
-        )
-
-        guard !Task.isCancelled else {
-            return
-        }
 
         let targetLocalPosition = rootEntity.convert(
             position: targetPosition,
@@ -73,20 +55,13 @@ extension CharacterController {
 
         startBobbing()
 
-        await animateMotionRoot(
-            from: Transform(
-                scale: motionRoot.scale,
-                rotation: targetRotation,
-                translation: motionRoot.position
-            ),
-            to: Transform(
-                scale: motionRoot.scale,
-                rotation: targetRotation,
-                translation: targetLocalPosition
-            ),
-            duration: moveDuration,
-            timing: AnimationTimingFunction.linear,
-            controller: \CharacterController.glideController
+        await moveAndTurnMotionRoot(
+            fromPosition: startLocalPosition,
+            toPosition: targetLocalPosition,
+            fromRotation: startRotation,
+            toRotation: targetRotation,
+            moveDuration: moveDuration,
+            turnDuration: AnimationConfig.glideTurnDuration
         )
 
         guard !Task.isCancelled else {
@@ -175,6 +150,65 @@ extension CharacterController {
         if !Task.isCancelled {
             motionRoot.transform = endTransform
         }
+    }
+
+    private func moveAndTurnMotionRoot(
+        fromPosition startPosition: SIMD3<Float>,
+        toPosition endPosition: SIMD3<Float>,
+        fromRotation startRotation: simd_quatf,
+        toRotation endRotation: simd_quatf,
+        moveDuration: TimeInterval,
+        turnDuration: TimeInterval
+    ) async {
+        guard let motionRoot else {
+            return
+        }
+
+        let startTime = Date()
+        let frameDuration: UInt64 = 16_666_667
+
+        while !Task.isCancelled {
+            let elapsed = Date().timeIntervalSince(startTime)
+            let moveProgress = progress(elapsed: elapsed, duration: moveDuration)
+            let turnProgress = easedProgress(
+                progress(elapsed: elapsed, duration: turnDuration)
+            )
+
+            motionRoot.position = startPosition
+                + ((endPosition - startPosition) * Float(moveProgress))
+            motionRoot.orientation = simd_slerp(
+                startRotation,
+                endRotation,
+                Float(turnProgress)
+            )
+
+            guard moveProgress < 1 else {
+                break
+            }
+
+            do {
+                try await Task.sleep(nanoseconds: frameDuration)
+            } catch {
+                return
+            }
+        }
+
+        if !Task.isCancelled {
+            motionRoot.position = endPosition
+            motionRoot.orientation = endRotation
+        }
+    }
+
+    private func progress(elapsed: TimeInterval, duration: TimeInterval) -> Double {
+        guard duration > 0 else {
+            return 1
+        }
+
+        return min(max(elapsed / duration, 0), 1)
+    }
+
+    private func easedProgress(_ value: Double) -> Double {
+        value * value * (3 - (2 * value))
     }
 
     private func sleepForAnimation(duration: TimeInterval) async {

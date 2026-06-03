@@ -33,10 +33,8 @@ final class RealitySceneCoordinator { // 연결해주려는
 //        
 //        immersiveScene.position = SceneConfig.orbitCenter // 눈 앞에 뜨게 position 지정
 //        content.add(immersiveScene) // 섬을 mixed immersive에 load
-//        
+//
         
-        
-
         // 캐릭터 찾기
         guard let character = await loadCharacterEntity() else {
             return

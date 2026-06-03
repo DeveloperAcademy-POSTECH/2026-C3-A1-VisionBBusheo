@@ -50,20 +50,27 @@ extension CharacterController {
         let runtime = touchRuntime()
         runtime.baseScale = runtime.baseScale ?? character.scale
         runtime.baseCharacterOrientation = runtime.baseCharacterOrientation ?? character.orientation
-        runtime.baseMotionRootOrientation = runtime.baseMotionRootOrientation ?? motionRoot?.orientation
 
         transition(to: .touched, force: true)
 
-        switch variant {
-        case .reaction:
-            playReactionTouchAnimation()
-        case .pulse:
-            playPulseTouchAnimation()
-        case .jumpSpin:
-            playJumpSpinTouchAnimation()
-        }
+        runtime.task = Task { @MainActor in
+            await self.lookAtUserBeforeTouch()
+            guard !Task.isCancelled else { return }
 
-        print("[Touch]: 터치 반응 시작 variant \(variant.rawValue)")
+            let runtime = self.touchRuntime()
+            runtime.baseMotionRootOrientation = self.motionRoot?.orientation
+
+            switch variant {
+            case .reaction:
+                self.playReactionTouchAnimation()
+            case .pulse:
+                self.playPulseTouchAnimation()
+            case .jumpSpin:
+                self.playJumpSpinTouchAnimation()
+            }
+
+            print("[Touch]: 터치 반응 시작 variant \(variant.rawValue)")
+        }
     }
 
     func releaseTouchAnimation() {
@@ -141,6 +148,74 @@ extension CharacterController {
         interruptGlide()
         stopTouchShake(resetPosition: true)
         character?.components.remove(BillboardComponent.self)
+    }
+
+    private func lookAtUserBeforeTouch() async {
+        guard let motionRoot else {
+            return
+        }
+
+        let startOrientation = motionRoot.orientation
+        let targetOrientation = touchLookRotation(
+            from: motionRoot.position(relativeTo: nil),
+            to: AnimationConfig.userLookAtPosition
+        )
+
+        await animateTouchRootOrientation(
+            from: startOrientation,
+            to: targetOrientation,
+            duration: AnimationConfig.touchLookAtUserDuration
+        )
+    }
+
+    private func touchLookRotation(
+        from startPosition: SIMD3<Float>,
+        to targetPosition: SIMD3<Float>
+    ) -> simd_quatf {
+        let dummy = Entity()
+        dummy.look(
+            at: targetPosition,
+            from: startPosition,
+            relativeTo: nil
+        )
+
+        let ovoForwardCorrection = simd_quatf(
+            angle: .pi,
+            axis: [0, 1, 0]
+        )
+
+        dummy.removeFromParent()
+        return dummy.transform.rotation * ovoForwardCorrection
+    }
+
+    private func animateTouchRootOrientation(
+        from startOrientation: simd_quatf,
+        to endOrientation: simd_quatf,
+        duration: TimeInterval
+    ) async {
+        guard let motionRoot else {
+            return
+        }
+
+        let frameCount = Swift.max(Int(duration * 60), 1)
+        let frameDuration = UInt64((duration / Double(frameCount)) * 1_000_000_000)
+
+        for frame in 1...frameCount {
+            guard !Task.isCancelled else { return }
+
+            let progress = Float(frame) / Float(frameCount)
+            let easedProgress = smoothTouchStep(progress)
+            motionRoot.orientation = simd_slerp(
+                startOrientation,
+                endOrientation,
+                easedProgress
+            )
+
+            try? await Task.sleep(nanoseconds: frameDuration)
+        }
+
+        guard !Task.isCancelled else { return }
+        motionRoot.orientation = endOrientation
     }
 
     private func playReactionTouchAnimation() {
@@ -381,6 +456,8 @@ extension CharacterController {
         var didApplyMaterialTint = false
 
         for modelEntity in touchModelEntities(under: character) {
+            guard !isTouchEyeEntity(modelEntity) else { continue }
+
             let key = ObjectIdentifier(modelEntity)
             guard let originalMaterials = modelEntity.model?.materials else { continue }
 
@@ -400,6 +477,10 @@ extension CharacterController {
     }
 
     private func touchTintedMaterial(from material: any RealityKit.Material) -> any RealityKit.Material {
+        if shouldPreserveTouchMaterial(material) {
+            return material
+        }
+
         let tintColor = UIColor(red: 1.0, green: 0.58, blue: 0.54, alpha: 1.0)
 
         if var simpleMaterial = material as? SimpleMaterial {
@@ -418,6 +499,50 @@ extension CharacterController {
         }
 
         return material
+    }
+
+    private func isTouchEyeEntity(_ entity: Entity) -> Bool {
+        let name = entity.name.lowercased()
+        return name.contains("eye")
+            || name.contains("pupil")
+            || name.contains("iris")
+    }
+
+    private func shouldPreserveTouchMaterial(_ material: any RealityKit.Material) -> Bool {
+        if let simpleMaterial = material as? SimpleMaterial {
+            return isNearlyBlack(simpleMaterial.color.tint)
+        }
+
+        if let physicallyBasedMaterial = material as? PhysicallyBasedMaterial {
+            return isNearlyBlack(physicallyBasedMaterial.baseColor.tint)
+        }
+
+        if let unlitMaterial = material as? UnlitMaterial {
+            return isNearlyBlack(unlitMaterial.color.tint)
+        }
+
+        return false
+    }
+
+    private func isNearlyBlack(_ color: UIColor) -> Bool {
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+
+        guard color.getRed(
+            &red,
+            green: &green,
+            blue: &blue,
+            alpha: &alpha
+        ) else {
+            return false
+        }
+
+        return alpha > 0.5
+            && red < 0.08
+            && green < 0.08
+            && blue < 0.08
     }
 
     private func applyFallbackTouchTint() {
