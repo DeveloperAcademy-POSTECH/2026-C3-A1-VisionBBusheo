@@ -7,7 +7,15 @@ struct OVOApp: App {
     @State private var fullImmersionStyle: ImmersionStyle = .full
 
     var body: some Scene {
-        WindowGroup(id: "main") {
+        WindowGroup(id: appModel.splashWindowID) {
+            SplashView()
+                .environment(appModel)
+        }
+        .windowStyle(.plain)
+        .persistentSystemOverlays(.hidden)
+        .defaultSize(width: 700, height: 420)
+        
+        WindowGroup(id: appModel.mainWindowID) {
             ContentView()
                 .environment(appModel)
                 .frame(width: 600, height: 600)
