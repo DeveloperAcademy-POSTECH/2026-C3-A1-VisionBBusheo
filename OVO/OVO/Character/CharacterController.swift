@@ -46,10 +46,13 @@ final class CharacterController {
             releaseTouchAnimation()
 
         case .openPalmUpPresented(_, let palmPosition):
+            let palmHoverYOffset = SceneConfig.characterPalmYOffset
+                + AnimationConfig.bobbingAmplitude
+
             playGlideAnimation(
                 to: palmPosition + [
                     0,
-                    SceneConfig.characterPalmYOffset,
+                    palmHoverYOffset,
                     0
                 ]
             )
