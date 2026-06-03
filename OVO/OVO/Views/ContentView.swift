@@ -4,6 +4,9 @@ import RealityKitContent
 
 struct ContentView: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         Group {
@@ -25,6 +28,32 @@ struct ContentView: View {
             }
         }
         .padding()
+        .onChange(of: appModel.isShowingFull) { _, openFull in
+                    Task { @MainActor in
+                        appModel.selectedMode = nil
+
+                        // 현재 열린 공간 닫음
+                        if appModel.immersiveSpaceState == .open {
+                            appModel.immersiveSpaceState = .inTransition
+                            await dismissImmersiveSpace()
+                        }
+
+                        // 목표 공간 열기 (true: full / false: mixed)
+                        let targetID = openFull ? appModel.fullSpaceID : appModel.immersiveSpaceID
+                        switch await openImmersiveSpace(id: targetID) {
+                            case .opened:
+                                // 실제 .open 갱신은 각 공간의 onAppear에서 처리
+                                break
+                            case .userCancelled, .error:
+                                fallthrough
+                            @unknown default:
+                                // 열기 실패 시, 라벨/상태 정합성 유지
+                                appModel.isShowingFull = !openFull
+                                appModel.immersiveSpaceState = .closed
+                        }
+                    }
+                }
+        
     }
 }
 

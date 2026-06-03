@@ -25,6 +25,11 @@ class AppModel {
         case readyToEnterImmersive
         case immersive
     }
+    
+    
+    // Fully immersive space가 열렸는지 닫혔는지 구분
+    var isShowingFull: Bool = false
+
 
     // 초기 화면 -> splash
 //    var appPhase: AppPhase = .splash //실제 출시할 때 이 모드로

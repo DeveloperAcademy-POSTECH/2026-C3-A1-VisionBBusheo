@@ -13,6 +13,7 @@ final class CharacterController {
     var glideTask: Task<Void, Never>?
     var glideController: AnimationPlaybackController?
     var turnController: AnimationPlaybackController?
+    var selectedTouchAnimationVariant = AnimationConfig.defaultTouchAnimationVariant
     var billboard = BillboardComponent()
 
     private var currentState: CharacterState = .idle
@@ -39,18 +40,19 @@ final class CharacterController {
     func handle(_ trigger: CharacterReactionTrigger) {
         switch trigger {
         case .touchedByHand:
-            interruptGlide()
-            transition(to: .touched)
+            playTouchAnimation(variant: selectedTouchAnimationVariant)
 
         case .releasedByHand:
-            interruptGlide()
-            transition(to: .idle)
+            releaseTouchAnimation()
 
         case .openPalmUpPresented(_, let palmPosition):
+            let palmHoverYOffset = SceneConfig.characterPalmYOffset
+                + AnimationConfig.bobbingAmplitude
+
             playGlideAnimation(
                 to: palmPosition + [
                     0,
-                    SceneConfig.characterPalmYOffset,
+                    palmHoverYOffset,
                     0
                 ]
             )

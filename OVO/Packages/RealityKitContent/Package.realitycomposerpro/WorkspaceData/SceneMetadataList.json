@@ -3,7 +3,18 @@
     "objectMetadataList" : [
       [
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root"
+        "Root",
+        "Full_house",
+        "Tree_02_1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house"
       ],
       {
         "isExpanded" : true,
@@ -14,15 +25,6 @@
         "Root",
         "Full_house",
         "log"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root",
-        "Materials"
       ],
       {
         "isExpanded" : true,
@@ -42,16 +44,6 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "Tree_02"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root",
-        "Full_house",
         "Subdivision_Surface"
       ],
       {
@@ -61,7 +53,7 @@
       [
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
-        "Full_house"
+        "Materials"
       ],
       {
         "isExpanded" : true,
@@ -71,7 +63,15 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "Tree_02_1"
+        "Tree_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -96,6 +96,15 @@
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
         "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "597A168F-2DDC-417F-81FD-81D24AA98798",
+        "Root",
+        "SkyDome"
       ],
       {
         "isExpanded" : true,
@@ -127,29 +136,29 @@
       }
     ]
   },
-  "AF09ED6F-1707-48FD-8720-65B998362C09" : {
+  "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F" : {
     "objectMetadataList" : [
       [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "SkyDome_1"
+        "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F",
+        "Root"
       ],
       {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
+        "isExpanded" : true,
         "isLocked" : false
       },
       [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F",
         "Root",
-        "SkyDome",
-        "Dome_01"
+        "Mixed_house"
       ],
       {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
+        "isExpanded" : true,
         "isLocked" : false
-      },
+      }
+    ]
+  },
+  "AF09ED6F-1707-48FD-8720-65B998362C09" : {
+    "objectMetadataList" : [
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
@@ -173,7 +182,7 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "DirectionalLight"
+        "SkyDome_1"
       ],
       {
         "disallowsFraming" : true,
@@ -193,6 +202,25 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
+        "Material"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "DirectionalLight"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
         "character",
         "Cha"
       ],
@@ -202,16 +230,18 @@
       },
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root"
+        "Root",
+        "SkyDome",
+        "Dome_01"
       ],
       {
-        "isExpanded" : true,
+        "disallowsFraming" : true,
+        "isExpanded" : false,
         "isLocked" : false
       },
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "Material"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -297,14 +327,6 @@
       },
       [
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
-        "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root",
         "Full_house"
       ],
@@ -316,7 +338,15 @@
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root",
         "Full_house",
-        "Tree_02_1"
+        "Subdivision_Surface"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -325,7 +355,8 @@
       [
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root",
-        "Materials"
+        "Full_house",
+        "Tree_02_1"
       ],
       {
         "isExpanded" : true,
@@ -342,7 +373,9 @@
     "objectMetadataList" : [
       [
         "D66134B1-3681-4A8E-AFE5-29F257229F3B",
-        "Root"
+        "Root",
+        "GridMaterial",
+        "GridMaterial"
       ],
       {
         "isExpanded" : true,
@@ -350,9 +383,7 @@
       },
       [
         "D66134B1-3681-4A8E-AFE5-29F257229F3B",
-        "Root",
-        "GridMaterial",
-        "GridMaterial"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -364,7 +395,53 @@
     "objectMetadataList" : [
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "BGM_01"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/loop_sound_mp3"
+        }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "BGM_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
+        }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "ChannelAudio"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/ChannelAudio\/daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
+        }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "SkySphere",
+        "SkySphere_mat"
       ],
       {
         "isExpanded" : true,
@@ -383,36 +460,14 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "ChannelAudio"
+        "AmbientAudio2"
       ],
       {
-        "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/ChannelAudio\/daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
-        }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "BGM_02"
-      ],
-      {
-        "isExpanded" : true,
+        "isExpanded" : false,
         "isLocked" : false,
         "selectedAudioFilePrim" : {
           "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
         }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "SkySphere",
-        "SkySphere_mat"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
       },
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
@@ -429,16 +484,6 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "SkySphere"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
         "AmbientAudio"
       ],
       {
@@ -451,26 +496,12 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "BGM_01"
+        "SkySphere"
       ],
       {
-        "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/loop_sound_mp3"
-        }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "AmbientAudio2"
-      ],
-      {
+        "disallowsFraming" : true,
         "isExpanded" : false,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
-        }
+        "isLocked" : false
       }
     ]
   }

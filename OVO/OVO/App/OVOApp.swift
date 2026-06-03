@@ -22,7 +22,9 @@ struct OVOApp: App {
                     appModel.immersiveSpaceState = .open
                 }
                 .onDisappear {
-                    appModel.immersiveSpaceState = .closed
+                    if appModel.immersiveSpaceState != .inTransition { // 공간 전환
+                        appModel.immersiveSpaceState = .closed
+                    }
                     
                     if appModel.appPhase == .immersive {
                         appModel.leaveImmersiveExperience()
@@ -41,8 +43,11 @@ struct OVOApp: App {
                 appModel.enterImmersiveExperience()
             }
             .onDisappear {
-                appModel.immersiveSpaceState = .closed
                 appModel.selectedMode = nil
+                
+                if appModel.immersiveSpaceState != .inTransition { // 공간 전환
+                    appModel.immersiveSpaceState = .closed
+                }
                 
                 if appModel.appPhase == .immersive {
                     appModel.leaveImmersiveExperience()

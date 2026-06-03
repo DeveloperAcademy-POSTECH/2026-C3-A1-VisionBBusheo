@@ -5,7 +5,7 @@ struct ImmersiveView: View {
 
     @Environment(AppModel.self) private var appModel
     @State private var sceneCoordinator = RealitySceneCoordinator()
-
+    
     var body: some View {
         ZStack {
             RealityView { content in
@@ -14,7 +14,6 @@ struct ImmersiveView: View {
                     appModel: appModel
                 )
             }
-
             PanelAttachmentView(sceneCoordinator: sceneCoordinator)
                 .environment(appModel)
         }

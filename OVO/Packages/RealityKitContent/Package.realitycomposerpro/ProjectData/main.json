@@ -13,13 +13,15 @@
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/character.usdc" : "503BC1B1-E8AA-4B1D-BC27-BE52A1CB6743",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/full.usda" : "597A168F-2DDC-417F-81FD-81D24AA98798",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/full_house.usdc" : "D0D69C97-1AEC-4720-93F9-1092649394A9",
-    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/mixed.usda" : "B84D3CCF-53EB-4F39-8378-5C9538E9E619"
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/mixed.usda" : "B84D3CCF-53EB-4F39-8378-5C9538E9E619",
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/mixed_house.usdc" : "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F"
   },
   "projectID" : 4290223452541751757,
   "uuidToIntID" : {
     "01E4F8B2-186E-477C-8E69-A153B89274FB" : -561171365714516428,
     "503BC1B1-E8AA-4B1D-BC27-BE52A1CB6743" : 7063367899512226805,
     "597A168F-2DDC-417F-81FD-81D24AA98798" : -1254942940671591567,
+    "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F" : 4345937520086589619,
     "AF09ED6F-1707-48FD-8720-65B998362C09" : -5263738169047835012,
     "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB" : -6222584459472850694,
     "B84D3CCF-53EB-4F39-8378-5C9538E9E619" : -7252442058336514221,

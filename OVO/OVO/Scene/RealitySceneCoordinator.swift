@@ -33,10 +33,8 @@ final class RealitySceneCoordinator { // 연결해주려는
 //        
 //        immersiveScene.position = SceneConfig.orbitCenter // 눈 앞에 뜨게 position 지정
 //        content.add(immersiveScene) // 섬을 mixed immersive에 load
-//        
+//
         
-        
-
         // 캐릭터 찾기
         guard let character = await loadCharacterEntity() else {
             return
@@ -166,6 +164,8 @@ final class RealitySceneCoordinator { // 연결해주려는
     private func handleInteractionEvent(_ event: CharacterInteractionEvent) {
         switch event {
         case .touchBegan(let hand):
+            // TODO: 손 펼침 제스처 중인 손만 touch 이벤트를 막는 손별 gesture priority gate 추가.
+            // 왼손 제스처 중에는 왼손 touch만 무시하고, 오른손 touch는 계속 허용해야 함.
             characterController.handle(.touchedByHand(hand))
 
         case .touchEnded(let hand):
@@ -199,5 +199,19 @@ final class RealitySceneCoordinator { // 연결해주려는
 
     func resetCharacterPosition() {
         characterController.resetPosition()
+    }
+
+    func setTouchAnimationVariant(_ variant: TouchAnimationVariant) {
+        characterController.selectedTouchAnimationVariant = variant
+    }
+
+    func playTouchAnimationForDebug() {
+        characterController.playTouchAnimation(
+            variant: characterController.selectedTouchAnimationVariant
+        )
+    }
+
+    func releaseTouchAnimationForDebug() {
+        characterController.releaseTouchAnimation()
     }
 }
