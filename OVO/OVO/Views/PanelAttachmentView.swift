@@ -17,7 +17,8 @@ struct PanelAttachmentView: View {
             guard let immersiveScene = await sceneCoordinator.loadImmersiveScene() else {
                 return
             }
-
+            
+            // mixed
             let islandRootEntity = Entity()
             islandRootEntity.name = SceneConfig.islandRootEntityName
             islandRootEntity.position = SceneConfig.islandPosition
@@ -41,13 +42,6 @@ struct PanelAttachmentView: View {
                     .environment(appmodel)
             }
         }
-        .gesture(
-            SpatialTapGesture()
-                .targetedToAnyEntity()
-                .onEnded { event in
-                    sceneCoordinator.handleTap(on: event.entity)
-                }
-        )
     }
 
     private func startIslandBobbing(on island: Entity) {
