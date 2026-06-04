@@ -170,14 +170,14 @@ def Xform "Root"
     def "full_sign" (
         active = true
         customData = {
-            float3 rotationEulerHint = (0, -0.71566063, 0)
+            float3 rotationEulerHint = (0, -0.28695855, 0)
         }
         references = @full_sign.usdc@
     )
     {
-        quatf xformOp:orient = (0.9366589, 0, -0.35024282, 0)
+        quatf xformOp:orient = (0.9897245, 0, -0.14298749, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (1.1239162683486938, 0.649297297000885, -1.747405767440796)
+        double3 xformOp:translate = (0.9066314697265625, 0.649297297000885, -1.84404718875885)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -378,6 +378,7 @@ def Xform "Root"
 
         over "Grid"
         {
+            float3 xformOp:scale = (2.220446e-16, 2.220446e-16, 2.220446e-16)
             float3 xformOp:translate = (0, 0, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
@@ -391,21 +392,13 @@ def Xform "Root"
                         }
                     }
                 }
+                float3 rotationEulerHint = (0, 0, 0)
             }
         )
         {
-            float3 xformOp:scale = (0.8, 0.8, 0.8)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.5, 0.5, 0.5)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def RealityKitComponent "DirectionalLight"
-            {
-                uniform token info:id = "RealityKit.DirectionalLight"
-                float intensity = 2145.7078
-
-                def RealityKitStruct "Shadow"
-                {
-                }
-            }
         }
 
         over "Ground_01" (
@@ -420,7 +413,7 @@ def Xform "Root"
             }
         )
         {
-            float3 xformOp:scale = (0.8, 0.8, 0.8)
+            float3 xformOp:scale = (0.7, 0.7, 0.7)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
     }
@@ -454,6 +447,43 @@ def Xform "Root"
         {
             token info:id = "RealityKit.PointLight"
             float intensity = 20000
+        }
+    }
+
+    def Xform "DirectionalLight2_1" (
+        customData = {
+            float3 rotationEulerHint = (0, 1.5707963, 0)
+        }
+    )
+    {
+        int ui:nodegraph:node:stackingOrder = 1
+        quatf xformOp:orient = (0.96029, 0, -0.27900383, 0)
+        float3 xformOp:scale = (0.99999994, 0.99999994, 0.99999994)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            token info:id = "RealityKit.DirectionalLight"
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
+    }
+
+    def Xform "DirectionalLight2"
+    {
+        quatf xformOp:orient = (0.72747093, 0, 0.6861386, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            token info:id = "RealityKit.DirectionalLight"
+
+            def RealityKitStruct "Shadow"
+            {
+            }
         }
     }
 

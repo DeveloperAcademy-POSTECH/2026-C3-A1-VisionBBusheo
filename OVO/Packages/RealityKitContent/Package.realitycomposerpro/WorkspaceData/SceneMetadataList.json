@@ -157,6 +157,36 @@
       }
     ]
   },
+  "8329780D-8485-4367-B1F9-9DBEEEF61F42" : {
+    "objectMetadataList" : [
+      [
+        "8329780D-8485-4367-B1F9-9DBEEEF61F42",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8329780D-8485-4367-B1F9-9DBEEEF61F42",
+        "Root",
+        "Materials"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8329780D-8485-4367-B1F9-9DBEEEF61F42",
+        "Root",
+        "Cha"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
   "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F" : {
     "objectMetadataList" : [
       [
