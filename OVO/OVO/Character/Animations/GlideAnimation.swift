@@ -4,6 +4,7 @@ import simd
 
 extension CharacterController {
     func playGlideAnimation(to targetPosition: SIMD3<Float>) {
+        interruptAppear()
         stopTouchAnimationImmediately()
         interruptGlide()
 

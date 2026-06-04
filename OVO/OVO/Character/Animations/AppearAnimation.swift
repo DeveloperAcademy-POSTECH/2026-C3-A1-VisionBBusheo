@@ -8,14 +8,18 @@ extension CharacterController {
             return
         }
 
+        interruptAppear()
+        stopBobbingForInterrupt()
+        character.components.set(billboard)
+
         let baseScale = SceneConfig.characterScale
         character.scale = .zero
 
-        Task { @MainActor in
+        appearTask = Task { @MainActor in
             await animateAppearScale(
                 on: character,
                 from: .zero,
-                to: baseScale * 1.1,
+                to: baseScale * 1.5,
                 duration: 0.22
             )
 
@@ -23,11 +27,21 @@ extension CharacterController {
 
             await animateAppearScale(
                 on: character,
-                from: baseScale * 1.1,
+                from: baseScale * 1.5,
                 to: baseScale,
                 duration: 0.12
             )
+
+            guard !Task.isCancelled else { return }
+
+            appearTask = nil
+            transition(to: .idle, force: true)
         }
+    }
+
+    func interruptAppear() {
+        appearTask?.cancel()
+        appearTask = nil
     }
 
     private func animateAppearScale(
