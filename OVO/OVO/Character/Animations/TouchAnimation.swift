@@ -59,6 +59,7 @@ extension CharacterController {
             return
         }
 
+        interruptAppear()
         prepareTouchAnimation()
 
         runtime.baseScale = runtime.baseScale ?? character.scale

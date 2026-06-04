@@ -14,6 +14,10 @@ extension CharacterController {
         "ovo_sound3.mp3"
     ]
 
+    private static let appearSoundNames = [
+        "ovo_appear0.mp3"
+    ]
+
     func playRandomGlideStartSound() {
         playRandomCharacterSound(
             from: Self.glideStartSoundNames,
@@ -25,6 +29,13 @@ extension CharacterController {
         playRandomCharacterSound(
             from: Self.touchStartSoundNames,
             label: "touch 시작음"
+        )
+    }
+
+    func playAppearSound() {
+        playRandomCharacterSound(
+            from: Self.appearSoundNames,
+            label: "appear 시작음"
         )
     }
 

@@ -11,6 +11,7 @@ final class CharacterController {
     var bobbingPivot: Entity?
     var bobbingController: AnimationPlaybackController?
     var glideTask: Task<Void, Never>?
+    var appearTask: Task<Void, Never>?
     var glideController: AnimationPlaybackController?
     var turnController: AnimationPlaybackController?
     var selectedTouchAnimationVariant = AnimationConfig.defaultTouchAnimationVariant
@@ -34,7 +35,7 @@ final class CharacterController {
         self.motionRoot = motionRoot
         self.bobbingPivot = bobbingPivot
 
-        playIdleAnimation()
+        playAppearAnimation()
     }
 
     // coordinator에서 전달받는 이벤트
@@ -66,6 +67,7 @@ final class CharacterController {
     }
 
     func resetPosition() {
+        interruptAppear()
         interruptGlide()
         resetBobbing()
 
@@ -73,7 +75,7 @@ final class CharacterController {
         motionRoot?.transform = Transform()
         bobbingPivot?.transform = Transform()
 
-        transition(to: .idle, force: true)
+        playAppearAnimation()
     }
 
 

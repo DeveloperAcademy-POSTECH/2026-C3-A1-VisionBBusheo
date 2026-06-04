@@ -12,7 +12,7 @@ struct DebugConsoleView: View {
                 Button {
                     sceneCoordinator?.resetCharacterPosition()
                 } label: {
-                    Label("OVO 위치 리셋", systemImage: "arrow.counterclockwise")
+                    Label("처음 위치에 다시 스폰", systemImage: "arrow.counterclockwise")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
