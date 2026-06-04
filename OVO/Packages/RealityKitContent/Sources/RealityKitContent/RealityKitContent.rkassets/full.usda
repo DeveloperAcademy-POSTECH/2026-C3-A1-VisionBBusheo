@@ -13,11 +13,14 @@ def Xform "Root"
     reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "AudioMixGroups", "BGM_01", "BGM_02", "ChannelAudio"]
     def "full_house" (
         active = true
+        customData = {
+            float3 rotationEulerHint = (0, 3.1415927, 0)
+        }
         references = @full_house.usdc@
     )
     {
         reorder nameChildren = ["Materials", "Full_house", "clover", "clover_2", "flower", "flower_1", "flower_2", "flower_3", "flower_4", "clover_1", "clover_3"]
-        quatf xformOp:orient = (1, 0, 0, 0)
+        quatf xformOp:orient = (-4.371139e-8, 0, 1, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
         double3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
@@ -25,137 +28,141 @@ def Xform "Root"
         def "clover" (
             active = true
             customData = {
-                float3 rotationEulerHint = (0.069023184, -1.0105501, -0.23097646)
+                float3 rotationEulerHint = (0.48680586, -0.79151374, -0.43760842)
             }
             references = @clover.usdc@
         )
         {
-            quatf xformOp:orient = (0.87061936, -0.02575254, -0.48401672, -0.08418173)
-            float3 xformOp:scale = (0.99999994, 0.99999994, 1)
-            double3 xformOp:translate = (-2.474060297012329, 2.251535654067993, -0.30481675267219543)
+            reorder nameChildren = ["Materials", "clover"]
+            quatf xformOp:orient = (0.89432317, 0.13586356, -0.41349274, -0.10368647)
+            float3 xformOp:scale = (0.88378906, 0.88378906, 0.8837891)
+            double3 xformOp:translate = (-96.18685150146484, -5.2144083976745605, -271.3088073730469)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
         def "clover_2" (
             active = true
             customData = {
-                float3 rotationEulerHint = (-0.1739125, -0.7328301, 1.50358e-8)
+                float3 rotationEulerHint = (-0.001060009, -3.1390884, 0.40046787)
             }
             references = @clover.usdc@
         )
         {
             float2 ui:nodegraph:node:pos = (40, 40)
             int ui:nodegraph:node:stackingOrder = 2
-            quatf xformOp:orient = (0.9300902, -0.08108163, -0.35691708, -0.031114632)
-            float3 xformOp:scale = (0.99999994, 0.99999994, 0.9999999)
-            double3 xformOp:translate = (1.0755739212036133, 2.2475051879882812, 2.370009660720825)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
-
-        def "flower" (
-            active = true
-            customData = {
-                float3 rotationEulerHint = (3.0449155e-7, 0.3768755, -0.3906248)
-            }
-            references = @flower.usdc@
-        )
-        {
-            quatf xformOp:orient = (0.96362174, 0.03635477, 0.1837629, -0.19063754)
-            float3 xformOp:scale = (0.6673028, 0.6673027, 0.6673028)
-            double3 xformOp:translate = (-2.690589427947998, 2.2436349391937256, -0.1147012710571289)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
-
-        def "flower_1" (
-            active = true
-            customData = {
-                float3 rotationEulerHint = (0.051367115, 0.7263673, 0.24398392)
-            }
-            references = @flower.usdc@
-        )
-        {
-            float2 ui:nodegraph:node:pos = (20, 20)
-            int ui:nodegraph:node:stackingOrder = 1
-            quatf xformOp:orient = (0.92862767, -0.01938905, 0.3554169, 0.10465903)
-            float3 xformOp:scale = (0.6673027, 0.6673027, 0.6673028)
-            double3 xformOp:translate = (3.2410037517547607, 2.2524783611297607, -0.18375122547149658)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
-
-        def "flower_2" (
-            active = true
-            references = @flower.usdc@
-        )
-        {
-            float2 ui:nodegraph:node:pos = (40, 40)
-            int ui:nodegraph:node:stackingOrder = 2
-            quatf xformOp:orient = (0.99999994, 0, 0, 0)
-            float3 xformOp:scale = (0.6673028, 0.6673028, 0.6673028)
-            double3 xformOp:translate = (0.08839565515518188, 2.2524783611297607, 2.50176739692688)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
-
-        def "flower_3" (
-            active = true
-            customData = {
-                float3 rotationEulerHint = (0.17491399, 0.10722114, 2.5197278e-7)
-            }
-            references = @flower.usdc@
-        )
-        {
-            float2 ui:nodegraph:node:pos = (60, 60)
-            int ui:nodegraph:node:stackingOrder = 3
-            quatf xformOp:orient = (0.99474686, 0.087220035, 0.053380094, -0.0046802755)
-            float3 xformOp:scale = (0.56557006, 0.56557, 0.56557)
-            double3 xformOp:translate = (-0.6211665272712708, 2.2561066150665283, -1.6545075178146362)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
-
-        def "flower_4" (
-            active = true
-            customData = {
-                float3 rotationEulerHint = (0.559488, 0.5183923, 0.23738968)
-            }
-            references = @flower.usdc@
-        )
-        {
-            float2 ui:nodegraph:node:pos = (80, 80)
-            int ui:nodegraph:node:stackingOrder = 4
-            quatf xformOp:orient = (0.9308645, 0.23583803, 0.27621055, 0.039741296)
-            float3 xformOp:scale = (0.6673027, 0.6673028, 0.66730267)
-            double3 xformOp:translate = (-1.1714900732040405, 2.267500162124634, -2.7559704780578613)
+            quatf xformOp:orient = (-0.0013326317, -0.19889784, 0.98001933, 0.0002704215)
+            float3 xformOp:scale = (0.7669442, 0.7669442, 0.76694435)
+            double3 xformOp:translate = (329.50640869140625, -6.177664756774902, -36.58935546875)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
         def "clover_1" (
             active = true
             customData = {
-                float3 rotationEulerHint = (0.06902366, -1.0654868, 0.06136747)
+                float3 rotationEulerHint = (-7.695637e-9, 0, 0)
             }
             references = @clover.usdc@
         )
         {
             float2 ui:nodegraph:node:pos = (20, 20)
             int ui:nodegraph:node:stackingOrder = 1
-            quatf xformOp:orient = (0.8599611, 0.045281675, -0.50644517, 0.043928377)
+            quatf xformOp:orient = (1, -3.8478185e-9, 0, 0)
             float3 xformOp:scale = (0.99999994, 0.99999994, 0.99999994)
-            double3 xformOp:translate = (3.2355406284332275, 2.267648458480835, -0.3638591170310974)
+            double3 xformOp:translate = (129.1642608642578, -5.2843804359436035, 233.95237731933594)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
         def "clover_3" (
             active = true
             customData = {
-                float3 rotationEulerHint = (-2.8223538, -2.9636297, 3.2012303)
+                float3 rotationEulerHint = (-0.2903725, 0.65898156, -0.2903762)
             }
             references = @clover.usdc@
         )
         {
             float2 ui:nodegraph:node:pos = (40, 40)
             int ui:nodegraph:node:stackingOrder = 2
-            quatf xformOp:orient = (0.9825236, 0.16085906, -0.08297543, 0.043436956)
+            quatf xformOp:orient = (0.93317425, -0.08913401, 0.33659422, -0.089136355)
             float3 xformOp:scale = (0.99999994, 1, 0.99999994)
-            double3 xformOp:translate = (-0.9781308770179749, 2.267648458480835, -2.635735511779785)
+            double3 xformOp:translate = (-172.88583374023438, -6.179897308349609, 180.05601501464844)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (-0.001060009, -3.1390884, 0.40046787)
+            }
+            references = @flower.usdc@
+        )
+        {
+            quatf xformOp:orient = (-0.001332632, -0.19889782, 0.9800192, 0.00027042153)
+            float3 xformOp:scale = (0.52673876, 0.5267387, 0.52673876)
+            double3 xformOp:translate = (330.7977294921875, -6.463549613952637, -24.294492721557617)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_1" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0, 0, 0)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (20, 20)
+            int ui:nodegraph:node:stackingOrder = 1
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.5189506, 0.5189506, 0.51895064)
+            double3 xformOp:translate = (109.95965576171875, -6.327818870544434, 237.58436584472656)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_2" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (-0.11525145, 0.37130225, -0.30885056)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (40, 40)
+            int ui:nodegraph:node:stackingOrder = 2
+            quatf xformOp:orient = (0.9711441, -0.027586041, 0.19079362, -0.14041372)
+            float3 xformOp:scale = (0.556695, 0.556695, 0.556695)
+            double3 xformOp:translate = (-180.99017333984375, -6.5362653732299805, 167.983642578125)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_4" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0, 0, 0)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (80, 80)
+            int ui:nodegraph:node:stackingOrder = 4
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.49579468, 0.49579474, 0.49579465)
+            double3 xformOp:translate = (-247.0424346923828, -5.8256611824035645, -63.54515838623047)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def "flower_3" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0.6643722, -0.93835086, -0.61251485)
+            }
+            references = @flower.usdc@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (60, 60)
+            int ui:nodegraph:node:stackingOrder = 3
+            quatf xformOp:orient = (0.85281354, 0.1249647, -0.50168586, -0.073513135)
+            float3 xformOp:scale = (0.56557006, 0.56557, 0.56557)
+            double3 xformOp:translate = (-108.52655029296875, -5.448568820953369, -271.0055847167969)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
     }
@@ -163,96 +170,15 @@ def Xform "Root"
     def "full_sign" (
         active = true
         customData = {
-            float3 rotationEulerHint = (0, 2.5486872, 0)
+            float3 rotationEulerHint = (0, -0.71566063, 0)
         }
         references = @full_sign.usdc@
     )
     {
-        quatf xformOp:orient = (0.2921295, 0, 0.95637876, 0)
+        quatf xformOp:orient = (0.9366589, 0, -0.35024282, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (-1.0736122131347656, 0.7349169254302979, 2.208836317062378)
+        double3 xformOp:translate = (1.1239162683486938, 0.649297297000885, -1.747405767440796)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
-    def Xform "DirectionalLight" (
-        customData = {
-            float3 rotationEulerHint = (-0.4389517, -0.3728625, -0.000004656171)
-        }
-    )
-    {
-        quatf xformOp:orient = (0.95909923, -0.21394587, -0.18090636, -0.040356968)
-        float3 xformOp:translate = (-4.1126723, 3.2916253, 3.1868813)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "DirectionalLight"
-        {
-            token info:id = "RealityKit.DirectionalLight"
-            float intensity = 3000
-
-            def RealityKitStruct "Shadow"
-            {
-            }
-        }
-    }
-
-    def "SkyDome" (
-        active = true
-        references = @SkyDome.usdz@
-    )
-    {
-        quatf xformOp:orient = (0.99999994, 0, 0, 0)
-        float3 xformOp:scale = (0.014087952, 0.014087952, 0.014087952)
-        float3 xformOp:translate = (-0.017610788, -2.7584548, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        over "Looks"
-        {
-            over "GridMATSG"
-            {
-                token outputs:mtlx:surface
-                token outputs:realitykit:vertex
-
-                over "GridMAT"
-                {
-                    color3f inputs:diffuseColor = (0.5686275, 0.88235295, 0.8156863) (
-                        colorSpace = "lin_srgb"
-                    )
-                }
-            }
-
-            over "GroundMATSG"
-            {
-                token outputs:mtlx:surface
-                token outputs:realitykit:vertex
-
-                over "GroundMAT"
-                {
-                    color3f inputs:diffuseColor = (0.5686275, 0.88235295, 0.8156863) (
-                        colorSpace = "lin_srgb"
-                    )
-                }
-            }
-
-            over "DomeMATSG"
-            {
-                token outputs:mtlx:surface
-                token outputs:realitykit:vertex
-
-                over "DomeMAT"
-                {
-                    color3f inputs:diffuseColor = (0.88870376, 0.9889455, 0.9610461) (
-                        colorSpace = "srgb_displayp3"
-                    )
-                    float inputs:opacityThreshold
-                }
-            }
-        }
-
-        over "Grid"
-        {
-            float3 xformOp:translate = (0, 0, 0)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
     }
 
     def RealityKitComponent "AudioMixGroups"
@@ -324,6 +250,9 @@ def Xform "Root"
     def Xform "BGM_01"
     {
         reorder nameChildren = ["AmbientAudio", "loop_sound_mp3"]
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
         def RealityKitComponent "AmbientAudio"
         {
             uniform token info:id = "RealityKit.AmbientAudio"
@@ -333,6 +262,225 @@ def Xform "Root"
         {
             uniform asset file = @sound/loop_sound.mp3@
             uniform bool shouldLoop = 0
+        }
+    }
+
+    def "SkyDome" (
+        active = true
+        customData = {
+            float3 rotationEulerHint = (0, 0, 0)
+        }
+        references = @SkyDome.usdz@
+    )
+    {
+        quatf xformOp:orient = (0.99999994, 0, 0, 0)
+        float3 xformOp:scale = (0.014087952, 0.014087952, 0.014087952)
+        float3 xformOp:translate = (-0.017610788, -2.7584548, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        over "Looks"
+        {
+            over "GridMATSG"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+
+                over "GridMAT"
+                {
+                    color3f inputs:diffuseColor = (0.5686275, 0.88235295, 0.8156863) (
+                        colorSpace = "lin_srgb"
+                    )
+                }
+            }
+
+            over "GroundMATSG"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+
+                over "GroundMAT"
+                {
+                    color3f inputs:diffuseColor = (0.6232074, 0.8648063, 0.8924176) (
+                        colorSpace = "srgb_displayp3"
+                    )
+                    color3f inputs:emissiveColor = (0.9845195, 0.9845195, 0.9845195) (
+                        colorSpace = "lin_srgb"
+                    )
+                    delete color3f inputs:emissiveColor.connect = </Root/SkyDome/Looks/GroundMATSG/file4.outputs:rgb>
+                }
+            }
+
+            over "DomeMATSG"
+            {
+                string inputs:file5:varname (
+                    customData = {
+                        dictionary realitykit = {
+                            float2 positionInSubgraph = (-124.125, 87.5)
+                        }
+                    }
+                )
+                token inputs:frame:stPrimvarName = "st" (
+                    customData = {
+                        dictionary realitykit = {
+                            bool hide = 1
+                        }
+                    }
+                )
+                token outputs:mtlx:surface.connect = </Root/SkyDome/Looks/DomeMATSG/PreviewSurface.outputs:out>
+                token outputs:realitykit:vertex
+                token outputs:surface.connect = </Root/SkyDome/Looks/DomeMATSG/DomeMAT.outputs:surface>
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (112.375, 110.5)
+
+                over "DomeMAT" (
+                    active = true
+                )
+                {
+                    color3f inputs:diffuseColor = (0, 0.9882353, 0.9607843) (
+                        colorSpace = "srgb_displayp3"
+                    )
+                    color3f inputs:emissiveColor = (0.99445504, 0.9944551, 0.99445504) (
+                        colorSpace = "lin_srgb"
+                    )
+                    delete color3f inputs:emissiveColor.connect = </Root/SkyDome/Looks/DomeMATSG/file5.outputs:rgb>
+                    float inputs:opacityThreshold
+                }
+
+                def Shader "emissiveColor"
+                {
+                    uniform token info:id = "UsdUVTexture"
+                    asset inputs:file = @autumn_field_puresky_2k.exr@
+                    float2 inputs:st.connect = </Root/SkyDome/Looks/DomeMATSG/emissiveColor/TexCoordReader.outputs:result>
+                    color3f outputs:rgb
+
+                    def Shader "TexCoordReader"
+                    {
+                        uniform token info:id = "UsdPrimvarReader_float2"
+                        token inputs:varname.connect = </Root/SkyDome/Looks/DomeMATSG.inputs:frame:stPrimvarName>
+                        float2 outputs:result
+                    }
+                }
+
+                def Shader "PreviewSurface" (
+                    active = false
+                )
+                {
+                    uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
+                    color3f inputs:diffuseColor = (0.9845195, 0.9845195, 0.9845195) (
+                        colorSpace = "lin_srgb"
+                    )
+                    float inputs:roughness = 0.24
+                    token outputs:out
+                    float2 ui:nodegraph:node:pos = (-181.82031, 233.2539)
+                    int ui:nodegraph:node:stackingOrder = 8
+                }
+            }
+        }
+
+        over "Grid"
+        {
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        over "Dome_01" (
+            customData = {
+                dictionary RE = {
+                    dictionary mesh = {
+                        dictionary v1 = {
+                            bool reorderVertexCaching = 0
+                        }
+                    }
+                }
+            }
+        )
+        {
+            float3 xformOp:scale = (0.8, 0.8, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def RealityKitComponent "DirectionalLight"
+            {
+                uniform token info:id = "RealityKit.DirectionalLight"
+                float intensity = 2145.7078
+
+                def RealityKitStruct "Shadow"
+                {
+                }
+            }
+        }
+
+        over "Ground_01" (
+            customData = {
+                dictionary RE = {
+                    dictionary mesh = {
+                        dictionary v1 = {
+                            bool reorderVertexCaching = 0
+                        }
+                    }
+                }
+            }
+        )
+        {
+            float3 xformOp:scale = (0.8, 0.8, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def Xform "SpotLight" (
+        customData = {
+            float3 rotationEulerHint = (-0.17481095, 0, 0)
+        }
+    )
+    {
+        quatf xformOp:orient = (0.99618256, -0.08729422, 0, 0)
+        float3 xformOp:translate = (-1.8670237, 1.0585942, 1.4840719)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "SpotLight"
+        {
+            token info:id = "RealityKit.SpotLight"
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
+    }
+
+    def Xform "PointLight"
+    {
+        float3 xformOp:translate = (0.5267027, 1.3195912, -0.86829376)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "PointLight"
+        {
+            token info:id = "RealityKit.PointLight"
+            float intensity = 20000
+        }
+    }
+
+    def Xform "DirectionalLight" (
+        customData = {
+            float3 rotationEulerHint = (-2.5607479, 0.55058724, 0.056761324)
+        }
+    )
+    {
+        quatf xformOp:orient = (-0.26807266, 0.92388284, -0.051644165, -0.26816112)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 4000
+
+            def RealityKitStruct "Shadow"
+            {
+                token cullMode = "Default"
+                float depthBias = 1
+                bool isEnabled = 1
+                float maximumDistance = 2
+                token projectionType = "Automatic"
+                float2 zBounds = (0.01, 10)
+            }
         }
     }
 }

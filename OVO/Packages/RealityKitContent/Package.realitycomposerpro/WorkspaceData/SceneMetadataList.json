@@ -5,7 +5,7 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "Tree_02_1"
+        "log"
       ],
       {
         "isExpanded" : true,
@@ -24,7 +24,34 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "log"
+        "Subdivision_Surface"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "Tree_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Materials"
       ],
       {
         "isExpanded" : true,
@@ -44,34 +71,7 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "Subdivision_Surface"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root",
-        "Materials"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root",
-        "Full_house",
-        "Tree_02"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root"
+        "Tree_02_1"
       ],
       {
         "isExpanded" : true,
@@ -95,6 +95,15 @@
     "objectMetadataList" : [
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
+        "Root",
+        "SkyDome"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "597A168F-2DDC-417F-81FD-81D24AA98798",
         "Root"
       ],
       {
@@ -104,7 +113,19 @@
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
         "Root",
-        "SkyDome"
+        "SkyDome",
+        "Looks"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "597A168F-2DDC-417F-81FD-81D24AA98798",
+        "Root",
+        "SkyDome",
+        "Looks",
+        "DomeMATSG"
       ],
       {
         "isExpanded" : true,
@@ -140,7 +161,8 @@
     "objectMetadataList" : [
       [
         "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F",
-        "Root"
+        "Root",
+        "Mixed_house"
       ],
       {
         "isExpanded" : true,
@@ -148,8 +170,7 @@
       },
       [
         "93D7CE8D-5F2B-47FD-A585-629AF9F35C8F",
-        "Root",
-        "Mixed_house"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -159,26 +180,6 @@
   },
   "AF09ED6F-1707-48FD-8720-65B998362C09" : {
     "objectMetadataList" : [
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "SkySphere"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "SkyDome"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
@@ -192,7 +193,7 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "SkySphere_1"
+        "DirectionalLight"
       ],
       {
         "disallowsFraming" : true,
@@ -211,7 +212,25 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "DirectionalLight"
+        "SkySphere_1"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkyDome"
       ],
       {
         "disallowsFraming" : true,
@@ -241,7 +260,9 @@
       },
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root"
+        "Root",
+        "SkyDome",
+        "Looks"
       ],
       {
         "isExpanded" : true,
@@ -250,11 +271,11 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "SkyDome",
-        "Looks"
+        "SkySphere"
       ],
       {
-        "isExpanded" : true,
+        "disallowsFraming" : true,
+        "isExpanded" : false,
         "isLocked" : false
       }
     ]
@@ -263,8 +284,7 @@
     "objectMetadataList" : [
       [
         "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB",
-        "Root",
-        "Cha"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -272,7 +292,8 @@
       },
       [
         "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB",
-        "Root"
+        "Root",
+        "Cha"
       ],
       {
         "isExpanded" : true,
@@ -284,6 +305,18 @@
     "objectMetadataList" : [
       [
         "B84D3CCF-53EB-4F39-8378-5C9538E9E619",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "C605E9D0-4BEB-4D3E-BA14-76D524C9902C" : {
+    "objectMetadataList" : [
+      [
+        "C605E9D0-4BEB-4D3E-BA14-76D524C9902C",
         "Root"
       ],
       {
@@ -318,27 +351,7 @@
       [
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root",
-        "Full_house",
-        "Tree_02"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "D0D69C97-1AEC-4720-93F9-1092649394A9",
-        "Root",
-        "Full_house"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "D0D69C97-1AEC-4720-93F9-1092649394A9",
-        "Root",
-        "Full_house",
-        "Subdivision_Surface"
+        "Materials"
       ],
       {
         "isExpanded" : true,
@@ -347,16 +360,6 @@
       [
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "D0D69C97-1AEC-4720-93F9-1092649394A9",
-        "Root",
-        "Full_house",
-        "Tree_02_1"
       ],
       {
         "isExpanded" : true,
@@ -396,6 +399,52 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
+        "SkySphere"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "ChannelAudio2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/ChannelAudio2\/freesound_community_game_creature_90736_mp3"
+        }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "AmbientAudio2"
+      ],
+      {
+        "isExpanded" : false,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
+        }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "AmbientAudio"
+      ],
+      {
+        "isExpanded" : false,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/loop_sound_mp3"
+        }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
         "BGM_01"
       ],
       {
@@ -408,14 +457,12 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "BGM_02"
+        "SkyDome"
       ],
       {
-        "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
-        }
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
       },
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
@@ -450,58 +497,14 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "SkyDome"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "AmbientAudio2"
-      ],
-      {
-        "isExpanded" : false,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
-        }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "ChannelAudio2"
+        "BGM_02"
       ],
       {
         "isExpanded" : true,
         "isLocked" : false,
         "selectedAudioFilePrim" : {
-          "string" : "\/Root\/ChannelAudio2\/freesound_community_game_creature_90736_mp3"
+          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
         }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "AmbientAudio"
-      ],
-      {
-        "isExpanded" : false,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/loop_sound_mp3"
-        }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "SkySphere"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
       }
     ]
   }

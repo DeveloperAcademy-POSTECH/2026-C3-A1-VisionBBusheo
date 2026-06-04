@@ -12,14 +12,14 @@ enum SceneConfig {
     static let targetHeightOffsetRatio: Float = 0.0
 
     // 거리 기반 접촉 판정 기준
-    static let touchStartThreshold: Float = 0.04
-    static let touchEndThreshold: Float = 0.05
+    static let touchStartThreshold: Float = 0.05
+    static let touchEndThreshold: Float = 0.06
 
     // 디버그 마커 크기
     static let touchDebugMarkerRadius: Float = 0.04
     static let fingerTipMarkerRadius: Float = 0.025
 
-    static let shouldShowDebugMarkers = true
+    static let shouldShowDebugMarkers = false
     static let shouldPrintBoundsInfo = true
     static let shouldShowDebugConsole = true // 이거 끄면 디버그 콘솔 안보임
     
@@ -40,7 +40,7 @@ enum SceneConfig {
     static let characterPosition: SIMD3<Float> = [0, 1.2, -1.0]
     
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
-    static let characterPalmYOffset: Float = 0.08
+    static let characterPalmYOffset: Float = 0.12
     
     // 손바닥이 위를 향했다고 판단하는 기준
     // palmUpDot은 손바닥 normal과 world up vector의 내적값
