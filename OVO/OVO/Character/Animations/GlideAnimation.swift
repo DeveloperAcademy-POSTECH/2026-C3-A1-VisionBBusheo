@@ -34,6 +34,7 @@ extension CharacterController {
 
         character?.components.remove(BillboardComponent.self)
         transition(to: .gliding)
+        playRandomGlideStartSound()
 
         let startWorldPosition = motionRoot.position(relativeTo: nil)
         let startLocalPosition = motionRoot.position
