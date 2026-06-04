@@ -13,23 +13,32 @@ extension CharacterController {
         character.components.set(billboard)
 
         let baseScale = SceneConfig.characterScale
+        let finalPosition = SIMD3<Float>.zero
+        let startPosition = finalPosition - [0, AnimationConfig.appearRiseHeight, 0]
         character.scale = .zero
+        character.position = startPosition
+
+        playAppearSound()
 
         appearTask = Task { @MainActor in
-            await animateAppearScale(
+            await animateAppearTransform(
                 on: character,
-                from: .zero,
-                to: baseScale * 1.5,
-                duration: 0.22
+                fromScale: .zero,
+                toScale: baseScale * 1.5,
+                fromPosition: startPosition,
+                toPosition: finalPosition,
+                duration: AnimationConfig.appearGrowDuration
             )
 
             guard !Task.isCancelled else { return }
 
-            await animateAppearScale(
+            await animateAppearTransform(
                 on: character,
-                from: baseScale * 1.5,
-                to: baseScale,
-                duration: 0.12
+                fromScale: baseScale * 1.5,
+                toScale: baseScale,
+                fromPosition: finalPosition,
+                toPosition: finalPosition,
+                duration: AnimationConfig.appearSettleDuration
             )
 
             guard !Task.isCancelled else { return }
@@ -44,10 +53,12 @@ extension CharacterController {
         appearTask = nil
     }
 
-    private func animateAppearScale(
+    private func animateAppearTransform(
         on entity: Entity,
-        from startScale: SIMD3<Float>,
-        to endScale: SIMD3<Float>,
+        fromScale startScale: SIMD3<Float>,
+        toScale endScale: SIMD3<Float>,
+        fromPosition startPosition: SIMD3<Float>,
+        toPosition endPosition: SIMD3<Float>,
         duration: TimeInterval
     ) async {
         let frameCount = Swift.max(Int(duration * 60), 1)
@@ -59,12 +70,14 @@ extension CharacterController {
             let progress = Float(frame) / Float(frameCount)
             let easedProgress = smoothAppearStep(progress)
             entity.scale = startScale + ((endScale - startScale) * easedProgress)
+            entity.position = startPosition + ((endPosition - startPosition) * easedProgress)
 
             try? await Task.sleep(nanoseconds: frameDuration)
         }
 
         guard !Task.isCancelled else { return }
         entity.scale = endScale
+        entity.position = endPosition
     }
 
     private func smoothAppearStep(_ value: Float) -> Float {
