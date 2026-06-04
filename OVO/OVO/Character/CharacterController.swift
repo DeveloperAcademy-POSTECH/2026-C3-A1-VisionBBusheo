@@ -14,6 +14,7 @@ final class CharacterController {
     var glideController: AnimationPlaybackController?
     var turnController: AnimationPlaybackController?
     var selectedTouchAnimationVariant = AnimationConfig.defaultTouchAnimationVariant
+    var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
     private var currentState: CharacterState = .idle

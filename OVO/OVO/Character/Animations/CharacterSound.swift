@@ -8,27 +8,67 @@ extension CharacterController {
         "ovo_sound3.1.mp3"
     ]
 
+    private static let touchStartSoundNames = [
+        "ovo_sound1.mp3",
+        "ovo_sound2.mp3",
+        "ovo_sound3.mp3"
+    ]
+
     func playRandomGlideStartSound() {
-        guard let character else {
-            print("[Sound]: character가 연결되지 않아 glide 시작음을 재생할 수 없습니다.")
+        playRandomCharacterSound(
+            from: Self.glideStartSoundNames,
+            label: "glide 시작음"
+        )
+    }
+
+    func playRandomTouchStartSound() {
+        playRandomCharacterSound(
+            from: Self.touchStartSoundNames,
+            label: "touch 시작음"
+        )
+    }
+
+    private func playRandomCharacterSound(
+        from soundNames: [String],
+        label: String
+    ) {
+        guard soundEffectVolume > 0 else {
+            print("[Sound]: \(label) 볼륨이 0이라 재생하지 않습니다.")
             return
         }
 
-        guard let soundName = Self.glideStartSoundNames.randomElement() else {
+        guard let character else {
+            print("[Sound]: character가 연결되지 않아 \(label)을 재생할 수 없습니다.")
+            return
+        }
+
+        guard let soundName = soundNames.randomElement() else {
             return
         }
 
         Task { @MainActor in
             do {
+                guard self.soundEffectVolume > 0 else {
+                    print("[Sound]: \(label) 볼륨이 0이라 재생하지 않습니다.")
+                    return
+                }
+
                 let resource = try await AudioFileResource(
                     named: soundName,
                     configuration: .init(shouldLoop: false)
                 )
-                character.playAudio(resource)
-                print("[Sound]: glide 시작음 재생 \(soundName)")
+                let controller = character.prepareAudio(resource)
+                controller.gain = self.soundEffectGain
+                controller.play()
+                print("[Sound]: \(label) 재생 \(soundName)")
             } catch {
-                print("[Sound]: glide 시작음 로드 실패 \(soundName) - \(error.localizedDescription)")
+                print("[Sound]: \(label) 로드 실패 \(soundName) - \(error.localizedDescription)")
             }
         }
+    }
+
+    private var soundEffectGain: AudioPlaybackController.Decibel {
+        let normalizedVolume = max(soundEffectVolume / 100, 0.0001)
+        return 20 * log10(normalizedVolume)
     }
 }
