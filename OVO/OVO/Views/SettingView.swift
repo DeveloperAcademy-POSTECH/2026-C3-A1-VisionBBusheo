@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SettingView: View {
+    @Environment(AppModel.self) private var appModel
     @State private var bgVolume: Double = 0.1
-    @State private var sfxVolume: Double = 0.8
     @State private var isDebugConsolePresented = false
 
     let sceneCoordinator: RealitySceneCoordinator?
@@ -10,6 +10,15 @@ struct SettingView: View {
     var onClose: () -> Void = {}
 
     var body: some View {
+        let sfxVolume = Binding<Double>(
+            get: {
+                appModel.soundEffectVolume / 100
+            },
+            set: { newValue in
+                appModel.soundEffectVolume = newValue * 100
+            }
+        )
+
         VStack(alignment: .leading, spacing: 20) {
             ZStack {
                 Text("Setting")
@@ -48,7 +57,7 @@ struct SettingView: View {
                                 .font(.title3)
                                 .frame(width: 60, alignment: .leading)
 
-                            Slider(value: $sfxVolume)
+                            Slider(value: sfxVolume)
                         }
                     }
                     .padding(.bottom, 24)
@@ -109,6 +118,12 @@ struct SettingView: View {
             }
         }
         .padding(30)
+        .onAppear {
+            sceneCoordinator?.setSoundEffectVolume(appModel.soundEffectVolume)
+        }
+        .onChange(of: appModel.soundEffectVolume) { _, newValue in
+            sceneCoordinator?.setSoundEffectVolume(newValue)
+        }
     }
 }
 
