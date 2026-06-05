@@ -6,8 +6,6 @@ enum AnimationConfig {
 
     static let glideSpeed: Float = 0.35
     static let glideTurnDuration: TimeInterval = 0.35
-    static let userLookAtPosition: SIMD3<Float> = [0, 1.2, 0]
-    static let touchLookAtUserDuration: TimeInterval = 0.2
 
     static let appearRiseHeight: Float = 0.2
     static let appearGrowDuration: TimeInterval = 0.35
@@ -30,6 +28,4 @@ enum AnimationConfig {
     static let yaruAngrySoundNames = ["OVO_sound_effect_5.mp3"]
     static let yaruPulseSoundNames = ["OVO_sound_effect_6.mp3"]
     static let yaruJumpSpinSoundNames = ["OVO_sound_effect_7.mp3"]
-
-    static let defaultTouchAnimationVariant: TouchAnimationVariant = .angry
 }

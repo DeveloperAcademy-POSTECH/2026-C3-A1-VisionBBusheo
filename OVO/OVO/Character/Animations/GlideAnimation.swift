@@ -24,9 +24,6 @@ extension CharacterController {
         turnController?.stop()
         turnController = nil
 
-        glideController?.stop()
-        glideController = nil
-
         motionRoot?.stopAllAnimations()
         stopBobbingForInterrupt()
     }

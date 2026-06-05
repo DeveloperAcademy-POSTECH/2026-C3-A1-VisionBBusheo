@@ -1,35 +1,5 @@
 import Foundation
 
-enum TouchAnimationVariant: String, CaseIterable, Identifiable {
-    case angry = "1"
-    case pulse = "2"
-    case jumpSpin = "3"
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .angry:
-            "1: Angry"
-        case .pulse:
-            "2: Pulse"
-        case .jumpSpin:
-            "3: Jump Spin"
-        }
-    }
-
-    var yaruAction: YaruAction {
-        switch self {
-        case .angry:
-            .angry
-        case .pulse:
-            .pulse
-        case .jumpSpin:
-            .jumpSpin
-        }
-    }
-}
-
 @MainActor
 private final class TouchYaruRuntime {
     var isTouching = false
@@ -42,11 +12,7 @@ private final class TouchYaruRuntime {
 private var touchYaruRuntimes: [ObjectIdentifier: TouchYaruRuntime] = [:]
 
 extension CharacterController {
-    func playTouchAnimation(variant: TouchAnimationVariant? = nil) {
-        playTouchAnimation(action: variant?.yaruAction)
-    }
-
-    func playTouchAnimation(action: YaruAction?) {
+    func playTouchAnimation(action: YaruAction? = nil) {
         guard character != nil else {
             print("TouchAnimation: character가 연결되지 않았습니다.")
             return

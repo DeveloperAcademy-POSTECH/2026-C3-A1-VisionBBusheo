@@ -22,15 +22,6 @@ final class RealitySceneCoordinator { // 연결해주려는
 //        attachments: RealityViewAttachments
         
     ) async {
-        // named: SceneConfig.immersiveSceneName으로 섬을 불러와 scene(섬)을 return
-//        guard let immersiveScene = await loadImmersiveScene() else {
-//            return
-//        }
-//        
-//        immersiveScene.position = SceneConfig.orbitCenter // 눈 앞에 뜨게 position 지정
-//        content.add(immersiveScene) // 섬을 mixed immersive에 load
-//
-        
         // 캐릭터 찾기
         guard let character = await loadCharacterEntity() else {
             return
@@ -213,10 +204,6 @@ final class RealitySceneCoordinator { // 연결해주려는
 
     func resetCharacterPosition() {
         characterController.resetPosition()
-    }
-
-    func setTouchAnimationVariant(_ variant: TouchAnimationVariant) {
-        characterController.selectedTouchAnimationVariant = variant
     }
 
     func setSoundEffectVolume(_ volume: Double) {

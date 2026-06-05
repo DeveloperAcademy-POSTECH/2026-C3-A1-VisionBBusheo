@@ -258,7 +258,7 @@ extension CharacterController {
     }
 
     private func applyFallbackYaruAngryTint() {
-        guard let motionRoot else { return }
+        guard let yaruRoot else { return }
 
         let runtime = yaruTouchAppearanceRuntime()
         if runtime.tintEntity?.parent != nil { return }
@@ -275,7 +275,7 @@ extension CharacterController {
         tint.name = "OVO_YaruAngryTint"
         tint.position = .zero
 
-        motionRoot.addChild(tint)
+        yaruRoot.addChild(tint)
         runtime.tintEntity = tint
     }
 

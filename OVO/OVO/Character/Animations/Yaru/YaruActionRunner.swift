@@ -178,14 +178,6 @@ struct YaruActionPose {
     let yaruRootTransform: Transform
     let characterTransform: Transform
 
-    var motionRootOrientation: simd_quatf {
-        motionRootTransform.rotation
-    }
-
-    var bobbingPivotPosition: SIMD3<Float> {
-        bobbingPivotTransform.translation
-    }
-
     var yaruRootOrientation: simd_quatf {
         yaruRootTransform.rotation
     }

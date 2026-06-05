@@ -15,10 +15,8 @@ final class CharacterController {
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
-    var glideController: AnimationPlaybackController?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
-    var selectedTouchAnimationVariant = AnimationConfig.defaultTouchAnimationVariant
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
@@ -112,34 +110,13 @@ final class CharacterController {
             playIdleAnimation()
 
         case .touched:
-            play(.touched)
+            break
 
         case .gliding:
-            play(.idle)
+            break
 
         case .movingToHand:
-            play(.climbOnHand)
-
-            // 캐릭터가 손 위로 올라가는 이동 구현
             print("캐릭터 손 위 이동 상태 진입")
         }
-    }
-
-    private func play(_ animation: CharacterAnimationName) {
-        guard let character else {
-            print("CharacterController: character가 연결되지 않았습니다.")
-            return
-        }
-
-        print("애니메이션 재생 요청:", animation.rawValue)
-        print("연결된 캐릭터:", character.name)
-
-        // TODO: 애니메이션 clip 재생 (하게 되나...?)
-        //
-        // 예시 방향:
-        // 1. character.availableAnimations에서 animation.rawValue에 해당하는 clip 찾기
-        // 2. character.playAnimation(...)
-        //
-        // 지금은 공전 / 둥둥 이동과 상태 전환 구조만 연결해둔 상태
     }
 }
