@@ -32,27 +32,28 @@ extension CharacterController {
     }
 
     private func runGlideAnimation(to targetPosition: SIMD3<Float>) async {
-        guard let motionRoot, let rootEntity else {
-            print("GlideAnimation: motionRoot 또는 rootEntity가 연결되지 않았습니다.")
+        guard let rootEntity, let motionRoot else {
+            print("GlideAnimation: rootEntity 또는 motionRoot가 연결되지 않았습니다.")
             return
         }
 
-        character?.components.remove(BillboardComponent.self)
+        absorbMotionRootTranslationIntoRoot()
+        disableCharacterBillboard()
         transition(to: .gliding)
         playRandomGlideStartSound()
 
-        let startWorldPosition = motionRoot.position(relativeTo: nil)
-        let startLocalPosition = motionRoot.position
+        let startWorldPosition = rootEntity.position(relativeTo: nil)
+        let startRootPosition = rootEntity.position
         let startRotation = motionRoot.transform.rotation
         let targetRotation = lookRotation(
             from: startWorldPosition,
             to: targetPosition
         )
 
-        let targetLocalPosition = rootEntity.convert(
+        let targetRootPosition = rootEntity.parent?.convert(
             position: targetPosition,
             from: nil
-        )
+        ) ?? targetPosition
         let distance = simd_distance(startWorldPosition, targetPosition)
         let minimumMoveDuration: Float = 0.1
         let moveDuration = TimeInterval(
@@ -61,9 +62,9 @@ extension CharacterController {
 
         startBobbing()
 
-        await moveAndTurnMotionRoot(
-            fromPosition: startLocalPosition,
-            toPosition: targetLocalPosition,
+        await moveRootAndTurnMotionRoot(
+            fromRootPosition: startRootPosition,
+            toRootPosition: targetRootPosition,
             fromRotation: startRotation,
             toRotation: targetRotation,
             moveDuration: moveDuration,
@@ -76,22 +77,16 @@ extension CharacterController {
 
         pauseBobbing()
 
-        let arrivedWorldPosition = motionRoot.position(relativeTo: nil)
-        let userRotation = lookRotation(
-            from: arrivedWorldPosition,
-            to: AnimationConfig.userLookAtPosition
-        )
-
         await animateMotionRoot(
             from: Transform(
                 scale: motionRoot.scale,
                 rotation: motionRoot.transform.rotation,
-                translation: motionRoot.position
+                translation: .zero
             ),
             to: Transform(
                 scale: motionRoot.scale,
-                rotation: userRotation,
-                translation: motionRoot.position
+                rotation: simd_quatf(angle: 0, axis: [0, 1, 0]),
+                translation: .zero
             ),
             duration: AnimationConfig.glideTurnDuration,
             controller: \CharacterController.turnController
@@ -104,24 +99,14 @@ extension CharacterController {
         transition(to: .idle, force: true)
     }
 
-    private func lookRotation(
-        from startPosition: SIMD3<Float>,
-        to targetPosition: SIMD3<Float>
-    ) -> simd_quatf {
-        let dummy = Entity()
-        dummy.look(
-            at: targetPosition,
-            from: startPosition,
-            relativeTo: nil
-        )
+    private func absorbMotionRootTranslationIntoRoot() {
+        guard let rootEntity, let motionRoot else {
+            return
+        }
 
-        let ovoForwardCorrection = simd_quatf(
-            angle: .pi,
-            axis: [0, 1, 0]
-        )
-
-        dummy.removeFromParent()
-        return dummy.transform.rotation * ovoForwardCorrection
+        let motionRootWorldPosition = motionRoot.position(relativeTo: nil)
+        rootEntity.setPosition(motionRootWorldPosition, relativeTo: nil)
+        motionRoot.position = .zero
     }
 
     private func animateMotionRoot(
@@ -158,15 +143,15 @@ extension CharacterController {
         }
     }
 
-    private func moveAndTurnMotionRoot(
-        fromPosition startPosition: SIMD3<Float>,
-        toPosition endPosition: SIMD3<Float>,
+    private func moveRootAndTurnMotionRoot(
+        fromRootPosition startRootPosition: SIMD3<Float>,
+        toRootPosition endRootPosition: SIMD3<Float>,
         fromRotation startRotation: simd_quatf,
         toRotation endRotation: simd_quatf,
         moveDuration: TimeInterval,
         turnDuration: TimeInterval
     ) async {
-        guard let motionRoot else {
+        guard let rootEntity, let motionRoot else {
             return
         }
 
@@ -180,8 +165,8 @@ extension CharacterController {
                 progress(elapsed: elapsed, duration: turnDuration)
             )
 
-            motionRoot.position = startPosition
-                + ((endPosition - startPosition) * Float(moveProgress))
+            rootEntity.position = startRootPosition
+                + ((endRootPosition - startRootPosition) * Float(moveProgress))
             motionRoot.orientation = simd_slerp(
                 startRotation,
                 endRotation,
@@ -200,7 +185,8 @@ extension CharacterController {
         }
 
         if !Task.isCancelled {
-            motionRoot.position = endPosition
+            rootEntity.position = endRootPosition
+            motionRoot.position = .zero
             motionRoot.orientation = endRotation
         }
     }

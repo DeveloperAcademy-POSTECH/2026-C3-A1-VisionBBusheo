@@ -7,6 +7,7 @@ final class CharacterController {
 
     var character: Entity?
     var rootEntity: Entity?
+    var billboardRoot: Entity?
     var motionRoot: Entity?
     var bobbingPivot: Entity?
     var bobbingController: AnimationPlaybackController?
@@ -29,13 +30,16 @@ final class CharacterController {
     func connect(
         to character: Entity,
         rootEntity: Entity,
+        billboardRoot: Entity,
         motionRoot: Entity,
         bobbingPivot: Entity
     ) {
         self.character = character
         self.rootEntity = rootEntity
+        self.billboardRoot = billboardRoot
         self.motionRoot = motionRoot
         self.bobbingPivot = bobbingPivot
+        character.components.remove(BillboardComponent.self)
 
         playAppearAnimation()
     }
@@ -82,6 +86,7 @@ final class CharacterController {
         resetBobbing()
 
         rootEntity?.position = SceneConfig.characterPosition
+        billboardRoot?.transform = Transform()
         motionRoot?.transform = Transform()
         bobbingPivot?.transform = Transform()
 

@@ -86,16 +86,17 @@ extension CharacterController {
         interruptAppear()
         interruptGlide()
         stopBobbingForInterrupt()
-        character.components.remove(BillboardComponent.self)
-
-        let pose = YaruActionPose(
-            motionRootTransform: motionRoot.transform,
-            bobbingPivotTransform: bobbingPivot.transform,
-            characterTransform: character.transform
-        )
+        motionRoot.transform.rotation = simd_quatf(angle: 0, axis: [0, 1, 0])
+        enableCharacterBillboard()
 
         yaruActionTask = Task { @MainActor in
             print("[YaruAction]: \(action.name) 시작")
+            let pose = YaruActionPose(
+                motionRootTransform: motionRoot.transform,
+                bobbingPivotTransform: bobbingPivot.transform,
+                characterTransform: character.transform
+            )
+
             self.playYaruActionSound(from: action.soundNames, label: action.name)
             await animation(pose)
 

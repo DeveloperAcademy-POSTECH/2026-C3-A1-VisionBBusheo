@@ -40,6 +40,9 @@ final class RealitySceneCoordinator { // 연결해주려는
         ovoRootEntity.name = SceneConfig.ovoRootEntityName
         ovoRootEntity.position = SceneConfig.characterPosition
 
+        let billboardRoot = Entity()
+        billboardRoot.name = SceneConfig.billboardRootName
+
         let motionRoot = Entity()
         motionRoot.name = SceneConfig.motionRootName
 
@@ -47,7 +50,8 @@ final class RealitySceneCoordinator { // 연결해주려는
         bobbingPivot.name = SceneConfig.bobbingPivotName
 
         content.add(ovoRootEntity)
-        ovoRootEntity.addChild(motionRoot)
+        ovoRootEntity.addChild(billboardRoot)
+        billboardRoot.addChild(motionRoot)
         motionRoot.addChild(bobbingPivot)
         bobbingPivot.addChild(character)
 
@@ -55,6 +59,7 @@ final class RealitySceneCoordinator { // 연결해주려는
         characterController.connect(
             to: character,
             rootEntity: ovoRootEntity,
+            billboardRoot: billboardRoot,
             motionRoot: motionRoot,
             bobbingPivot: bobbingPivot
         )
@@ -192,12 +197,12 @@ final class RealitySceneCoordinator { // 연결해주려는
     }
 
     func playGlide(by offset: SIMD3<Float>) {
-        guard let motionRoot = characterController.motionRoot else {
-            print("RealitySceneCoordinator: motionRoot이 아직 연결되지 않았습니다.")
+        guard let rootEntity = characterController.rootEntity else {
+            print("RealitySceneCoordinator: rootEntity가 아직 연결되지 않았습니다.")
             return
         }
 
-        let currentPosition = motionRoot.position(relativeTo: nil)
+        let currentPosition = rootEntity.position(relativeTo: nil)
         characterController.playGlideAnimation(to: currentPosition + offset)
     }
 
