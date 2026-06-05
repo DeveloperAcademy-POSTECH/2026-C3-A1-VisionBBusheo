@@ -12,6 +12,7 @@ final class CharacterController {
     var bobbingController: AnimationPlaybackController?
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
+    var stationaryActionTask: Task<Void, Never>?
     var glideController: AnimationPlaybackController?
     var turnController: AnimationPlaybackController?
     var selectedTouchAnimationVariant = AnimationConfig.defaultTouchAnimationVariant
