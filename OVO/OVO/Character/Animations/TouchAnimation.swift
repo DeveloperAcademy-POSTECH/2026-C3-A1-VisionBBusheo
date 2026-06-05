@@ -43,6 +43,10 @@ private var touchYaruRuntimes: [ObjectIdentifier: TouchYaruRuntime] = [:]
 
 extension CharacterController {
     func playTouchAnimation(variant: TouchAnimationVariant? = nil) {
+        playTouchAnimation(action: variant?.yaruAction)
+    }
+
+    func playTouchAnimation(action: YaruAction?) {
         guard character != nil else {
             print("TouchAnimation: character가 연결되지 않았습니다.")
             return
@@ -51,8 +55,8 @@ extension CharacterController {
         let runtime = touchYaruRuntime()
         runtime.isTouching = true
 
-        if let variant {
-            runtime.selectionMode = .fixed(variant.yaruAction)
+        if let action {
+            runtime.selectionMode = .fixed(action)
         } else {
             runtime.selectionMode = .random
         }

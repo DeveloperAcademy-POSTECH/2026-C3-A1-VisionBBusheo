@@ -85,7 +85,6 @@ extension CharacterController {
 
         interruptAppear()
         interruptGlide()
-        stopTouchAnimationImmediately()
         stopBobbingForInterrupt()
         character.components.remove(BillboardComponent.self)
 

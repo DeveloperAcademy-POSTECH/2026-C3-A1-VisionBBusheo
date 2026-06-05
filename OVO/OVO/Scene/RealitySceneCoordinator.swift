@@ -213,10 +213,18 @@ final class RealitySceneCoordinator { // 연결해주려는
         characterController.soundEffectVolume = volume
     }
 
-    func playTouchAnimationForDebug() {
-        characterController.playTouchAnimation(
-            variant: characterController.selectedTouchAnimationVariant
-        )
+    func playTouchAnimationForDebug(_ action: YaruAction?) {
+        characterController.playTouchAnimation(action: action)
+    }
+
+    func playYaruActionForDebug(_ action: YaruAction?) {
+        if let action {
+            characterController.playYaruAction(action)
+        } else {
+            let selector = YaruActionSelector()
+            let action = selector.select(mode: .random, touchCount: Int.random(in: 0...1000))
+            characterController.playYaruAction(action)
+        }
     }
 
     func releaseTouchAnimationForDebug() {
