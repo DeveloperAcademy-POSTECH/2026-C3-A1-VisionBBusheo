@@ -3,12 +3,12 @@ import RealityKit
 import simd
 
 extension CharacterController {
-    func playStationaryFlip(direction: StationaryFlipDirection) {
-        runStationaryAction(
+    func playYaruFlip(direction: YaruFlipDirection) {
+        runYaruAction(
             .flip(direction: direction)
         ) { pose in
-            await self.animateStationaryAction(
-                duration: AnimationConfig.stationaryFlipDuration
+            await self.animateYaruAction(
+                duration: AnimationConfig.yaruFlipDuration
             ) { progress in
                 let pitch = simd_quatf(
                     angle: direction.pitchSign * 2 * .pi * progress,
@@ -18,9 +18,9 @@ extension CharacterController {
                 self.bobbingPivot?.position = pose.bobbingPivotPosition
                     + [
                         0,
-                        self.stationaryJumpOffset(
+                        self.yaruJumpOffset(
                             progress: progress,
-                            height: AnimationConfig.stationaryFlipRiseHeight
+                            height: AnimationConfig.yaruFlipRiseHeight
                         ),
                         0
                     ]

@@ -3,17 +3,17 @@ import RealityKit
 import simd
 
 extension CharacterController {
-    func playStationaryCombo(
-        direction: StationaryTurnDirection = .clockwise,
+    func playYaruCombo(
+        direction: YaruTurnDirection = .clockwise,
         jumpHeight: Float? = nil
     ) {
-        let actionJumpHeight = jumpHeight ?? AnimationConfig.stationaryComboJumpHeight
+        let actionJumpHeight = jumpHeight ?? AnimationConfig.yaruComboJumpHeight
 
-        runStationaryAction(
+        runYaruAction(
             .combo(direction: direction, jumpHeight: jumpHeight)
         ) { pose in
-            await self.animateStationaryAction(
-                duration: AnimationConfig.stationaryComboDuration
+            await self.animateYaruAction(
+                duration: AnimationConfig.yaruComboDuration
             ) { progress in
                 let yaw = simd_quatf(
                     angle: direction.yawSign * 2 * .pi * progress,
@@ -21,7 +21,7 @@ extension CharacterController {
                 )
                 self.motionRoot?.orientation = pose.motionRootOrientation * yaw
                 self.bobbingPivot?.position = pose.bobbingPivotPosition
-                    + [0, self.stationaryJumpOffset(progress: progress, height: actionJumpHeight), 0]
+                    + [0, self.yaruJumpOffset(progress: progress, height: actionJumpHeight), 0]
             }
         }
     }

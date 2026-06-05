@@ -12,9 +12,10 @@ final class CharacterController {
     var bobbingController: AnimationPlaybackController?
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
-    var stationaryActionTask: Task<Void, Never>?
+    var yaruActionTask: Task<Void, Never>?
     var glideController: AnimationPlaybackController?
     var turnController: AnimationPlaybackController?
+    var pendingYaruCommand: YaruPendingCommand?
     var selectedTouchAnimationVariant = AnimationConfig.defaultTouchAnimationVariant
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
@@ -43,7 +44,7 @@ final class CharacterController {
     func handle(_ trigger: CharacterReactionTrigger) {
         switch trigger {
         case .touchedByHand:
-            playTouchAnimation(variant: selectedTouchAnimationVariant)
+            playTouchAnimation()
 
         case .releasedByHand:
             releaseTouchAnimation()
@@ -68,6 +69,14 @@ final class CharacterController {
     }
 
     func resetPosition() {
+        if queueYaruCommand(.resetPosition) {
+            return
+        }
+
+        resetPositionImmediately()
+    }
+
+    func resetPositionImmediately() {
         interruptAppear()
         interruptGlide()
         resetBobbing()

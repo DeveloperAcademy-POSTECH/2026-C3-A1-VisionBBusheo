@@ -1,6 +1,6 @@
 import Foundation
 
-enum StationaryTurnDirection {
+enum YaruTurnDirection {
     case clockwise
     case counterClockwise
 
@@ -25,7 +25,7 @@ enum StationaryTurnDirection {
     }
 }
 
-enum StationaryFlipDirection {
+enum YaruFlipDirection {
     case back
     case front
 
@@ -50,12 +50,12 @@ enum StationaryFlipDirection {
     }
 }
 
-enum StationaryAction {
-    case spin(direction: StationaryTurnDirection)
+enum YaruAction {
+    case spin(direction: YaruTurnDirection)
     case jump(height: Float)
-    case flip(direction: StationaryFlipDirection)
-    case headSpin(direction: StationaryTurnDirection)
-    case combo(direction: StationaryTurnDirection, jumpHeight: Float?)
+    case flip(direction: YaruFlipDirection)
+    case headSpin(direction: YaruTurnDirection)
+    case combo(direction: YaruTurnDirection, jumpHeight: Float?)
     case angry
     case pulse
     case jumpSpin
@@ -84,21 +84,21 @@ enum StationaryAction {
     var soundNames: [String] {
         switch self {
         case .spin:
-            AnimationConfig.stationarySpinSoundNames
+            AnimationConfig.yaruSpinSoundNames
         case .jump:
-            AnimationConfig.stationaryJumpSoundNames
+            AnimationConfig.yaruJumpSoundNames
         case .flip:
-            AnimationConfig.stationaryFlipSoundNames
+            AnimationConfig.yaruFlipSoundNames
         case .headSpin:
-            AnimationConfig.stationaryHeadSpinSoundNames
+            AnimationConfig.yaruHeadSpinSoundNames
         case .combo:
-            AnimationConfig.stationaryComboSoundNames
+            AnimationConfig.yaruComboSoundNames
         case .angry:
-            AnimationConfig.stationaryAngrySoundNames
+            AnimationConfig.yaruAngrySoundNames
         case .pulse:
-            AnimationConfig.stationaryPulseSoundNames
+            AnimationConfig.yaruPulseSoundNames
         case .jumpSpin:
-            AnimationConfig.stationaryJumpSpinSoundNames
+            AnimationConfig.yaruJumpSpinSoundNames
         }
     }
 }

@@ -1,15 +1,15 @@
 import Foundation
 
-enum StationaryActionSelectionMode {
+enum YaruActionSelectionMode {
     case random
     case touchCount
-    case fixed(StationaryAction)
+    case fixed(YaruAction)
 }
 
-struct StationaryActionSelector {
-    private let touchActions: [StationaryAction] = [
+struct YaruActionSelector {
+    private let touchActions: [YaruAction] = [
         .spin(direction: .clockwise),
-        .jump(height: AnimationConfig.stationaryComboJumpHeight),
+        .jump(height: AnimationConfig.yaruComboJumpHeight),
         .flip(direction: .front),
         .headSpin(direction: .clockwise),
         .combo(direction: .counterClockwise, jumpHeight: nil),
@@ -18,7 +18,7 @@ struct StationaryActionSelector {
         .jumpSpin
     ]
 
-    func select(mode: StationaryActionSelectionMode, touchCount: Int) -> StationaryAction {
+    func select(mode: YaruActionSelectionMode, touchCount: Int) -> YaruAction {
         switch mode {
         case .random:
             touchActions.randomElement() ?? .angry

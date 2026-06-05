@@ -3,14 +3,14 @@ import RealityKit
 import simd
 
 extension CharacterController {
-    func playStationaryHeadSpin(direction: StationaryTurnDirection) {
-        runStationaryAction(
+    func playYaruHeadSpin(direction: YaruTurnDirection) {
+        runYaruAction(
             .headSpin(direction: direction)
         ) { pose in
             let frontPitch = simd_quatf(angle: -.pi, axis: [1, 0, 0])
 
-            await self.animateStationaryAction(
-                duration: AnimationConfig.stationaryHeadSpinPitchDuration
+            await self.animateYaruAction(
+                duration: AnimationConfig.yaruHeadSpinPitchDuration
             ) { progress in
                 let pitch = simd_slerp(
                     simd_quatf(angle: 0, axis: [1, 0, 0]),
@@ -22,8 +22,8 @@ extension CharacterController {
 
             guard !Task.isCancelled else { return }
 
-            await self.animateStationaryAction(
-                duration: AnimationConfig.stationaryHeadSpinYawDuration
+            await self.animateYaruAction(
+                duration: AnimationConfig.yaruHeadSpinYawDuration
             ) { progress in
                 let yaw = simd_quatf(
                     angle: direction.yawSign * 10 * .pi * progress,
@@ -34,8 +34,8 @@ extension CharacterController {
 
             guard !Task.isCancelled else { return }
 
-            await self.animateStationaryAction(
-                duration: AnimationConfig.stationaryHeadSpinPitchDuration
+            await self.animateYaruAction(
+                duration: AnimationConfig.yaruHeadSpinPitchDuration
             ) { progress in
                 let pitch = simd_slerp(
                     frontPitch,
@@ -46,9 +46,9 @@ extension CharacterController {
                 self.bobbingPivot?.position = pose.bobbingPivotPosition
                     + [
                         0,
-                        self.stationaryJumpOffset(
+                        self.yaruJumpOffset(
                             progress: progress,
-                            height: AnimationConfig.stationaryHeadSpinJumpHeight
+                            height: AnimationConfig.yaruHeadSpinJumpHeight
                         ),
                         0
                     ]

@@ -4,6 +4,10 @@ import simd
 
 extension CharacterController {
     func playGlideAnimation(to targetPosition: SIMD3<Float>) {
+        if queueYaruCommand(.glide(to: targetPosition)) {
+            return
+        }
+
         interruptAppear()
         stopTouchAnimationImmediately()
         interruptGlide()
