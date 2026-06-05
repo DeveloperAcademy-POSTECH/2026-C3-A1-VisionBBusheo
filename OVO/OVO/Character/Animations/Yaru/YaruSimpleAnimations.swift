@@ -14,7 +14,7 @@ extension CharacterController {
                     angle: direction.yawSign * 2 * .pi * progress,
                     axis: [0, 1, 0]
                 )
-                self.motionRoot?.orientation = pose.motionRootOrientation * yaw
+                self.yaruRoot?.orientation = pose.yaruRootOrientation * yaw
             }
         }
     }
@@ -26,7 +26,7 @@ extension CharacterController {
             await self.animateYaruAction(
                 duration: AnimationConfig.yaruJumpDuration
             ) { progress in
-                self.bobbingPivot?.position = pose.bobbingPivotPosition
+                self.yaruRoot?.position = pose.yaruRootPosition
                     + [0, self.yaruJumpOffset(progress: progress, height: height), 0]
             }
         }

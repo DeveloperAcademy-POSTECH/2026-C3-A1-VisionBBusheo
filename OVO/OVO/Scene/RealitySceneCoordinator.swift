@@ -49,11 +49,15 @@ final class RealitySceneCoordinator { // 연결해주려는
         let bobbingPivot = Entity()
         bobbingPivot.name = SceneConfig.bobbingPivotName
 
+        let yaruRoot = Entity()
+        yaruRoot.name = SceneConfig.yaruRootName
+
         content.add(ovoRootEntity)
         ovoRootEntity.addChild(billboardRoot)
         billboardRoot.addChild(motionRoot)
         motionRoot.addChild(bobbingPivot)
-        bobbingPivot.addChild(character)
+        bobbingPivot.addChild(yaruRoot)
+        yaruRoot.addChild(character)
 
         // 캐릭터 컨트롤러와 캐릭터 연결
         characterController.connect(
@@ -61,7 +65,8 @@ final class RealitySceneCoordinator { // 연결해주려는
             rootEntity: ovoRootEntity,
             billboardRoot: billboardRoot,
             motionRoot: motionRoot,
-            bobbingPivot: bobbingPivot
+            bobbingPivot: bobbingPivot,
+            yaruRoot: yaruRoot
         )
         characterController.soundEffectVolume = appModel.soundEffectVolume
         

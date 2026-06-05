@@ -78,7 +78,7 @@ extension CharacterController {
             return
         }
 
-        guard let character, let motionRoot, let bobbingPivot else {
+        guard let character, let motionRoot, let bobbingPivot, let yaruRoot else {
             print("[YaruAction]: \(action.name) 재생 실패 - 엔티티가 연결되지 않았습니다.")
             return
         }
@@ -94,6 +94,7 @@ extension CharacterController {
             let pose = YaruActionPose(
                 motionRootTransform: motionRoot.transform,
                 bobbingPivotTransform: bobbingPivot.transform,
+                yaruRootTransform: yaruRoot.transform,
                 characterTransform: character.transform
             )
 
@@ -123,6 +124,7 @@ extension CharacterController {
     func restoreYaruActionPose(_ pose: YaruActionPose) {
         motionRoot?.transform = pose.motionRootTransform
         bobbingPivot?.transform = pose.bobbingPivotTransform
+        yaruRoot?.transform = pose.yaruRootTransform
         character?.transform = pose.characterTransform
     }
 
@@ -173,6 +175,7 @@ extension CharacterController {
 struct YaruActionPose {
     let motionRootTransform: Transform
     let bobbingPivotTransform: Transform
+    let yaruRootTransform: Transform
     let characterTransform: Transform
 
     var motionRootOrientation: simd_quatf {
@@ -181,5 +184,13 @@ struct YaruActionPose {
 
     var bobbingPivotPosition: SIMD3<Float> {
         bobbingPivotTransform.translation
+    }
+
+    var yaruRootOrientation: simd_quatf {
+        yaruRootTransform.rotation
+    }
+
+    var yaruRootPosition: SIMD3<Float> {
+        yaruRootTransform.translation
     }
 }

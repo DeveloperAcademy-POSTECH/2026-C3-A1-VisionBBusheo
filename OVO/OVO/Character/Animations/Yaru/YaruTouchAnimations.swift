@@ -29,8 +29,8 @@ extension CharacterController {
             guard !Task.isCancelled else { return }
 
             await self.animateYaruShake(
-                center: pose.motionRootTransform.translation,
-                baseOrientation: pose.motionRootOrientation,
+                center: pose.yaruRootPosition,
+                baseOrientation: pose.yaruRootOrientation,
                 duration: 0.45
             )
 
@@ -81,8 +81,8 @@ extension CharacterController {
             guard !Task.isCancelled else { return }
 
             await self.animateYaruJumpSpin(
-                center: pose.motionRootTransform.translation,
-                baseRootOrientation: pose.motionRootOrientation,
+                center: pose.yaruRootPosition,
+                baseRootOrientation: pose.yaruRootOrientation,
                 jumpHeight: 0.08,
                 duration: 0.72
             )
@@ -140,8 +140,8 @@ extension CharacterController {
                 cos(progress * .pi * 14) * 0.003,
                 0
             ]
-            self.motionRoot?.position = center + offset
-            self.motionRoot?.orientation = baseOrientation
+            self.yaruRoot?.position = center + offset
+            self.yaruRoot?.orientation = baseOrientation
         }
     }
 
@@ -156,8 +156,8 @@ extension CharacterController {
             let spin = simd_quatf(angle: progress * .pi * 2, axis: [0, 1, 0])
             let tilt = simd_quatf(angle: sin(progress * .pi * 2) * 0.18, axis: [0, 0, 1])
 
-            self.motionRoot?.position = center + [0, jumpY, 0]
-            self.motionRoot?.orientation = baseRootOrientation * spin * tilt
+            self.yaruRoot?.position = center + [0, jumpY, 0]
+            self.yaruRoot?.orientation = baseRootOrientation * spin * tilt
         }
     }
 

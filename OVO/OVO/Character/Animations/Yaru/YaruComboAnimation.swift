@@ -19,8 +19,8 @@ extension CharacterController {
                     angle: direction.yawSign * 2 * .pi * progress,
                     axis: [0, 1, 0]
                 )
-                self.motionRoot?.orientation = pose.motionRootOrientation * yaw
-                self.bobbingPivot?.position = pose.bobbingPivotPosition
+                self.yaruRoot?.orientation = pose.yaruRootOrientation * yaw
+                self.yaruRoot?.position = pose.yaruRootPosition
                     + [0, self.yaruJumpOffset(progress: progress, height: actionJumpHeight), 0]
             }
         }

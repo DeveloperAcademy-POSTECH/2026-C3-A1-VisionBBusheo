@@ -17,7 +17,7 @@ extension CharacterController {
                     frontPitch,
                     progress
                 )
-                self.motionRoot?.orientation = pose.motionRootOrientation * pitch
+                self.yaruRoot?.orientation = pose.yaruRootOrientation * pitch
             }
 
             guard !Task.isCancelled else { return }
@@ -29,7 +29,7 @@ extension CharacterController {
                     angle: direction.yawSign * 10 * .pi * progress,
                     axis: [0, 1, 0]
                 )
-                self.motionRoot?.orientation = pose.motionRootOrientation * yaw * frontPitch
+                self.yaruRoot?.orientation = pose.yaruRootOrientation * yaw * frontPitch
             }
 
             guard !Task.isCancelled else { return }
@@ -42,8 +42,8 @@ extension CharacterController {
                     simd_quatf(angle: 0, axis: [1, 0, 0]),
                     progress
                 )
-                self.motionRoot?.orientation = pose.motionRootOrientation * pitch
-                self.bobbingPivot?.position = pose.bobbingPivotPosition
+                self.yaruRoot?.orientation = pose.yaruRootOrientation * pitch
+                self.yaruRoot?.position = pose.yaruRootPosition
                     + [
                         0,
                         self.yaruJumpOffset(

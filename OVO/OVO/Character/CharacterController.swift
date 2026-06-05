@@ -10,6 +10,7 @@ final class CharacterController {
     var billboardRoot: Entity?
     var motionRoot: Entity?
     var bobbingPivot: Entity?
+    var yaruRoot: Entity?
     var bobbingController: AnimationPlaybackController?
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
@@ -32,13 +33,15 @@ final class CharacterController {
         rootEntity: Entity,
         billboardRoot: Entity,
         motionRoot: Entity,
-        bobbingPivot: Entity
+        bobbingPivot: Entity,
+        yaruRoot: Entity
     ) {
         self.character = character
         self.rootEntity = rootEntity
         self.billboardRoot = billboardRoot
         self.motionRoot = motionRoot
         self.bobbingPivot = bobbingPivot
+        self.yaruRoot = yaruRoot
         character.components.remove(BillboardComponent.self)
 
         playAppearAnimation()
@@ -89,6 +92,7 @@ final class CharacterController {
         billboardRoot?.transform = Transform()
         motionRoot?.transform = Transform()
         bobbingPivot?.transform = Transform()
+        yaruRoot?.transform = Transform()
 
         playAppearAnimation()
     }

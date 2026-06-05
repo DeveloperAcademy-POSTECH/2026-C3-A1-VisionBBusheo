@@ -28,6 +28,7 @@ enum SceneConfig {
     static let billboardRootName = "BillboardRoot"
     static let motionRootName = "MotionRoot"
     static let bobbingPivotName = "BobbingPivot"
+    static let yaruRootName = "YaruRoot"
     static let orbitCenter: SIMD3<Float> = [0, 1.5, -1.5]
     static let orbitRadius: Float = 0.5
     static let islandRootEntityName = "IslandRootEntity"
