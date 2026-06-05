@@ -1,19 +1,41 @@
 import SwiftUI
 import RealityKit
+import RealityKitContent
+
 
 struct ImmersiveView: View {
 
     @Environment(AppModel.self) private var appModel
     @State private var sceneCoordinator = RealitySceneCoordinator()
+    @State private var fullHouse: Entity?
     
     var body: some View {
         ZStack {
             RealityView { content in
-                await sceneCoordinator.setup(
-                    content: content,
-                    appModel: appModel
-                )
-            }
+                    await sceneCoordinator.setup(content: content, appModel: appModel)
+                    /// full_house 미리 로드해두고, 처음엔 추가하지 않음
+                    if let house = try? await Entity(named: "full", in: realityKitContentBundle) {
+                        house.position = [0, 0, -1.0]
+                        fullHouse = house
+                    }
+                } update: { content in
+                    /// immersionStyle에 따라 full_house를 넣고 뻄
+                    guard let house = fullHouse else {  return  }
+                    
+                    if appModel.isShowingFull {            // Bool 비교
+                        if house.parent == nil { content.add(house) }
+                    } else {
+                        if house.parent != nil { house.removeFromParent() }
+                    }
+                    
+                    /// PanelAttachmentView에서 섬을 불러오니까 이 안에선 당연히 못찾음
+                    if let island = content.entities.first(where: { $0.name == SceneConfig.immersiveSceneName }) { // mixed에 띄워진 mixed.usda
+                        island.isEnabled = !appModel.isShowingFull   // full 진입 시 섬 숨김
+                    }
+
+                } // update
+        
+            // 여기서 섬 불러옴 loadImmersiveScene() -> SceneConfig.immersiveSceneNamed으로 찾음
             PanelAttachmentView(sceneCoordinator: sceneCoordinator)
                 .environment(appModel)
         }
