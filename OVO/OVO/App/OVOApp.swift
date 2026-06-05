@@ -12,15 +12,25 @@ struct OVOApp: App {
         }
         .windowStyle(.plain)
         .persistentSystemOverlays(.hidden)
-        .defaultSize(width: 700, height: 420)
+        .defaultSize(width: 600, height: 600)
+        .restorationBehavior(.disabled)
         
         WindowGroup(id: appModel.mainWindowID) {
             ContentView()
                 .environment(appModel)
-                .frame(width: 600, height: 600)
         }
         .persistentSystemOverlays(.hidden)
         .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
+        
+        WindowGroup(id: appModel.permissionNoticeWindowID) {
+            PermissionNoticeView()
+                .environment(appModel)
+        }
+        .defaultSize(width: 600, height: 600)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
 
         ImmersiveSpace(id: appModel.immersiveSpaceID) {
             ImmersiveView()

@@ -68,7 +68,7 @@ enum SceneConfig {
     static let poseDebugLogInterval: TimeInterval = 3.0
 
     // 포즈 디버그 마커
-    static let shouldShowPoseDebugMarkers = true
+    static let shouldShowPoseDebugMarkers = false
     static let shouldPrintPoseDebugLog = true
 
     static let palmCenterMarkerRadius: Float = 0.025
