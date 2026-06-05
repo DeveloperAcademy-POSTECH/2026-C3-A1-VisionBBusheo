@@ -22,10 +22,6 @@ final class RealitySceneCoordinator { // 연결해주려는
 //        attachments: RealityViewAttachments
         
     ) async {
-        // Hand Tracking 시작
-        await handTrackingSystem.start()
-        
-        
         // named: SceneConfig.immersiveSceneName으로 섬을 불러와 scene(섬)을 return
 //        guard let immersiveScene = await loadImmersiveScene() else {
 //            return
@@ -63,6 +59,13 @@ final class RealitySceneCoordinator { // 연결해주려는
             bobbingPivot: bobbingPivot
         )
         characterController.soundEffectVolume = appModel.soundEffectVolume
+        
+        guard appModel.canUseHandInteraction else {
+            print("손 추적 권한이 없어 상호작용 시스템을 시작하지 않습니다.")
+            return
+        }
+        // Hand Tracking 시작
+        await handTrackingSystem.start()
 
         // 핸드 트래커와 연결 후 마커 배치
         let handMarkers = handTrackingSystem.makeHandMarkers()

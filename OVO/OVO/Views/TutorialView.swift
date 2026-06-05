@@ -45,7 +45,6 @@ struct TutorialView: View {
                 .tag(4)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
-            .padding(.bottom, 16)
 
             HStack {
                 Spacer()
@@ -54,10 +53,10 @@ struct TutorialView: View {
                     Button {
                         onStart()
                     } label: {
-                        Text("시작하기")
+                        Text("다음으로")
                             .font(.headline)
                             .foregroundStyle(.primary)
-                            .frame(width: 80, height: 40)
+                            .frame(width: 110, height: 50)
                     }
                     .buttonStyle(.borderedProminent)
                     .transition(.opacity.combined(with: .scale))
@@ -68,17 +67,15 @@ struct TutorialView: View {
                         }
                     } label: {
                         Text("건너뛰기")
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(.primary)
-                            .frame(width: 80, height: 40)
+                            .frame(width: 110, height: 50)
                     }
                     .buttonStyle(.bordered)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.bottom, 10)
         }
-        .padding()
+        .padding(24)
         .frame(width: 600, height: 600)
     }
 }
@@ -89,21 +86,21 @@ private struct TutorialPageView: View {
     let lottieName: String
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .padding(12)
-                .font(.title)
-                .foregroundStyle(.primary)
+        VStack (spacing: 56) {
+            VStack (spacing: 12) {
+                Text(title)
+                    .font(.title)
+                    .foregroundStyle(.primary)
 
-            Text(description)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(6)
-
+                Text(description)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
             LottieView(name: lottieName)
-                .frame(width: 400, height: 300)
+                .frame(width: 552, height: 280)
                 .scaleEffect(1.2)
+                .padding(.bottom, 42)
         }
     }
 }

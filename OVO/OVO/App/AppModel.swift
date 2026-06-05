@@ -7,7 +7,8 @@ import ARKit
 class AppModel {
     let splashWindowID = "splash"
     let mainWindowID = "main"
-    let immersiveSpaceID = "ImmersiveSpace"
+    let permissionNoticeWindowID = "permissionNotice"
+    let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
     
     /// Fully immersive space가 열렸는지 닫혔는지 구분
     var isShowingFull: Bool = false
@@ -41,14 +42,31 @@ class AppModel {
 
     // 화면 전환용 함수
     func finishSplash() {
-        appPhase = .permissionOnboarding
+        routeAfterSplash()
+    }
+
+    func routeAfterSplash() {
+        if !hasSeenPermissionOnboarding {
+            appPhase = .permissionOnboarding
+        } else if !hasCompletedTutorial {
+            appPhase = .tutorial
+        } else {
+            appPhase = .readyToEnterImmersive
+        }
     }
 
     func finishPermissionOnboarding() {
-        appPhase = .tutorial
+        hasSeenPermissionOnboarding = true
+
+        if hasCompletedTutorial {
+            appPhase = .readyToEnterImmersive
+        } else {
+            appPhase = .tutorial
+        }
     }
 
     func finishTutorial() {
+        hasCompletedTutorial = true
         appPhase = .readyToEnterImmersive
     }
 
@@ -58,6 +76,60 @@ class AppModel {
 
     func leaveImmersiveExperience() {
         appPhase = .readyToEnterImmersive
+    }
+    
+    var hasSeenPermissionOnboarding: Bool {
+        didSet {
+            UserDefaults.standard.set(
+                hasSeenPermissionOnboarding,
+                forKey: AppStorageKey.hasSeenPermissionOnboarding
+            )
+        }
+    }
+
+    var hasRequestedHandTrackingPermission: Bool {
+        didSet {
+            UserDefaults.standard.set(
+                hasRequestedHandTrackingPermission,
+                forKey: AppStorageKey.hasRequestedHandTrackingPermission
+            )
+        }
+    }
+
+    var hasRequestedWorldSensingPermission: Bool {
+        didSet {
+            UserDefaults.standard.set(
+                hasRequestedWorldSensingPermission,
+                forKey: AppStorageKey.hasRequestedWorldSensingPermission
+            )
+        }
+    }
+
+    var hasCompletedTutorial: Bool {
+        didSet {
+            UserDefaults.standard.set(
+                hasCompletedTutorial,
+                forKey: AppStorageKey.hasCompletedTutorial
+            )
+        }
+    }
+
+    init() {
+        self.hasSeenPermissionOnboarding = UserDefaults.standard.bool(
+            forKey: AppStorageKey.hasSeenPermissionOnboarding
+        )
+
+        self.hasRequestedHandTrackingPermission = UserDefaults.standard.bool(
+            forKey: AppStorageKey.hasRequestedHandTrackingPermission
+        )
+
+        self.hasRequestedWorldSensingPermission = UserDefaults.standard.bool(
+            forKey: AppStorageKey.hasRequestedWorldSensingPermission
+        )
+
+        self.hasCompletedTutorial = UserDefaults.standard.bool(
+            forKey: AppStorageKey.hasCompletedTutorial
+        )
     }
     
     // MARK: - Immersive Space State
@@ -95,6 +167,15 @@ class AppModel {
         var isAllowedForAppFlow: Bool {
             switch self {
             case .allowed, .unavailableOnSimulator:
+                return true
+            default:
+                return false
+            }
+        }
+        
+        var isDeniedLike: Bool {
+            switch self {
+            case .denied, .failed:
                 return true
             default:
                 return false
@@ -140,14 +221,22 @@ class AppModel {
     var handTrackingPermissionState: PermissionState = .notDetermined
     var worldSensingPermissionState: PermissionState = .notDetermined
 
+    var canUseHandInteraction: Bool {
+        handTrackingPermissionState == .allowed
+    }
+
+    var shouldShowInteractionPermissionWarning: Bool {
+        !canUseHandInteraction
+    }
+    
     var canContinueAfterPermissionRequest: Bool {
-        let handTrackingIsReady = handTrackingPermissionState.isAllowedForAppFlow
-
-        guard isWorldSensingPermissionRequired else {
-            return handTrackingIsReady
+        if isWorldSensingPermissionRequired {
+            return handTrackingPermissionState.isAllowedForAppFlow &&
+            worldSensingPermissionState.isAllowedForAppFlow
+        } else {
+            // 손 추적 권한이 거부되어도 앱 진입 자체는 허용
+            return true
         }
-
-        return handTrackingIsReady && worldSensingPermissionState.isAllowedForAppFlow
     }
 
     var hasDeniedRequiredPermission: Bool {
@@ -201,6 +290,14 @@ class AppModel {
 
         let result = await permissionSession.requestAuthorization(for: requiredAuthorizationTypes)
         applyAuthorizationResult(result)
+        
+        hasRequestedHandTrackingPermission = true
+        
+        if shouldUseWorldSensingPermission {
+            hasRequestedWorldSensingPermission = true
+        }
+
+        await refreshPermissionStatus()
 
         return canContinueAfterPermissionRequest
         #endif
@@ -216,5 +313,12 @@ class AppModel {
         } else {
             worldSensingPermissionState = .notDetermined
         }
+    }
+    
+    private enum AppStorageKey {
+        static let hasSeenPermissionOnboarding = "hasSeenPermissionOnboarding"
+        static let hasRequestedHandTrackingPermission = "hasRequestedHandTrackingPermission"
+        static let hasRequestedWorldSensingPermission = "hasRequestedWorldSensingPermission"
+        static let hasCompletedTutorial = "hasCompletedTutorial"
     }
 }
