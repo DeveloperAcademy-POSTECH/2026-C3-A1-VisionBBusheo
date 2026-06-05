@@ -27,6 +27,9 @@ enum AnimationConfig {
     static let stationaryFlipSoundNames = ["OVO_sound_effect_2.mp3"]
     static let stationaryHeadSpinSoundNames = ["OVO_sound_effect_3.mp3"]
     static let stationaryComboSoundNames = ["OVO_sound_effect_4.mp3"]
+    static let stationaryAngrySoundNames = ["OVO_sound_effect_5.mp3"]
+    static let stationaryPulseSoundNames = ["OVO_sound_effect_6.mp3"]
+    static let stationaryJumpSpinSoundNames = ["OVO_sound_effect_7.mp3"]
 
     static let defaultTouchAnimationVariant: TouchAnimationVariant = .reaction
 }
