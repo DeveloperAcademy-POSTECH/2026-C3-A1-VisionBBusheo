@@ -7,8 +7,14 @@ import ARKit
 class AppModel {
     let splashWindowID = "splash"
     let mainWindowID = "main"
-    let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
-    let fullSpaceID = "FullSpace" // 공간 전환 시 필요한 id
+    let immersiveSpaceID = "ImmersiveSpace"
+    
+    /// Fully immersive space가 열렸는지 닫혔는지 구분
+    var isShowingFull: Bool = false
+
+    var immersionStyle: ImmersionStyle {
+        isShowingFull ? .full : .mixed
+    }
     
     // MARK: - Feature Flags
     /// 주변 공간 인식 기능을 사용하게 될 경우  true로 전환 필요.
@@ -29,10 +35,6 @@ class AppModel {
     }
     
     
-    // Fully immersive space가 열렸는지 닫혔는지 구분
-    var isShowingFull: Bool = false
-
-
     // 초기 화면 -> splash
 //    var appPhase: AppPhase = .splash //실제 출시할 때 이 모드로
     var appPhase: AppPhase = .splash //디버깅할때는 이 모드로

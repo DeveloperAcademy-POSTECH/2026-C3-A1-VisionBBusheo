@@ -9,14 +9,13 @@ import SwiftUI
 import RealityKit
 
 struct PanelAttachmentView: View {
+    @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator
-
-    @Environment(AppModel.self) private var appmodel
+    @State private var islandRoot: Entity?
+    
     var body: some View {
         RealityView { content, attachments in
-            guard let immersiveScene = await sceneCoordinator.loadImmersiveScene() else {
-                return
-            }
+            guard let immersiveScene = await sceneCoordinator.loadImmersiveScene() else { return }
             
             // mixed
             let islandRootEntity = Entity()
@@ -31,15 +30,22 @@ struct PanelAttachmentView: View {
             islandRootEntity.addChild(immersiveScene)
             startIslandBobbing(on: immersiveScene)
             
+            islandRoot = islandRootEntity
+            
+            
             if let controlPanel = attachments.entity(for: "control") {
-                controlPanel.position = [0.33, 0, 0]
-                islandRootEntity.addChild(controlPanel)
+                let panelWorldPos = SceneConfig.islandPosition + SIMD3<Float>(0.33, 0, 0)
+                controlPanel.position = panelWorldPos // 적절한 World 좌표
+                content.add(controlPanel)
             }
+            
+        } update: { content, Attachment in
+            islandRoot?.isEnabled = !appModel.isShowingFull
             
         } attachments: {
             Attachment(id: "control") {
                 ControlPanelView(sceneCoordinator: sceneCoordinator)
-                    .environment(appmodel)
+                    .environment(appModel)
             }
         }
     }
