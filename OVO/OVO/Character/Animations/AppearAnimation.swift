@@ -10,7 +10,8 @@ extension CharacterController {
 
         interruptAppear()
         stopBobbingForInterrupt()
-        character.components.set(billboard)
+        motionRoot?.transform.rotation = simd_quatf(angle: 0, axis: [0, 1, 0])
+        enableCharacterBillboard()
 
         let baseScale = SceneConfig.characterScale
         let finalPosition = SIMD3<Float>.zero

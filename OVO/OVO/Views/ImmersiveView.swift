@@ -32,7 +32,6 @@ struct ImmersiveView: View {
                     if let island = content.entities.first(where: { $0.name == SceneConfig.immersiveSceneName }) { // mixed에 띄워진 mixed.usda
                         island.isEnabled = !appModel.isShowingFull   // full 진입 시 섬 숨김
                     }
-
                 } // update
         
             // 여기서 섬 불러옴 loadImmersiveScene() -> SceneConfig.immersiveSceneNamed으로 찾음
@@ -40,6 +39,7 @@ struct ImmersiveView: View {
                 .environment(appModel)
         }
         .onAppear {
+            appModel.isShowingFull = false // 여기도 추가
             appModel.enterImmersiveExperience()
         }
     }

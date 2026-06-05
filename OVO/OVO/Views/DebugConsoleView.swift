@@ -4,7 +4,7 @@ struct DebugConsoleView: View {
     let sceneCoordinator: RealitySceneCoordinator?
 
     @State private var selectedStep: DebugMoveStep = .small
-    @State private var selectedTouchVariant = AnimationConfig.defaultTouchAnimationVariant
+    @State private var selectedYaruAction: DebugYaruAction = .spin
 
     var body: some View {
         ScrollView {
@@ -18,21 +18,9 @@ struct DebugConsoleView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(sceneCoordinator == nil)
 
-                Picker("터치 애니메이션", selection: $selectedTouchVariant) {
-                    ForEach(TouchAnimationVariant.allCases) { variant in
-                        Text(variant.rawValue).tag(variant)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: selectedTouchVariant) { _, newValue in
-                    sceneCoordinator?.setTouchAnimationVariant(newValue)
-                }
-                .disabled(sceneCoordinator == nil)
-
                 HStack(spacing: 8) {
                     Button {
-                        sceneCoordinator?.setTouchAnimationVariant(selectedTouchVariant)
-                        sceneCoordinator?.playTouchAnimationForDebug()
+                        sceneCoordinator?.playTouchAnimationForDebug(selectedYaruAction.action)
                     } label: {
                         Label("Touch", systemImage: "hand.tap")
                             .frame(maxWidth: .infinity)
@@ -46,6 +34,22 @@ struct DebugConsoleView: View {
                     }
                 }
                 .buttonStyle(.bordered)
+                .disabled(sceneCoordinator == nil)
+
+                HStack(spacing: 8) {
+                    Picker("Yaru 액션", selection: $selectedYaruAction) {
+                        ForEach(DebugYaruAction.allCases) { action in
+                            Text(action.title).tag(action)
+                        }
+                    }
+                    .pickerStyle(.menu)
+
+                    Button {
+                        sceneCoordinator?.playYaruActionForDebug(selectedYaruAction.action)
+                    } label: {
+                        Label("1회 재생", systemImage: "play.fill")
+                    }
+                }
                 .disabled(sceneCoordinator == nil)
 
                 Divider()
@@ -140,6 +144,66 @@ private enum DebugMoveStep: CaseIterable {
             0.6
         case .large:
             1.0
+        }
+    }
+}
+
+private enum DebugYaruAction: String, CaseIterable, Identifiable {
+    case spin
+    case jump
+    case flip
+    case headSpin
+    case combo
+    case angry
+    case pulse
+    case jumpSpin
+    case random
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .spin:
+            "Spin"
+        case .jump:
+            "Jump"
+        case .flip:
+            "Flip"
+        case .headSpin:
+            "HeadSpin"
+        case .combo:
+            "Combo"
+        case .angry:
+            "Angry"
+        case .pulse:
+            "Pulse"
+        case .jumpSpin:
+            "JumpSpin"
+        case .random:
+            "Random"
+        }
+    }
+
+    var action: YaruAction? {
+        switch self {
+        case .spin:
+            .spin(direction: .clockwise)
+        case .jump:
+            .jump(height: AnimationConfig.yaruComboJumpHeight)
+        case .flip:
+            .flip(direction: .front)
+        case .headSpin:
+            .headSpin(direction: .clockwise)
+        case .combo:
+            .combo(direction: .counterClockwise, jumpHeight: nil)
+        case .angry:
+            .angry
+        case .pulse:
+            .pulse
+        case .jumpSpin:
+            .jumpSpin
+        case .random:
+            nil
         }
     }
 }

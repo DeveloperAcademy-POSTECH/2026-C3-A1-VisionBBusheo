@@ -39,6 +39,13 @@ extension CharacterController {
         )
     }
 
+    func playYaruActionSound(from soundNames: [String], label: String) {
+        playRandomCharacterSound(
+            from: soundNames,
+            label: "\(label) 액션음"
+        )
+    }
+
     private func playRandomCharacterSound(
         from soundNames: [String],
         label: String

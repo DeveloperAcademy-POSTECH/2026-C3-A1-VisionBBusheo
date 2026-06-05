@@ -22,15 +22,6 @@ final class RealitySceneCoordinator { // 연결해주려는
 //        attachments: RealityViewAttachments
         
     ) async {
-        // named: SceneConfig.immersiveSceneName으로 섬을 불러와 scene(섬)을 return
-//        guard let immersiveScene = await loadImmersiveScene() else {
-//            return
-//        }
-//        
-//        immersiveScene.position = SceneConfig.orbitCenter // 눈 앞에 뜨게 position 지정
-//        content.add(immersiveScene) // 섬을 mixed immersive에 load
-//
-        
         // 캐릭터 찾기
         guard let character = await loadCharacterEntity() else {
             return
@@ -40,23 +31,33 @@ final class RealitySceneCoordinator { // 연결해주려는
         ovoRootEntity.name = SceneConfig.ovoRootEntityName
         ovoRootEntity.position = SceneConfig.characterPosition
 
+        let billboardRoot = Entity()
+        billboardRoot.name = SceneConfig.billboardRootName
+
         let motionRoot = Entity()
         motionRoot.name = SceneConfig.motionRootName
 
         let bobbingPivot = Entity()
         bobbingPivot.name = SceneConfig.bobbingPivotName
 
+        let yaruRoot = Entity()
+        yaruRoot.name = SceneConfig.yaruRootName
+
         content.add(ovoRootEntity)
-        ovoRootEntity.addChild(motionRoot)
+        ovoRootEntity.addChild(billboardRoot)
+        billboardRoot.addChild(motionRoot)
         motionRoot.addChild(bobbingPivot)
-        bobbingPivot.addChild(character)
+        bobbingPivot.addChild(yaruRoot)
+        yaruRoot.addChild(character)
 
         // 캐릭터 컨트롤러와 캐릭터 연결
         characterController.connect(
             to: character,
             rootEntity: ovoRootEntity,
+            billboardRoot: billboardRoot,
             motionRoot: motionRoot,
-            bobbingPivot: bobbingPivot
+            bobbingPivot: bobbingPivot,
+            yaruRoot: yaruRoot
         )
         characterController.soundEffectVolume = appModel.soundEffectVolume
         
@@ -192,12 +193,12 @@ final class RealitySceneCoordinator { // 연결해주려는
     }
 
     func playGlide(by offset: SIMD3<Float>) {
-        guard let motionRoot = characterController.motionRoot else {
-            print("RealitySceneCoordinator: motionRoot이 아직 연결되지 않았습니다.")
+        guard let rootEntity = characterController.rootEntity else {
+            print("RealitySceneCoordinator: rootEntity가 아직 연결되지 않았습니다.")
             return
         }
 
-        let currentPosition = motionRoot.position(relativeTo: nil)
+        let currentPosition = rootEntity.position(relativeTo: nil)
         characterController.playGlideAnimation(to: currentPosition + offset)
     }
 
@@ -205,18 +206,22 @@ final class RealitySceneCoordinator { // 연결해주려는
         characterController.resetPosition()
     }
 
-    func setTouchAnimationVariant(_ variant: TouchAnimationVariant) {
-        characterController.selectedTouchAnimationVariant = variant
-    }
-
     func setSoundEffectVolume(_ volume: Double) {
         characterController.soundEffectVolume = volume
     }
 
-    func playTouchAnimationForDebug() {
-        characterController.playTouchAnimation(
-            variant: characterController.selectedTouchAnimationVariant
-        )
+    func playTouchAnimationForDebug(_ action: YaruAction?) {
+        characterController.playTouchAnimation(action: action)
+    }
+
+    func playYaruActionForDebug(_ action: YaruAction?) {
+        if let action {
+            characterController.playYaruAction(action)
+        } else {
+            let selector = YaruActionSelector()
+            let action = selector.select(mode: .random, touchCount: Int.random(in: 0...1000))
+            characterController.playYaruAction(action)
+        }
     }
 
     func releaseTouchAnimationForDebug() {

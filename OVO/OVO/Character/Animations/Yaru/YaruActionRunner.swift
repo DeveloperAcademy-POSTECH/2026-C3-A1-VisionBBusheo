@@ -1,0 +1,188 @@
+import Foundation
+import RealityKit
+import simd
+
+enum YaruPendingCommand {
+    case action(YaruAction)
+    case glide(to: SIMD3<Float>)
+    case resetPosition
+}
+
+extension CharacterController {
+    func playYaruAction(_ action: YaruAction) {
+        if queueYaruCommand(.action(action)) {
+            return
+        }
+
+        switch action {
+        case .spin(let direction):
+            playYaruSpin(direction: direction)
+        case .jump(let height):
+            playYaruJump(height: height)
+        case .flip(let direction):
+            playYaruFlip(direction: direction)
+        case .headSpin(let direction):
+            playYaruHeadSpin(direction: direction)
+        case .combo(let direction, let jumpHeight):
+            playYaruCombo(direction: direction, jumpHeight: jumpHeight)
+        case .angry:
+            playYaruAngry()
+        case .pulse:
+            playYaruPulse()
+        case .jumpSpin:
+            playYaruJumpSpin()
+        }
+    }
+
+    func interruptYaruAction() {
+        yaruActionTask?.cancel()
+        yaruActionTask = nil
+    }
+
+    func queueYaruCommand(_ command: YaruPendingCommand) -> Bool {
+        guard yaruActionTask != nil else {
+            return false
+        }
+
+        pendingYaruCommand = command
+        stopYaruTouchLoop()
+        print("[YaruAction]: 실행 중인 1사이클 완료 후 마지막 명령 실행 예정")
+        return true
+    }
+
+    func executePendingYaruCommandIfNeeded() -> Bool {
+        guard let command = pendingYaruCommand else {
+            return false
+        }
+
+        pendingYaruCommand = nil
+
+        switch command {
+        case .action(let action):
+            playYaruAction(action)
+        case .glide(let targetPosition):
+            playGlideAnimation(to: targetPosition)
+        case .resetPosition:
+            resetPositionImmediately()
+        }
+
+        return true
+    }
+
+    func runYaruAction(
+        _ action: YaruAction,
+        animation: @escaping (YaruActionPose) async -> Void
+    ) {
+        guard yaruActionTask == nil else {
+            print("[YaruAction]: \(action.name) 요청 무시 - 이미 1회성 액션 재생 중")
+            return
+        }
+
+        guard let character, let motionRoot, let bobbingPivot, let yaruRoot else {
+            print("[YaruAction]: \(action.name) 재생 실패 - 엔티티가 연결되지 않았습니다.")
+            return
+        }
+
+        interruptAppear()
+        interruptGlide()
+        stopBobbingForInterrupt()
+        motionRoot.transform.rotation = simd_quatf(angle: 0, axis: [0, 1, 0])
+        enableCharacterBillboard()
+
+        yaruActionTask = Task { @MainActor in
+            print("[YaruAction]: \(action.name) 시작")
+            let pose = YaruActionPose(
+                motionRootTransform: motionRoot.transform,
+                bobbingPivotTransform: bobbingPivot.transform,
+                yaruRootTransform: yaruRoot.transform,
+                characterTransform: character.transform
+            )
+
+            self.playYaruActionSound(from: action.soundNames, label: action.name)
+            await animation(pose)
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            self.restoreYaruActionPose(pose)
+            self.yaruActionTask = nil
+            print("[YaruAction]: \(action.name) 완료")
+
+            if self.executePendingYaruCommandIfNeeded() {
+                return
+            }
+
+            if self.continueYaruTouchLoopIfNeeded() {
+                return
+            }
+
+            self.transition(to: .idle, force: true)
+        }
+    }
+
+    func restoreYaruActionPose(_ pose: YaruActionPose) {
+        motionRoot?.transform = pose.motionRootTransform
+        bobbingPivot?.transform = pose.bobbingPivotTransform
+        yaruRoot?.transform = pose.yaruRootTransform
+        character?.transform = pose.characterTransform
+    }
+
+    func animateYaruAction(
+        duration: TimeInterval,
+        update: @escaping (Float) -> Void
+    ) async {
+        let frameDuration: UInt64 = 16_666_667
+        let startTime = Date()
+
+        while !Task.isCancelled {
+            let elapsed = Date().timeIntervalSince(startTime)
+            let progress = yaruEasedProgress(
+                yaruProgress(elapsed: elapsed, duration: duration)
+            )
+
+            update(Float(progress))
+
+            guard progress < 1 else {
+                break
+            }
+
+            do {
+                try await Task.sleep(nanoseconds: frameDuration)
+            } catch {
+                return
+            }
+        }
+    }
+
+    func yaruJumpOffset(progress: Float, height: Float) -> Float {
+        sin(progress * .pi) * height
+    }
+
+    private func yaruProgress(elapsed: TimeInterval, duration: TimeInterval) -> Double {
+        guard duration > 0 else {
+            return 1
+        }
+
+        return min(max(elapsed / duration, 0), 1)
+    }
+
+    private func yaruEasedProgress(_ value: Double) -> Double {
+        value * value * (3 - (2 * value))
+    }
+}
+
+struct YaruActionPose {
+    let motionRootTransform: Transform
+    let bobbingPivotTransform: Transform
+    let yaruRootTransform: Transform
+    let characterTransform: Transform
+
+    var yaruRootOrientation: simd_quatf {
+        yaruRootTransform.rotation
+    }
+
+    var yaruRootPosition: SIMD3<Float> {
+        yaruRootTransform.translation
+    }
+}
