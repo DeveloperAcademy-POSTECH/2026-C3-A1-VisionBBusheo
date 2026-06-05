@@ -4,7 +4,6 @@ import SwiftUI
 struct OVOApp: App {
 
     @State private var appModel = AppModel()
-    @State private var fullImmersionStyle: ImmersionStyle = .full
 
     var body: some Scene {
         WindowGroup(id: appModel.splashWindowID) {
@@ -30,38 +29,22 @@ struct OVOApp: App {
                     appModel.immersiveSpaceState = .open
                 }
                 .onDisappear {
-                    if appModel.immersiveSpaceState != .inTransition { // 공간 전환
-                        appModel.immersiveSpaceState = .closed
-                    }
+                    appModel.immersiveSpaceState = .closed
                     
                     if appModel.appPhase == .immersive {
                         appModel.leaveImmersiveExperience()
                     }
                 }
         }
-        .immersionStyle(selection: .constant(.mixed), in: .mixed)
-        
-        ImmersiveSpace(id: appModel.fullSpaceID) {
-            ZStack {
-                FullyImmersiveView()
-                    .environment(appModel)
-            }
-            .onAppear {
-                appModel.immersiveSpaceState = .open
-                appModel.enterImmersiveExperience()
-            }
-            .onDisappear {
-                appModel.selectedMode = nil
-                
-                if appModel.immersiveSpaceState != .inTransition { // 공간 전환
-                    appModel.immersiveSpaceState = .closed
-                }
-                
-                if appModel.appPhase == .immersive {
-                    appModel.leaveImmersiveExperience()
-                }
-            }
-        }
-        .immersionStyle(selection: $fullImmersionStyle, in: .full)
+        .immersionStyle(selection: styleBinding, in: .mixed, .full)
      }
+    
+    private var styleBinding: Binding<ImmersionStyle> {
+        Binding<ImmersionStyle>(
+            get: { appModel.isShowingFull ? .full : .mixed },
+            set: { newStyle in
+                appModel.isShowingFull = (newStyle is FullImmersionStyle)
+            }
+        )
+    }
 }
