@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ImmersiveEntryView: View {
     @Environment(AppModel.self) private var appModel
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
 
     @State private var isOpeningImmersiveSpace = false
@@ -33,7 +35,10 @@ struct ImmersiveEntryView: View {
                 Spacer()
 
                 Button {
-                    openImmersiveExperience()
+                    meetOVO()
+                    if appModel.shouldShowInteractionPermissionWarning {
+                        openWindow(id: appModel.permissionNoticeWindowID)
+                    }
                 } label: {
                     if isOpeningImmersiveSpace {
                         ProgressView()
@@ -56,32 +61,37 @@ struct ImmersiveEntryView: View {
         .padding()
         .frame(width: 600, height: 600)
     }
+    
+    private func meetOVO() {
+        Task { @MainActor in
+            await appModel.refreshPermissionStatus()
+            await openImmersiveExperience()
+        }
+    }
+    
+    private func openImmersiveExperience() async {
+        guard appModel.immersiveSpaceState != .open else {
+            dismissWindow(id: appModel.mainWindowID)
+            return
+        }
 
-    private func openImmersiveExperience() {
-        Task {
-            guard appModel.immersiveSpaceState != .open else {
-                appModel.enterImmersiveExperience()
-                return
-            }
+        appModel.immersiveSpaceState = .inTransition
 
-            isOpeningImmersiveSpace = true
-            appModel.immersiveSpaceState = .inTransition
+        let result = await openImmersiveSpace(id: appModel.immersiveSpaceID)
 
-            let result = await openImmersiveSpace(id: appModel.immersiveSpaceID)
+        switch result {
+        case .opened:
+            appModel.immersiveSpaceState = .open
+            appModel.enterImmersiveExperience()
 
-            switch result {
-            case .opened:
-                appModel.immersiveSpaceState = .open
-                appModel.enterImmersiveExperience()
+            try? await Task.sleep(for: .milliseconds(100))
+            dismissWindow(id: appModel.mainWindowID)
 
-            case .userCancelled, .error:
-                appModel.immersiveSpaceState = .closed
+        case .userCancelled, .error:
+            appModel.immersiveSpaceState = .closed
 
-            @unknown default:
-                appModel.immersiveSpaceState = .closed
-            }
-
-            isOpeningImmersiveSpace = false
+        @unknown default:
+            appModel.immersiveSpaceState = .closed
         }
     }
 }
