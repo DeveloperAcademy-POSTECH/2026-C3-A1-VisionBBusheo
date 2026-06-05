@@ -11,7 +11,7 @@ import RealityKit
 struct PanelAttachmentView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator
-    @State private var islandRoot: Entity?
+    @State private var islandScene: Entity?
     
     var body: some View {
         RealityView { content, attachments in
@@ -30,7 +30,8 @@ struct PanelAttachmentView: View {
             islandRootEntity.addChild(immersiveScene)
             startIslandBobbing(on: immersiveScene)
             
-            islandRoot = islandRootEntity
+            islandScene = immersiveScene // 빈 entity가 아니라 실제 보이는 모델을 저장하고
+            immersiveScene.isEnabled = !appModel.isShowingFull // immersiveScene을 직접 숨김
             
             
             if let controlPanel = attachments.entity(for: "control") {
@@ -38,15 +39,17 @@ struct PanelAttachmentView: View {
                 controlPanel.position = panelWorldPos // 적절한 World 좌표
                 content.add(controlPanel)
             }
-            
-        } update: { content, Attachment in
-            islandRoot?.isEnabled = !appModel.isShowingFull
-            
-        } attachments: {
+        }
+        attachments: {
             Attachment(id: "control") {
                 ControlPanelView(sceneCoordinator: sceneCoordinator)
                     .environment(appModel)
             }
+        } // attachments
+        
+        .onChange(of: appModel.isShowingFull) { _, isFull in
+            // 실제 섬 모델에 직접 isEnabled 적용
+            islandScene?.isEnabled = !isFull
         }
     }
 

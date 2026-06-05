@@ -74,6 +74,9 @@ struct ImmersiveEntryView: View {
             dismissWindow(id: appModel.mainWindowID)
             return
         }
+        
+        /// Full Immersive에서 갑자기 앱 종료되었을 때의 버그 해결을 위한 초기화 코드
+        appModel.isShowingFull = false
 
         appModel.immersiveSpaceState = .inTransition
 
