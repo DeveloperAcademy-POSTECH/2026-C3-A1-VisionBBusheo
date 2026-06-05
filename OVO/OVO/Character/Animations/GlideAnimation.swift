@@ -4,6 +4,7 @@ import simd
 
 extension CharacterController {
     func playGlideAnimation(to targetPosition: SIMD3<Float>) {
+        interruptAppear()
         stopTouchAnimationImmediately()
         interruptGlide()
 
@@ -34,6 +35,7 @@ extension CharacterController {
 
         character?.components.remove(BillboardComponent.self)
         transition(to: .gliding)
+        playRandomGlideStartSound()
 
         let startWorldPosition = motionRoot.position(relativeTo: nil)
         let startLocalPosition = motionRoot.position

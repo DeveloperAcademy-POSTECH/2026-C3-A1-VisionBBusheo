@@ -64,6 +64,9 @@ class AppModel {
         case inTransition
         case open
     }
+
+    // MARK: - Audio Settings
+    var soundEffectVolume: Double = 80
     
     // toggle에서 현재 선택된 버튼이 뭔지?
     var selectedMode: ControlMode? = nil

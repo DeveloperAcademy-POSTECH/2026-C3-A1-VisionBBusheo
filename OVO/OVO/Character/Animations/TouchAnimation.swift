@@ -59,6 +59,7 @@ extension CharacterController {
             return
         }
 
+        interruptAppear()
         prepareTouchAnimation()
 
         runtime.baseScale = runtime.baseScale ?? character.scale
@@ -69,6 +70,7 @@ extension CharacterController {
         runtime.shouldReleaseAfterCycle = false
 
         transition(to: .touched, force: true)
+        playRandomTouchStartSound()
 
         runtime.lookTask = Task { @MainActor in
             await self.lookAtUserBeforeTouch()

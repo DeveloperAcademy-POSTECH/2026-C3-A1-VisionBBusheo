@@ -62,6 +62,7 @@ final class RealitySceneCoordinator { // 연결해주려는
             motionRoot: motionRoot,
             bobbingPivot: bobbingPivot
         )
+        characterController.soundEffectVolume = appModel.soundEffectVolume
 
         // 핸드 트래커와 연결 후 마커 배치
         let handMarkers = handTrackingSystem.makeHandMarkers()
@@ -203,6 +204,10 @@ final class RealitySceneCoordinator { // 연결해주려는
 
     func setTouchAnimationVariant(_ variant: TouchAnimationVariant) {
         characterController.selectedTouchAnimationVariant = variant
+    }
+
+    func setSoundEffectVolume(_ volume: Double) {
+        characterController.soundEffectVolume = volume
     }
 
     func playTouchAnimationForDebug() {
