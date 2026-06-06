@@ -20,12 +20,12 @@ enum AnimationConfig {
     static let yaruHeadSpinJumpHeight: Float = 0.025
     static let yaruComboJumpHeight: Float = 0.07
     static let yaruComboDuration: TimeInterval = 0.85
-    static let yaruSpinSoundNames = ["OVO_sound_effect_0.mp3"]
-    static let yaruJumpSoundNames = ["OVO_sound_effect_1.mp3"]
-    static let yaruFlipSoundNames = ["OVO_sound_effect_2.mp3"]
-    static let yaruHeadSpinSoundNames = ["OVO_sound_effect_3.mp3"]
-    static let yaruComboSoundNames = ["OVO_sound_effect_4.mp3"]
-    static let yaruAngrySoundNames = ["OVO_sound_effect_5.mp3"]
-    static let yaruPulseSoundNames = ["OVO_sound_effect_6.mp3"]
-    static let yaruJumpSpinSoundNames = ["OVO_sound_effect_7.mp3"]
+    static let yaruSpinSoundNames = ["여자!.mp3"]
+    static let yaruJumpSoundNames = ["옵.mp3"]
+    static let yaruFlipSoundNames = ["싸나에.mp3"]
+    static let yaruHeadSpinSoundNames = ["ㅔㅔㅔㅔㅔ.mp3"]
+    static let yaruComboSoundNames = ["낮에는_따사로운.mp3"]
+    static let yaruAngrySoundNames = ["띠엠_거얼.mp3"]
+    static let yaruPulseSoundNames = ["울퉁불퉁.mp3"]
+    static let yaruJumpSpinSoundNames = ["인간적인.mp3"]
 }

@@ -43,6 +43,8 @@ extension CharacterController {
         guard yaruActionTask != nil else {
             return false
         }
+        
+        
 
         pendingYaruCommand = command
         stopYaruTouchLoop()
