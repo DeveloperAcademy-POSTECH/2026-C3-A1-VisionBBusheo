@@ -102,13 +102,8 @@ final class RealitySceneCoordinator { // 연결해주려는
         
         handTrackingSystem.startPalmDetection(
             poseDebugMarkers: poseDebugMarkers
-        ) { [weak self] side, palmPosition in
-            self?.handleInteractionEvent(
-                .openPalmUpDetected(
-                    hand: side,
-                    palmPosition: palmPosition
-                )
-            )
+        ) { [weak self] event in
+            self?.handleInteractionEvent(event)
         }
 
         // CharacterTouchSystem이 접촉 이벤트를 발생시키면 Coordinator를 통해 처리
@@ -116,7 +111,12 @@ final class RealitySceneCoordinator { // 연결해주려는
             content: content,
             character: character,
             handMarkers: handMarkers,
-            debugMarker: debugMarker
+            debugMarker: debugMarker,
+            // 손별 터치를 계산시마다, 손의 터치를 막아야 하는지는 CharacterController에 확인
+            // 약한 참조로 메모리 순환 참조 방지
+            isTouchDisabled: { [weak self] hand in
+                self?.characterController.isTouchDisabled(for: hand) ?? false
+            }
         ) { [weak self] event in
             // 접촉 이벤트와 캐릭터 컨트롤러 연결
             self?.handleInteractionEvent(event)
@@ -169,11 +169,19 @@ final class RealitySceneCoordinator { // 연결해주려는
     private func handleInteractionEvent(_ event: CharacterInteractionEvent) {
         switch event {
         case .touchBegan(let hand):
-            // TODO: 손 펼침 제스처 중인 손만 touch 이벤트를 막는 손별 gesture priority gate 추가.
-            // 왼손 제스처 중에는 왼손 touch만 무시하고, 오른손 touch는 계속 허용해야 함.
+            guard !characterController.isTouchDisabled(for: hand) else {
+                print("제스처를 취한 손의 touchBegan 무시:", hand.displayName)
+                return
+            }
+            
             characterController.handle(.touchedByHand(hand))
 
         case .touchEnded(let hand):
+            guard !characterController.isTouchDisabled(for: hand) else {
+                print("제스처를 취한 손의 touchBegan 무시:", hand.displayName)
+                return
+            }
+            
             characterController.handle(.releasedByHand(hand))
 
         // 커스텀 제스처의 경우 손바닥 위치 제공
@@ -184,12 +192,20 @@ final class RealitySceneCoordinator { // 연결해주려는
                     palmPosition: palmPosition
                 )
             )
+
+        case .openPalmUpUpdated(let hand, let palmPosition):
+            characterController.handle(
+                .openPalmUpUpdated(
+                    hand,
+                    palmPosition: palmPosition
+                )
+            )
+
+        case .openPalmUpEnded(let hand):
+            characterController.handle(
+                .openPalmUpEnded(hand)
+            )
         }
-    }
-    
-    // 탭 제스처 캐릭터 컨트롤러로 전달
-    func handleTap(on entity: Entity) {
-        characterController.handleTap(on: entity)
     }
 
     func playGlide(by offset: SIMD3<Float>) {

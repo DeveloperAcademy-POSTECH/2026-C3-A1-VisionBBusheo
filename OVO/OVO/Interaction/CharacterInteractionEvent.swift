@@ -2,8 +2,11 @@
 // 인터랙션 발생 후 반환용 값
 
 enum CharacterInteractionEvent {
+    // touch 계열 이벤트
     case touchBegan(hand: HandSide)
     case touchEnded(hand: HandSide)
-    // 손바닥 중심 좌표 전달
+    // gesture 계열 이벤트
     case openPalmUpDetected(hand: HandSide, palmPosition: SIMD3<Float>)
+    case openPalmUpUpdated(hand: HandSide, palmPosition: SIMD3<Float>)
+    case openPalmUpEnded(hand: HandSide)
 }
