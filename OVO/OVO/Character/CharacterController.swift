@@ -16,6 +16,7 @@ final class CharacterController {
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
     var inactivityReturnTask: Task<Void, Never>?
+    var spawnPassiveActionTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
     var soundEffectVolume: Double = 80
@@ -98,6 +99,7 @@ final class CharacterController {
         interruptAppear()
         interruptGlide()
         cancelInactivityReturn()
+        cancelSpawnPassiveAction()
         resetBobbing()
 
         rootEntity?.position = SceneConfig.characterPosition
@@ -123,20 +125,25 @@ final class CharacterController {
         switch newState {
         case .idle:
             playIdleAnimation()
+            scheduleSpawnPassiveActionIfNeeded()
 
         case .touched:
+            cancelSpawnPassiveAction()
             break
 
         case .gliding:
+            cancelSpawnPassiveAction()
             break
 
         case .movingToHand:
+            cancelSpawnPassiveAction()
             print("캐릭터 손 위 이동 상태 진입")
         }
     }
 
     private func recordInteractionAndScheduleReturn() {
         behaviorTracker.recordInteraction()
+        cancelSpawnPassiveAction()
         scheduleInactivityReturn()
     }
 
@@ -172,5 +179,65 @@ final class CharacterController {
     private func cancelInactivityReturn() {
         inactivityReturnTask?.cancel()
         inactivityReturnTask = nil
+    }
+
+    private func scheduleSpawnPassiveActionIfNeeded() {
+        guard spawnPassiveActionTask == nil,
+              currentState == .idle,
+              activeTouchCount == 0,
+              appearTask == nil,
+              glideTask == nil,
+              yaruActionTask == nil,
+              isAtInitialSpawnPosition()
+        else {
+            return
+        }
+
+        spawnPassiveActionTask = Task { @MainActor in
+            let delay = Double.random(
+                in: AnimationConfig.spawnPassiveActionMinDelay...AnimationConfig.spawnPassiveActionMaxDelay
+            )
+            let nanoseconds = UInt64(delay * 1_000_000_000)
+
+            do {
+                try await Task.sleep(nanoseconds: nanoseconds)
+            } catch {
+                return
+            }
+
+            self.spawnPassiveActionTask = nil
+
+            guard !Task.isCancelled,
+                  self.currentState == .idle,
+                  self.activeTouchCount == 0,
+                  self.appearTask == nil,
+                  self.glideTask == nil,
+                  self.yaruActionTask == nil,
+                  self.isAtInitialSpawnPosition()
+            else {
+                return
+            }
+
+            print("[Behavior]: 스폰 대기 소극 액션 재생")
+            self.playRandomPassiveYaruAction()
+        }
+    }
+
+    private func cancelSpawnPassiveAction() {
+        spawnPassiveActionTask?.cancel()
+        spawnPassiveActionTask = nil
+    }
+
+    private func isAtInitialSpawnPosition() -> Bool {
+        guard let rootEntity,
+              let initialSpawnPosition
+        else {
+            return false
+        }
+
+        return simd_distance(
+            rootEntity.position(relativeTo: nil),
+            initialSpawnPosition
+        ) <= AnimationConfig.spawnPassiveActionDistanceTolerance
     }
 }
