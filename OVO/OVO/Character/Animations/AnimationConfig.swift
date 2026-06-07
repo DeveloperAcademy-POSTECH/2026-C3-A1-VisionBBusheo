@@ -4,9 +4,8 @@ enum AnimationConfig {
     static let touchSequenceContinueDuration: TimeInterval = 5
     static let touchSequenceResetCount = 5
     static let inactivityReturnDelay: TimeInterval = 60
-    static let spawnPassiveActionMinDelay: TimeInterval = 10
-    static let spawnPassiveActionMaxDelay: TimeInterval = 15
-    static let spawnPassiveActionDistanceTolerance: Float = 0.03
+    static let passiveActionMinDelay: TimeInterval = 10
+    static let passiveActionMaxDelay: TimeInterval = 15
 
     static let bobbingAmplitude: Float = 0.05
     static let bobbingDuration: TimeInterval = 1.2
@@ -34,6 +33,8 @@ enum AnimationConfig {
     static let yaruWiggleAngle: Float = 5 * Float.pi / 180
     static let yaruWiggleDuration: TimeInterval = 0.65
     static let yaruPeekDistance: Float = 0.025
+    static let yaruPeekYawAngle: Float = 10 * Float.pi / 180
+    static let yaruPeekRollAngle: Float = 7 * Float.pi / 180
     static let yaruPeekDuration: TimeInterval = 0.7
     static let yaruSpinSoundNames = ["여자!.mp3"]
     static let yaruJumpSoundNames = ["옵.mp3"]
@@ -43,8 +44,9 @@ enum AnimationConfig {
     static let yaruAngrySoundNames = ["띠엠_거얼.mp3"]
     static let yaruPulseSoundNames = ["울퉁불퉁.mp3"]
     static let yaruJumpSpinSoundNames = ["인간적인.mp3"]
-    static let yaruTiltSoundNames: [String] = []
-    static let yaruSmallHopSoundNames: [String] = []
-    static let yaruWiggleSoundNames: [String] = []
-    static let yaruPeekSoundNames: [String] = []
+    static let yaruPassiveSoundNames = ["ovo_sound2.mp3", "ovo_sound3.mp3"]
+    static let yaruTiltSoundNames = yaruPassiveSoundNames
+    static let yaruSmallHopSoundNames = yaruPassiveSoundNames
+    static let yaruWiggleSoundNames = yaruPassiveSoundNames
+    static let yaruPeekSoundNames = yaruPassiveSoundNames
 }

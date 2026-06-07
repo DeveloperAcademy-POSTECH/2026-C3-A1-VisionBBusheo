@@ -18,6 +18,8 @@ extension CharacterController {
             return
         }
 
+        beginInteraction()
+
         let runtime = touchYaruRuntime()
         runtime.isTouching = true
 

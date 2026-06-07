@@ -1,3 +1,4 @@
+import Foundation
 import RealityKit
 
 @MainActor
@@ -16,7 +17,7 @@ final class CharacterController {
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
     var inactivityReturnTask: Task<Void, Never>?
-    var spawnPassiveActionTask: Task<Void, Never>?
+    var passiveActionTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
     var soundEffectVolume: Double = 80
@@ -25,6 +26,8 @@ final class CharacterController {
     private let behaviorTracker = CharacterBehaviorTracker()
     private var activeTouchCount = 0
     private var initialSpawnPosition: SIMD3<Float>?
+    private var isPassiveActionAllowed = false
+    private var isInteracting = false
     private var currentState: CharacterState = .idle
 
 
@@ -48,8 +51,10 @@ final class CharacterController {
         initialSpawnPosition = rootEntity.position(relativeTo: nil)
         character.components.remove(BillboardComponent.self)
 
+        beginInteraction(keepsPassiveActionAllowed: true)
         playAppearAnimation()
         recordInteractionAndScheduleReturn()
+        allowPassiveAction()
     }
 
     // coordinator에서 전달받는 이벤트
@@ -99,7 +104,7 @@ final class CharacterController {
         interruptAppear()
         interruptGlide()
         cancelInactivityReturn()
-        cancelSpawnPassiveAction()
+        cancelPassiveAction()
         resetBobbing()
 
         rootEntity?.position = SceneConfig.characterPosition
@@ -108,8 +113,10 @@ final class CharacterController {
         bobbingPivot?.transform = Transform()
         yaruRoot?.transform = Transform()
 
+        beginInteraction(keepsPassiveActionAllowed: true)
         playAppearAnimation()
         recordInteractionAndScheduleReturn()
+        allowPassiveAction()
     }
 
 
@@ -120,30 +127,33 @@ final class CharacterController {
             return
         }
 
+        let oldState = currentState
         currentState = newState
+        print("[CharacterState]: \(oldState.debugName) -> \(newState.debugName)")
+        printStateSnapshot()
 
         switch newState {
         case .idle:
+            endInteraction()
             playIdleAnimation()
-            scheduleSpawnPassiveActionIfNeeded()
+            allowPassiveAction()
 
         case .touched:
-            cancelSpawnPassiveAction()
+            cancelPassiveAction()
             break
 
         case .gliding:
-            cancelSpawnPassiveAction()
+            cancelPassiveAction()
             break
 
         case .movingToHand:
-            cancelSpawnPassiveAction()
+            cancelPassiveAction()
             print("캐릭터 손 위 이동 상태 진입")
         }
     }
 
     private func recordInteractionAndScheduleReturn() {
         behaviorTracker.recordInteraction()
-        cancelSpawnPassiveAction()
         scheduleInactivityReturn()
     }
 
@@ -172,7 +182,11 @@ final class CharacterController {
             }
 
             print("[Behavior]: 무상호작용 복귀 glide 시작")
-            playGlideAnimation(to: initialSpawnPosition ?? SceneConfig.characterPosition)
+            allowPassiveAction()
+            playGlideAnimation(
+                to: initialSpawnPosition ?? SceneConfig.characterPosition,
+                keepsPassiveActionAllowed: true
+            )
         }
     }
 
@@ -181,22 +195,24 @@ final class CharacterController {
         inactivityReturnTask = nil
     }
 
-    private func scheduleSpawnPassiveActionIfNeeded() {
-        guard spawnPassiveActionTask == nil,
+    private func schedulePassiveActionIfNeeded() {
+        guard passiveActionTask == nil,
+              isPassiveActionAllowed,
+              !isInteracting,
               currentState == .idle,
               activeTouchCount == 0,
               appearTask == nil,
               glideTask == nil,
-              yaruActionTask == nil,
-              isAtInitialSpawnPosition()
+              yaruActionTask == nil
         else {
             return
         }
 
-        spawnPassiveActionTask = Task { @MainActor in
+        passiveActionTask = Task { @MainActor in
             let delay = Double.random(
-                in: AnimationConfig.spawnPassiveActionMinDelay...AnimationConfig.spawnPassiveActionMaxDelay
+                in: AnimationConfig.passiveActionMinDelay...AnimationConfig.passiveActionMaxDelay
             )
+            print("[CharacterState]: passive action scheduled in \(String(format: "%.1f", delay))s")
             let nanoseconds = UInt64(delay * 1_000_000_000)
 
             do {
@@ -205,39 +221,102 @@ final class CharacterController {
                 return
             }
 
-            self.spawnPassiveActionTask = nil
+            self.passiveActionTask = nil
 
             guard !Task.isCancelled,
+                  self.isPassiveActionAllowed,
+                  !self.isInteracting,
                   self.currentState == .idle,
                   self.activeTouchCount == 0,
                   self.appearTask == nil,
                   self.glideTask == nil,
-                  self.yaruActionTask == nil,
-                  self.isAtInitialSpawnPosition()
+                  self.yaruActionTask == nil
             else {
                 return
             }
 
-            print("[Behavior]: 스폰 대기 소극 액션 재생")
+            print("[Behavior]: 무상호작용 소극 액션 재생")
             self.playRandomPassiveYaruAction()
         }
     }
 
-    private func cancelSpawnPassiveAction() {
-        spawnPassiveActionTask?.cancel()
-        spawnPassiveActionTask = nil
-    }
-
-    private func isAtInitialSpawnPosition() -> Bool {
-        guard let rootEntity,
-              let initialSpawnPosition
-        else {
-            return false
+    private func cancelPassiveAction() {
+        if passiveActionTask != nil {
+            print("[CharacterState]: passive action canceled")
         }
 
-        return simd_distance(
-            rootEntity.position(relativeTo: nil),
-            initialSpawnPosition
-        ) <= AnimationConfig.spawnPassiveActionDistanceTolerance
+        passiveActionTask?.cancel()
+        passiveActionTask = nil
+    }
+
+    private func allowPassiveAction() {
+        let changed = !isPassiveActionAllowed
+        isPassiveActionAllowed = true
+
+        if changed {
+            print("[CharacterFlag]: isPassiveActionAllowed false -> true")
+            printStateSnapshot()
+        }
+
+        schedulePassiveActionIfNeeded()
+    }
+
+    func disallowPassiveAction() {
+        let changed = isPassiveActionAllowed
+        isPassiveActionAllowed = false
+
+        if changed {
+            print("[CharacterFlag]: isPassiveActionAllowed true -> false")
+            printStateSnapshot()
+        }
+
+        cancelPassiveAction()
+    }
+
+    func beginInteraction(keepsPassiveActionAllowed: Bool = false) {
+        let changed = !isInteracting
+        isInteracting = true
+
+        if changed {
+            print("[CharacterFlag]: isInteracting false -> true")
+            printStateSnapshot()
+        }
+
+        if keepsPassiveActionAllowed {
+            cancelPassiveAction()
+        } else {
+            disallowPassiveAction()
+        }
+    }
+
+    func endInteraction() {
+        let changed = isInteracting
+        isInteracting = false
+
+        if changed {
+            print("[CharacterFlag]: isInteracting true -> false")
+            printStateSnapshot()
+        }
+    }
+
+    private func printStateSnapshot() {
+        print(
+            "[CharacterState]: state=\(currentState.debugName), passiveAllowed=\(isPassiveActionAllowed), interacting=\(isInteracting), activeTouchCount=\(activeTouchCount)"
+        )
+    }
+}
+
+private extension CharacterState {
+    var debugName: String {
+        switch self {
+        case .idle:
+            "idle"
+        case .touched:
+            "touched"
+        case .gliding:
+            "gliding"
+        case .movingToHand(let handSide):
+            "movingToHand(\(handSide))"
+        }
     }
 }

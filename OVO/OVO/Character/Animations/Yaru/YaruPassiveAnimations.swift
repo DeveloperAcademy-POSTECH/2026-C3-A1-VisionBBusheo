@@ -4,7 +4,7 @@ import simd
 
 extension CharacterController {
     func playRandomPassiveYaruAction() {
-        playYaruAction(.randomPassiveAction())
+        playYaruAction(.randomPassiveAction(), isUserInteraction: false)
     }
 
     func playYaruTilt() {
@@ -58,8 +58,19 @@ extension CharacterController {
             await self.animateYaruAction(
                 duration: AnimationConfig.yaruPeekDuration
             ) { progress in
-                let peekOffset = -sin(progress * .pi) * AnimationConfig.yaruPeekDistance
+                let peekProgress = sin(progress * .pi)
+                let peekOffset = -peekProgress * AnimationConfig.yaruPeekDistance
+                let yaw = simd_quatf(
+                    angle: peekProgress * AnimationConfig.yaruPeekYawAngle,
+                    axis: [0, 1, 0]
+                )
+                let roll = simd_quatf(
+                    angle: -peekProgress * AnimationConfig.yaruPeekRollAngle,
+                    axis: [0, 0, 1]
+                )
+
                 self.yaruRoot?.position = pose.yaruRootPosition + [0, 0, peekOffset]
+                self.yaruRoot?.orientation = pose.yaruRootOrientation * yaw * roll
             }
         }
     }

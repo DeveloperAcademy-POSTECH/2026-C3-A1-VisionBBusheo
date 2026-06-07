@@ -232,6 +232,10 @@ final class RealitySceneCoordinator { // 연결해주려는
         }
     }
 
+    func playRandomPassiveYaruActionForDebug() {
+        characterController.playRandomPassiveYaruAction()
+    }
+
     func releaseTouchAnimationForDebug() {
         characterController.releaseTouchAnimation()
     }

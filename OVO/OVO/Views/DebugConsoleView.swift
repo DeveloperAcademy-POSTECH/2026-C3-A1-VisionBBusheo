@@ -146,14 +146,18 @@ struct DebugConsoleView: View {
             sceneCoordinator.releaseTouchAnimationForDebug()
         } else {
             releaseSequenceTouchIfNeeded(using: sceneCoordinator)
-            sceneCoordinator.playTouchAnimationForDebug(selectedYaruAction.action)
+            sceneCoordinator.playTouchAnimationForDebug(selectedYaruAction.touchAction)
         }
 
         isSelectedActionTouching.toggle()
     }
 
     private func playSelectedYaruActionOnce() {
-        sceneCoordinator?.playYaruActionForDebug(selectedYaruAction.action)
+        if selectedYaruAction == .passiveRandom {
+            sceneCoordinator?.playRandomPassiveYaruActionForDebug()
+        } else {
+            sceneCoordinator?.playYaruActionForDebug(selectedYaruAction.action)
+        }
     }
 
     private func releaseSequenceTouchIfNeeded(using sceneCoordinator: RealitySceneCoordinator) {
@@ -208,6 +212,7 @@ private enum DebugYaruAction: String, CaseIterable, Identifiable {
     case angry
     case pulse
     case jumpSpin
+    case passiveRandom
     case random
 
     var id: String { rawValue }
@@ -230,6 +235,8 @@ private enum DebugYaruAction: String, CaseIterable, Identifiable {
             "Pulse"
         case .jumpSpin:
             "JumpSpin"
+        case .passiveRandom:
+            "Passive Random"
         case .random:
             "Random"
         }
@@ -253,8 +260,19 @@ private enum DebugYaruAction: String, CaseIterable, Identifiable {
             .pulse
         case .jumpSpin:
             .jumpSpin
+        case .passiveRandom:
+            YaruAction.randomPassiveAction()
         case .random:
             nil
+        }
+    }
+
+    var touchAction: YaruAction? {
+        switch self {
+        case .passiveRandom:
+            YaruAction.randomPassiveAction()
+        default:
+            action
         }
     }
 }

@@ -3,10 +3,15 @@ import RealityKit
 import simd
 
 extension CharacterController {
-    func playGlideAnimation(to targetPosition: SIMD3<Float>) {
-        if queueYaruCommand(.glide(to: targetPosition)) {
+    func playGlideAnimation(
+        to targetPosition: SIMD3<Float>,
+        keepsPassiveActionAllowed: Bool = false
+    ) {
+        if queueYaruCommand(.glide(to: targetPosition, keepsPassiveActionAllowed: keepsPassiveActionAllowed)) {
             return
         }
+
+        beginInteraction(keepsPassiveActionAllowed: keepsPassiveActionAllowed)
 
         interruptAppear()
         stopTouchAnimationImmediately()
