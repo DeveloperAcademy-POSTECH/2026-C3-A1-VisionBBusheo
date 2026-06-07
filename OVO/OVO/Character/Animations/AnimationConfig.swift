@@ -1,6 +1,9 @@
 import Foundation
 
 enum AnimationConfig {
+    static let touchSequenceContinueDuration: TimeInterval = 5
+    static let touchSequenceResetCount = 5
+
     static let bobbingAmplitude: Float = 0.05
     static let bobbingDuration: TimeInterval = 1.2
 

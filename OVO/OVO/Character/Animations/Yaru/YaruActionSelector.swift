@@ -18,6 +18,14 @@ struct YaruActionSelector {
         .jumpSpin
     ]
 
+    private let touchSequenceActions: [YaruAction] = [
+        .pulse,
+        .spin(direction: .clockwise),
+        .jumpSpin,
+        .headSpin(direction: .clockwise),
+        .angry
+    ]
+
     func select(mode: YaruActionSelectionMode, touchCount: Int) -> YaruAction {
         switch mode {
         case .random:
@@ -27,5 +35,10 @@ struct YaruActionSelector {
         case .fixed(let action):
             action
         }
+    }
+
+    func selectTouchSequenceAction(touchNumber: Int) -> YaruAction {
+        let index = max(touchNumber - 1, 0)
+        return touchSequenceActions[index % touchSequenceActions.count]
     }
 }

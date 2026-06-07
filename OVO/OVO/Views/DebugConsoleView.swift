@@ -5,6 +5,8 @@ struct DebugConsoleView: View {
 
     @State private var selectedStep: DebugMoveStep = .small
     @State private var selectedYaruAction: DebugYaruAction = .spin
+    @State private var isSequenceTouching = false
+    @State private var isSelectedActionTouching = false
 
     var body: some View {
         ScrollView {
@@ -20,16 +22,12 @@ struct DebugConsoleView: View {
 
                 HStack(spacing: 8) {
                     Button {
-                        sceneCoordinator?.playTouchAnimationForDebug(selectedYaruAction.action)
+                        toggleSequenceTouch()
                     } label: {
-                        Label("Touch", systemImage: "hand.tap")
-                            .frame(maxWidth: .infinity)
-                    }
-
-                    Button {
-                        sceneCoordinator?.releaseTouchAnimationForDebug()
-                    } label: {
-                        Label("Release", systemImage: "hand.raised")
+                        Label(
+                            isSequenceTouching ? "Release" : "Touch",
+                            systemImage: isSequenceTouching ? "hand.raised" : "hand.tap"
+                        )
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -45,7 +43,16 @@ struct DebugConsoleView: View {
                     .pickerStyle(.menu)
 
                     Button {
-                        sceneCoordinator?.playYaruActionForDebug(selectedYaruAction.action)
+                        toggleSelectedActionTouch()
+                    } label: {
+                        Label(
+                            isSelectedActionTouching ? "Release" : "Touch",
+                            systemImage: isSelectedActionTouching ? "hand.raised" : "hand.tap"
+                        )
+                    }
+
+                    Button {
+                        playSelectedYaruActionOnce()
                     } label: {
                         Label("1회 재생", systemImage: "play.fill")
                     }
@@ -117,6 +124,50 @@ struct DebugConsoleView: View {
 
     private func glide(by offset: SIMD3<Float>) {
         sceneCoordinator?.playGlide(by: offset)
+    }
+
+    private func toggleSequenceTouch() {
+        guard let sceneCoordinator else { return }
+
+        if isSequenceTouching {
+            sceneCoordinator.endTouchForDebug()
+        } else {
+            releaseSelectedActionTouchIfNeeded(using: sceneCoordinator)
+            sceneCoordinator.beginTouchForDebug()
+        }
+
+        isSequenceTouching.toggle()
+    }
+
+    private func toggleSelectedActionTouch() {
+        guard let sceneCoordinator else { return }
+
+        if isSelectedActionTouching {
+            sceneCoordinator.releaseTouchAnimationForDebug()
+        } else {
+            releaseSequenceTouchIfNeeded(using: sceneCoordinator)
+            sceneCoordinator.playTouchAnimationForDebug(selectedYaruAction.action)
+        }
+
+        isSelectedActionTouching.toggle()
+    }
+
+    private func playSelectedYaruActionOnce() {
+        sceneCoordinator?.playYaruActionForDebug(selectedYaruAction.action)
+    }
+
+    private func releaseSequenceTouchIfNeeded(using sceneCoordinator: RealitySceneCoordinator) {
+        guard isSequenceTouching else { return }
+
+        sceneCoordinator.endTouchForDebug()
+        isSequenceTouching = false
+    }
+
+    private func releaseSelectedActionTouchIfNeeded(using sceneCoordinator: RealitySceneCoordinator) {
+        guard isSelectedActionTouching else { return }
+
+        sceneCoordinator.releaseTouchAnimationForDebug()
+        isSelectedActionTouching = false
     }
 }
 

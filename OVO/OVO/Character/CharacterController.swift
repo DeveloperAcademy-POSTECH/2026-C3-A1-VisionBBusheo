@@ -20,6 +20,7 @@ final class CharacterController {
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
+    private let behaviorTracker = CharacterBehaviorTracker()
     private var currentState: CharacterState = .idle
 
 
@@ -49,12 +50,16 @@ final class CharacterController {
     func handle(_ trigger: CharacterReactionTrigger) {
         switch trigger {
         case .touchedByHand:
-            playTouchAnimation()
+            let action = behaviorTracker.nextTouchAction()
+            playTouchAnimation(action: action)
 
         case .releasedByHand:
+            behaviorTracker.recordInteraction()
             releaseTouchAnimation()
 
         case .openPalmUpPresented(_, let palmPosition):
+            behaviorTracker.recordInteraction()
+
             let palmHoverYOffset = SceneConfig.characterPalmYOffset
                 + AnimationConfig.bobbingAmplitude
 
