@@ -23,6 +23,7 @@ final class CharacterController {
 
     private let behaviorTracker = CharacterBehaviorTracker()
     private var activeTouchCount = 0
+    private var initialSpawnPosition: SIMD3<Float>?
     private var currentState: CharacterState = .idle
 
 
@@ -43,6 +44,7 @@ final class CharacterController {
         self.motionRoot = motionRoot
         self.bobbingPivot = bobbingPivot
         self.yaruRoot = yaruRoot
+        initialSpawnPosition = rootEntity.position(relativeTo: nil)
         character.components.remove(BillboardComponent.self)
 
         playAppearAnimation()
@@ -163,7 +165,7 @@ final class CharacterController {
             }
 
             print("[Behavior]: 무상호작용 복귀 glide 시작")
-            playGlideAnimation(to: SceneConfig.characterReturnPosition)
+            playGlideAnimation(to: initialSpawnPosition ?? SceneConfig.characterPosition)
         }
     }
 

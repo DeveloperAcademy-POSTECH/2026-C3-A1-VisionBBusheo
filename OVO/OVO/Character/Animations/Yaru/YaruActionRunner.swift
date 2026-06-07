@@ -31,6 +31,14 @@ extension CharacterController {
             playYaruPulse()
         case .jumpSpin:
             playYaruJumpSpin()
+        case .tilt:
+            playYaruTilt()
+        case .smallHop:
+            playYaruSmallHop()
+        case .wiggle:
+            playYaruWiggle()
+        case .peek:
+            playYaruPeek()
         }
     }
 
