@@ -15,12 +15,14 @@ final class CharacterController {
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
+    var inactivityReturnTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
     private let behaviorTracker = CharacterBehaviorTracker()
+    private var activeTouchCount = 0
     private var currentState: CharacterState = .idle
 
 
@@ -44,21 +46,25 @@ final class CharacterController {
         character.components.remove(BillboardComponent.self)
 
         playAppearAnimation()
+        recordInteractionAndScheduleReturn()
     }
 
     // coordinator에서 전달받는 이벤트
     func handle(_ trigger: CharacterReactionTrigger) {
         switch trigger {
         case .touchedByHand:
+            activeTouchCount += 1
             let action = behaviorTracker.nextTouchAction()
+            scheduleInactivityReturn()
             playTouchAnimation(action: action)
 
         case .releasedByHand:
-            behaviorTracker.recordInteraction()
+            activeTouchCount = max(activeTouchCount - 1, 0)
+            recordInteractionAndScheduleReturn()
             releaseTouchAnimation()
 
         case .openPalmUpPresented(_, let palmPosition):
-            behaviorTracker.recordInteraction()
+            recordInteractionAndScheduleReturn()
 
             let palmHoverYOffset = SceneConfig.characterPalmYOffset
                 + AnimationConfig.bobbingAmplitude
@@ -89,6 +95,7 @@ final class CharacterController {
     func resetPositionImmediately() {
         interruptAppear()
         interruptGlide()
+        cancelInactivityReturn()
         resetBobbing()
 
         rootEntity?.position = SceneConfig.characterPosition
@@ -98,6 +105,7 @@ final class CharacterController {
         yaruRoot?.transform = Transform()
 
         playAppearAnimation()
+        recordInteractionAndScheduleReturn()
     }
 
 
@@ -123,5 +131,44 @@ final class CharacterController {
         case .movingToHand:
             print("캐릭터 손 위 이동 상태 진입")
         }
+    }
+
+    private func recordInteractionAndScheduleReturn() {
+        behaviorTracker.recordInteraction()
+        scheduleInactivityReturn()
+    }
+
+    private func scheduleInactivityReturn() {
+        guard let interactionAt = behaviorTracker.lastInteractionAt else {
+            return
+        }
+
+        inactivityReturnTask?.cancel()
+        inactivityReturnTask = Task { @MainActor in
+            let nanoseconds = UInt64(
+                AnimationConfig.inactivityReturnDelay * 1_000_000_000
+            )
+
+            do {
+                try await Task.sleep(nanoseconds: nanoseconds)
+            } catch {
+                return
+            }
+
+            guard !Task.isCancelled,
+                  behaviorTracker.isLatestInteraction(interactionAt),
+                  activeTouchCount == 0
+            else {
+                return
+            }
+
+            print("[Behavior]: 무상호작용 복귀 glide 시작")
+            playGlideAnimation(to: SceneConfig.characterReturnPosition)
+        }
+    }
+
+    private func cancelInactivityReturn() {
+        inactivityReturnTask?.cancel()
+        inactivityReturnTask = nil
     }
 }

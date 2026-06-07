@@ -6,8 +6,10 @@ final class CharacterBehaviorTracker {
 
     private(set) var lastInteractionAt: Date?
 
-    func recordInteraction(now: Date = Date()) {
+    @discardableResult
+    func recordInteraction(now: Date = Date()) -> Date {
         lastInteractionAt = now
+        return now
     }
 
     func nextTouchAction(
@@ -32,6 +34,10 @@ final class CharacterBehaviorTracker {
     func resetTouchSequence() {
         lastTouchActionAt = nil
         touchSequenceCount = 0
+    }
+
+    func isLatestInteraction(_ interactionAt: Date) -> Bool {
+        lastInteractionAt == interactionAt
     }
 
     private func resetExpiredTouchSequenceIfNeeded(now: Date) {

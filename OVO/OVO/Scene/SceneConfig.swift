@@ -38,6 +38,7 @@ enum SceneConfig {
     // 캐릭터 스케일 -> 추후 캐릭터 수정 시 삭제 가능
     static let characterScale: SIMD3<Float> = [0.0009, 0.0009, 0.0009]
     static let characterPosition: SIMD3<Float> = [0, 1.2, -1.0]
+    static let characterReturnPosition: SIMD3<Float> = [0.45, 1.2, -2.5]
     
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
     static let characterPalmYOffset: Float = 0.12
