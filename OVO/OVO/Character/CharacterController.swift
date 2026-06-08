@@ -29,8 +29,11 @@ final class CharacterController {
     private var isPassiveActionAllowed = false
     private var isInteracting = false
     private var currentState: CharacterState = .idle
+    // 제스처를 취하고 있는 손 위치 저장
     private var carryingHand: HandSide?
+    // 캐릭터를 마지막으로 이동시킨 손바닥 목표 위치
     private var lastPalmTargetPosition: SIMD3<Float>?
+    // 마지막으로 캐릭터를 재이동시킨 시간
     private var lastPalmRetargetTime: Date?
 
 
@@ -89,6 +92,7 @@ final class CharacterController {
             lastPalmTargetPosition = nil
             lastPalmRetargetTime = nil
 
+            // force: true인 경우 -> 처음 손바닥 제스처가 감지된 순간
             moveCharacterToPalm(
                 palmPosition: palmPosition,
                 force: true
@@ -99,11 +103,13 @@ final class CharacterController {
                 return
             }
 
+            // force: false인 경우 -> 손바닥 제스처가 유지되는 중
             moveCharacterToPalm(
                 palmPosition: palmPosition,
                 force: false
             )
 
+        // 제스처 인식이 종료되었을 때 touch 액션 다시 허용, 손바닥 위치 추적 정보 초기화
         case .openPalmUpEnded(let hand):
             if carryingHand == hand {
                 carryingHand = nil
@@ -126,6 +132,7 @@ final class CharacterController {
             0
         ]
 
+        // 제스처가 처음이라면 거리/cooldown 조건을 무시하고 무조건 이동
         if !force {
             if let lastPalmTargetPosition {
                 let movedDistance = simd_distance(
@@ -133,6 +140,7 @@ final class CharacterController {
                     targetPosition
                 )
 
+                // 이동한 거리가 palmRepositionThreshold보다 작다면 종료
                 guard movedDistance >= SceneConfig.palmRepositionThreshold else {
                     return
                 }
@@ -141,6 +149,7 @@ final class CharacterController {
             if let lastPalmRetargetTime {
                 let elapsed = Date().timeIntervalSince(lastPalmRetargetTime)
 
+                // palmRepositionCooldown보다 적은 시간 동안 이동했다면 종료
                 guard elapsed >= SceneConfig.palmRepositionCooldown else {
                     return
                 }
@@ -153,13 +162,9 @@ final class CharacterController {
         playGlideAnimation(to: targetPosition)
     }
 
+    // 제스처 취하고 있는 손 비활성화
     func isTouchDisabled(for hand: HandSide) -> Bool {
         carryingHand == hand
-    }
-
-    // coordinator에서 전달 받은 tap 이벤트 관리
-    func handleTap(on _: Entity) {
-        // control cube가 제거되어 현재는 tap 대상 엔티티를 처리하지 않음
     }
 
     func resetPosition() {
@@ -171,6 +176,7 @@ final class CharacterController {
     }
 
     func resetPositionImmediately() {
+        // 손 제스처 관련 변수 초기화
         carryingHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil

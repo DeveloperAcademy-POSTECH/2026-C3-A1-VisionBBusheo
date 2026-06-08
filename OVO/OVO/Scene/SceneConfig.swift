@@ -41,8 +41,9 @@ enum SceneConfig {
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
     static let characterPalmYOffset: Float = 0.12
 
-    // 손바닥 이동 트리거 재발송 기준
+    // 손바닥 이동 트리거 재발송 거리 기준
     static let palmRepositionThreshold: Float = 0.05
+    // 손바닥 이동 트리거 재발송 시간 간격
     static let palmRepositionCooldown: TimeInterval = 0.01
     
     // 손바닥이 위를 향했다고 판단하는 기준
