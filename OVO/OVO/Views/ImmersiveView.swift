@@ -8,6 +8,7 @@ struct ImmersiveView: View {
     @Environment(AppModel.self) private var appModel
     @State private var sceneCoordinator = RealitySceneCoordinator()
     @State private var fullHouse: Entity?
+    @State private var hasEnteredImmersiveView = false
     
     var body: some View {
         ZStack {
@@ -52,6 +53,14 @@ struct ImmersiveView: View {
         .onAppear {
             appModel.isShowingFull = false // 여기도 추가
             appModel.enterImmersiveExperience()
+            hasEnteredImmersiveView = true
+        }
+        .onChange(of: appModel.isShowingFull) { _, _ in
+            guard hasEnteredImmersiveView else {
+                return
+            }
+
+            sceneCoordinator.playImmersionTransitionSound()
         }
     }
 }

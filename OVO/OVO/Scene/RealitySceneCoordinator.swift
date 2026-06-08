@@ -226,6 +226,10 @@ final class RealitySceneCoordinator { // 연결해주려는
         characterController.soundEffectVolume = volume
     }
 
+    func playImmersionTransitionSound() {
+        characterController.playImmersionTransitionSound()
+    }
+
     func beginTouchForDebug() {
         characterController.handle(.touchedByHand(.right))
     }
