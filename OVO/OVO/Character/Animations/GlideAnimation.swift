@@ -24,15 +24,18 @@ extension CharacterController {
         stopTouchAnimationImmediately()
         interruptGlide()
 
+        let runID = makeGlideRunID()
         glideTask = Task { @MainActor in
             await runGlideAnimation(
                 to: targetPosition,
-                forceStartSound: forceStartSound
+                forceStartSound: forceStartSound,
+                runID: runID
             )
         }
     }
 
     func interruptGlide() {
+        invalidateGlideRun()
         glideTask?.cancel()
         glideTask = nil
 
@@ -45,15 +48,20 @@ extension CharacterController {
 
     private func runGlideAnimation(
         to targetPosition: SIMD3<Float>,
-        forceStartSound: Bool?
+        forceStartSound: Bool?,
+        runID: Int
     ) async {
         guard let rootEntity, let motionRoot else {
             print("GlideAnimation: rootEntity 또는 motionRoot가 연결되지 않았습니다.")
-            glideTask = nil
+            finishGlideRunIfCurrent(runID)
             return
         }
 
         let shouldPlayStartSound = forceStartSound ?? shouldPlayGlideStartSound()
+
+        guard isCurrentGlideRun(runID) else {
+            return
+        }
 
         absorbMotionRootTranslationIntoRoot()
         disableCharacterBillboard()
@@ -91,11 +99,14 @@ extension CharacterController {
             fromRotation: startRotation,
             toRotation: targetRotation,
             moveDuration: moveDuration,
-            turnDuration: AnimationConfig.glideTurnDuration
+            turnDuration: AnimationConfig.glideTurnDuration,
+            runID: runID
         )
 
-        guard !Task.isCancelled else {
-            glideTask = nil
+        guard !Task.isCancelled,
+              isCurrentGlideRun(runID)
+        else {
+            finishGlideRunIfCurrent(runID)
             return
         }
 
@@ -113,15 +124,18 @@ extension CharacterController {
                 translation: .zero
             ),
             duration: AnimationConfig.glideTurnDuration,
-            controller: \CharacterController.turnController
+            controller: \CharacterController.turnController,
+            runID: runID
         )
 
-        guard !Task.isCancelled else {
-            glideTask = nil
+        guard !Task.isCancelled,
+              isCurrentGlideRun(runID)
+        else {
+            finishGlideRunIfCurrent(runID)
             return
         }
 
-        glideTask = nil
+        finishGlideRunIfCurrent(runID)
         transition(to: .idle, force: true)
     }
 
@@ -140,9 +154,14 @@ extension CharacterController {
         to endTransform: Transform,
         duration: TimeInterval,
         timing: AnimationTimingFunction = .easeInOut,
-        controller keyPath: ReferenceWritableKeyPath<CharacterController, AnimationPlaybackController?>
+        controller keyPath: ReferenceWritableKeyPath<CharacterController, AnimationPlaybackController?>,
+        runID: Int
     ) async {
         guard let motionRoot else {
+            return
+        }
+
+        guard isCurrentGlideRun(runID) else {
             return
         }
 
@@ -162,11 +181,15 @@ extension CharacterController {
 
         self[keyPath: keyPath] = motionRoot.playAnimation(resource)
         await sleepForAnimation(duration: duration)
-        self[keyPath: keyPath] = nil
 
-        if !Task.isCancelled {
-            motionRoot.transform = endTransform
+        guard !Task.isCancelled,
+              isCurrentGlideRun(runID)
+        else {
+            return
         }
+
+        self[keyPath: keyPath] = nil
+        motionRoot.transform = endTransform
     }
 
     private func moveRootAndTurnMotionRoot(
@@ -175,7 +198,8 @@ extension CharacterController {
         fromRotation startRotation: simd_quatf,
         toRotation endRotation: simd_quatf,
         moveDuration: TimeInterval,
-        turnDuration: TimeInterval
+        turnDuration: TimeInterval,
+        runID: Int
     ) async {
         guard let rootEntity, let motionRoot else {
             return
@@ -185,6 +209,10 @@ extension CharacterController {
         let frameDuration: UInt64 = 16_666_667
 
         while !Task.isCancelled {
+            guard isCurrentGlideRun(runID) else {
+                return
+            }
+
             let elapsed = Date().timeIntervalSince(startTime)
             let moveProgress = progress(elapsed: elapsed, duration: moveDuration)
             let turnProgress = easedProgress(
@@ -210,7 +238,8 @@ extension CharacterController {
             }
         }
 
-        if !Task.isCancelled {
+        if !Task.isCancelled,
+           isCurrentGlideRun(runID) {
             rootEntity.position = endRootPosition
             motionRoot.position = .zero
             motionRoot.orientation = endRotation
@@ -237,5 +266,26 @@ extension CharacterController {
         } catch {
             // Cancellation is handled by the caller through Task.isCancelled.
         }
+    }
+
+    private func makeGlideRunID() -> Int {
+        glideRunID += 1
+        return glideRunID
+    }
+
+    private func invalidateGlideRun() {
+        glideRunID += 1
+    }
+
+    private func isCurrentGlideRun(_ runID: Int) -> Bool {
+        glideRunID == runID
+    }
+
+    private func finishGlideRunIfCurrent(_ runID: Int) {
+        guard isCurrentGlideRun(runID) else {
+            return
+        }
+
+        glideTask = nil
     }
 }

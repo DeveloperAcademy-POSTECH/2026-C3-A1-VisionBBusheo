@@ -21,6 +21,7 @@ final class CharacterController {
     var handFollowCancelTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
+    var glideRunID = 0
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
