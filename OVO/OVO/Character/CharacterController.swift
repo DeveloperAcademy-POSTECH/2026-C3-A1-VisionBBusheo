@@ -129,7 +129,7 @@ final class CharacterController {
 
         let oldState = currentState
         currentState = newState
-        print("[CharacterState]: \(oldState.debugName) -> \(newState.debugName)")
+        print("[캐릭터 상태]: \(oldState.debugName) -> \(newState.debugName)")
         printStateSnapshot()
 
         switch newState {
@@ -150,6 +150,10 @@ final class CharacterController {
             cancelPassiveAction()
             print("캐릭터 손 위 이동 상태 진입")
         }
+    }
+
+    func shouldPlayGlideStartSound() -> Bool {
+        currentState != .gliding
     }
 
     private func recordInteractionAndScheduleReturn() {
@@ -181,7 +185,7 @@ final class CharacterController {
                 return
             }
 
-            print("[Behavior]: 무상호작용 복귀 glide 시작")
+            print("[캐릭터 행동]: 1분 동안 상호작용 없음, 처음 스폰 위치로 복귀 시작")
             allowPassiveAction()
             playGlideAnimation(
                 to: initialSpawnPosition ?? SceneConfig.characterPosition,
@@ -212,7 +216,7 @@ final class CharacterController {
             let delay = Double.random(
                 in: AnimationConfig.passiveActionMinDelay...AnimationConfig.passiveActionMaxDelay
             )
-            print("[CharacterState]: passive action scheduled in \(String(format: "%.1f", delay))s")
+            print("[캐릭터 상태]: 소극 액션 예약됨 - \(String(format: "%.1f", delay))초 뒤")
             let nanoseconds = UInt64(delay * 1_000_000_000)
 
             do {
@@ -235,14 +239,14 @@ final class CharacterController {
                 return
             }
 
-            print("[Behavior]: 무상호작용 소극 액션 재생")
+            print("[캐릭터 행동]: 무상호작용 중 소극 액션 재생")
             self.playRandomPassiveYaruAction()
         }
     }
 
     private func cancelPassiveAction() {
         if passiveActionTask != nil {
-            print("[CharacterState]: passive action canceled")
+            print("[캐릭터 상태]: 예약된 소극 액션 취소")
         }
 
         passiveActionTask?.cancel()
@@ -254,19 +258,19 @@ final class CharacterController {
         isPassiveActionAllowed = true
 
         if changed {
-            print("[CharacterFlag]: isPassiveActionAllowed false -> true")
+            print("[캐릭터 플래그]: 소극액션허용 꺼짐 -> 켜짐")
             printStateSnapshot()
         }
 
         schedulePassiveActionIfNeeded()
     }
 
-    func disallowPassiveAction() {
+    private func disallowPassiveAction() {
         let changed = isPassiveActionAllowed
         isPassiveActionAllowed = false
 
         if changed {
-            print("[CharacterFlag]: isPassiveActionAllowed true -> false")
+            print("[캐릭터 플래그]: 소극액션허용 켜짐 -> 꺼짐")
             printStateSnapshot()
         }
 
@@ -278,7 +282,7 @@ final class CharacterController {
         isInteracting = true
 
         if changed {
-            print("[CharacterFlag]: isInteracting false -> true")
+            print("[캐릭터 플래그]: 상호작용중 꺼짐 -> 켜짐")
             printStateSnapshot()
         }
 
@@ -294,14 +298,14 @@ final class CharacterController {
         isInteracting = false
 
         if changed {
-            print("[CharacterFlag]: isInteracting true -> false")
+            print("[캐릭터 플래그]: 상호작용중 켜짐 -> 꺼짐")
             printStateSnapshot()
         }
     }
 
     private func printStateSnapshot() {
         print(
-            "[CharacterState]: state=\(currentState.debugName), passiveAllowed=\(isPassiveActionAllowed), interacting=\(isInteracting), activeTouchCount=\(activeTouchCount)"
+            "[캐릭터 상태]: 현재=\(currentState.debugName), 소극액션허용=\(isPassiveActionAllowed.koreanText), 상호작용중=\(isInteracting.koreanText), 터치중인손수=\(activeTouchCount)"
         )
     }
 }
@@ -310,13 +314,19 @@ private extension CharacterState {
     var debugName: String {
         switch self {
         case .idle:
-            "idle"
+            "대기"
         case .touched:
-            "touched"
+            "터치됨"
         case .gliding:
-            "gliding"
+            "글라이드 중"
         case .movingToHand(let handSide):
-            "movingToHand(\(handSide))"
+            "손 위 이동(\(handSide.displayName))"
         }
+    }
+}
+
+private extension Bool {
+    var koreanText: String {
+        self ? "켜짐" : "꺼짐"
     }
 }

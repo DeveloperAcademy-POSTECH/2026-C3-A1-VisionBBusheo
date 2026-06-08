@@ -46,17 +46,10 @@ extension CharacterController {
         }
     }
 
-    func interruptYaruAction() {
-        yaruActionTask?.cancel()
-        yaruActionTask = nil
-    }
-
     func queueYaruCommand(_ command: YaruPendingCommand) -> Bool {
         guard yaruActionTask != nil else {
             return false
         }
-        
-        
 
         pendingYaruCommand = command
         stopYaruTouchLoop()
