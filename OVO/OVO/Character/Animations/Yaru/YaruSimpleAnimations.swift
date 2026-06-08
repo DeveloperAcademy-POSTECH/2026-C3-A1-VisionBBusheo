@@ -27,7 +27,7 @@ extension CharacterController {
                 duration: AnimationConfig.yaruJumpDuration
             ) { progress in
                 self.yaruRoot?.position = pose.yaruRootPosition
-                    + [0, self.yaruJumpOffset(progress: progress, height: height), 0]
+                    + [0, self.yaruLightJumpOffset(progress: progress, height: height), 0]
             }
         }
     }

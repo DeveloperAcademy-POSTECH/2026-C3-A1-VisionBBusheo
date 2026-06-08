@@ -18,6 +18,8 @@ extension CharacterController {
             return
         }
 
+        beginInteraction()
+
         let runtime = touchYaruRuntime()
         runtime.isTouching = true
 
@@ -46,12 +48,9 @@ extension CharacterController {
         transition(to: .idle, force: true)
     }
 
-    func stopTouchAnimationImmediately(restoreAppearance: Bool = true) {
+    func stopTouchAnimationImmediately() {
         stopYaruTouchLoop()
-
-        if restoreAppearance {
-            restoreYaruAngryAppearance()
-        }
+        restoreYaruAngryAppearance()
     }
 
     func stopYaruTouchLoop() {

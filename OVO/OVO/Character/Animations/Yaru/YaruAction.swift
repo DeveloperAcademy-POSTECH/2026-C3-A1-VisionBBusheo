@@ -59,6 +59,21 @@ enum YaruAction {
     case angry
     case pulse
     case jumpSpin
+    case tilt
+    case smallHop
+    case wiggle
+    case peek
+
+    static let passiveActions: [YaruAction] = [
+        .tilt,
+        .smallHop,
+        .wiggle,
+        .peek
+    ]
+
+    static func randomPassiveAction() -> YaruAction {
+        passiveActions.randomElement() ?? .tilt
+    }
 
     var name: String {
         switch self {
@@ -78,6 +93,14 @@ enum YaruAction {
             "pulse"
         case .jumpSpin:
             "jumpSpin"
+        case .tilt:
+            "tilt"
+        case .smallHop:
+            "smallHop"
+        case .wiggle:
+            "wiggle"
+        case .peek:
+            "peek"
         }
     }
 
@@ -99,6 +122,14 @@ enum YaruAction {
             AnimationConfig.yaruPulseSoundNames
         case .jumpSpin:
             AnimationConfig.yaruJumpSpinSoundNames
+        case .tilt:
+            AnimationConfig.yaruTiltSoundNames
+        case .smallHop:
+            AnimationConfig.yaruSmallHopSoundNames
+        case .wiggle:
+            AnimationConfig.yaruWiggleSoundNames
+        case .peek:
+            AnimationConfig.yaruPeekSoundNames
         }
     }
 }

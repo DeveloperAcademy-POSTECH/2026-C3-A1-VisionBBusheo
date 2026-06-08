@@ -3,10 +3,15 @@ import RealityKit
 import simd
 
 extension CharacterController {
-    func playGlideAnimation(to targetPosition: SIMD3<Float>) {
-        if queueYaruCommand(.glide(to: targetPosition)) {
+    func playGlideAnimation(
+        to targetPosition: SIMD3<Float>,
+        keepsPassiveActionAllowed: Bool = false
+    ) {
+        if queueYaruCommand(.glide(to: targetPosition, keepsPassiveActionAllowed: keepsPassiveActionAllowed)) {
             return
         }
+
+        beginInteraction(keepsPassiveActionAllowed: keepsPassiveActionAllowed)
 
         interruptAppear()
         stopTouchAnimationImmediately()
@@ -31,13 +36,21 @@ extension CharacterController {
     private func runGlideAnimation(to targetPosition: SIMD3<Float>) async {
         guard let rootEntity, let motionRoot else {
             print("GlideAnimation: rootEntity 또는 motionRoot가 연결되지 않았습니다.")
+            glideTask = nil
             return
         }
+
+        let shouldPlayStartSound = shouldPlayGlideStartSound()
 
         absorbMotionRootTranslationIntoRoot()
         disableCharacterBillboard()
         transition(to: .gliding)
-        playRandomGlideStartSound()
+
+        if shouldPlayStartSound {
+            playRandomGlideStartSound()
+        } else {
+            print("[캐릭터 행동]: 글라이드 중 새 목표 수신, 시작음 생략")
+        }
 
         let startWorldPosition = rootEntity.position(relativeTo: nil)
         let startRootPosition = rootEntity.position
@@ -69,6 +82,7 @@ extension CharacterController {
         )
 
         guard !Task.isCancelled else {
+            glideTask = nil
             return
         }
 
@@ -90,9 +104,11 @@ extension CharacterController {
         )
 
         guard !Task.isCancelled else {
+            glideTask = nil
             return
         }
 
+        glideTask = nil
         transition(to: .idle, force: true)
     }
 

@@ -3,15 +3,19 @@ import RealityKit
 import simd
 
 enum YaruPendingCommand {
-    case action(YaruAction)
-    case glide(to: SIMD3<Float>)
+    case action(YaruAction, isUserInteraction: Bool)
+    case glide(to: SIMD3<Float>, keepsPassiveActionAllowed: Bool)
     case resetPosition
 }
 
 extension CharacterController {
-    func playYaruAction(_ action: YaruAction) {
-        if queueYaruCommand(.action(action)) {
+    func playYaruAction(_ action: YaruAction, isUserInteraction: Bool = true) {
+        if queueYaruCommand(.action(action, isUserInteraction: isUserInteraction)) {
             return
+        }
+
+        if isUserInteraction {
+            beginInteraction()
         }
 
         switch action {
@@ -31,12 +35,15 @@ extension CharacterController {
             playYaruPulse()
         case .jumpSpin:
             playYaruJumpSpin()
+        case .tilt:
+            playYaruTilt()
+        case .smallHop:
+            playYaruSmallHop()
+        case .wiggle:
+            playYaruWiggle()
+        case .peek:
+            playYaruPeek()
         }
-    }
-
-    func interruptYaruAction() {
-        yaruActionTask?.cancel()
-        yaruActionTask = nil
     }
 
     func queueYaruCommand(_ command: YaruPendingCommand) -> Bool {
@@ -58,10 +65,13 @@ extension CharacterController {
         pendingYaruCommand = nil
 
         switch command {
-        case .action(let action):
-            playYaruAction(action)
-        case .glide(let targetPosition):
-            playGlideAnimation(to: targetPosition)
+        case .action(let action, let isUserInteraction):
+            playYaruAction(action, isUserInteraction: isUserInteraction)
+        case .glide(let targetPosition, let keepsPassiveActionAllowed):
+            playGlideAnimation(
+                to: targetPosition,
+                keepsPassiveActionAllowed: keepsPassiveActionAllowed
+            )
         case .resetPosition:
             resetPositionImmediately()
         }
@@ -157,6 +167,18 @@ extension CharacterController {
 
     func yaruJumpOffset(progress: Float, height: Float) -> Float {
         sin(progress * .pi) * height
+    }
+
+    func yaruLightJumpOffset(progress: Float, height: Float) -> Float {
+        let clampedProgress = min(max(progress, 0), 1)
+        let launchProgress = min(clampedProgress / 0.38, 1)
+
+        if clampedProgress < 0.38 {
+            return height * (1 - pow(1 - launchProgress, 3))
+        }
+
+        let fallProgress = (clampedProgress - 0.38) / 0.62
+        return height * pow(1 - fallProgress, 1.35)
     }
 
     private func yaruProgress(elapsed: TimeInterval, duration: TimeInterval) -> Double {

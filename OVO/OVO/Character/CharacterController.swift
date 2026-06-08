@@ -1,6 +1,5 @@
-import RealityKit
-// interver 측정을 위한 foundation import
 import Foundation
+import RealityKit
 
 @MainActor
 final class CharacterController {
@@ -17,14 +16,20 @@ final class CharacterController {
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
+    var inactivityReturnTask: Task<Void, Never>?
+    var passiveActionTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
+    private let behaviorTracker = CharacterBehaviorTracker()
+    private var activeTouchCount = 0
+    private var initialSpawnPosition: SIMD3<Float>?
+    private var isPassiveActionAllowed = false
+    private var isInteracting = false
     private var currentState: CharacterState = .idle
-    
-    // 제스처 손 위치 저장
+    // 제스처를 취하고 있는 손 위치 저장
     private var carryingHand: HandSide?
     // 캐릭터를 마지막으로 이동시킨 손바닥 목표 위치
     private var lastPalmTargetPosition: SIMD3<Float>?
@@ -49,9 +54,13 @@ final class CharacterController {
         self.motionRoot = motionRoot
         self.bobbingPivot = bobbingPivot
         self.yaruRoot = yaruRoot
+        initialSpawnPosition = rootEntity.position(relativeTo: nil)
         character.components.remove(BillboardComponent.self)
 
+        beginInteraction(keepsPassiveActionAllowed: true)
         playAppearAnimation()
+        recordInteractionAndScheduleReturn()
+        allowPassiveAction()
     }
 
     // coordinator에서 전달받는 이벤트
@@ -59,43 +68,47 @@ final class CharacterController {
         switch trigger {
         case .touchedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
-                print("제스처를 취한 손의 터치 시작 무시:", hand.displayName)
+                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
                 return
             }
 
-            playTouchAnimation()
+            activeTouchCount += 1
+            let action = behaviorTracker.nextTouchAction()
+            scheduleInactivityReturn()
+            playTouchAnimation(action: action)
 
         case .releasedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
-                print("제스처를 취한 손의 터치 종료 무시:", hand.displayName)
+                print("제스처 중인 손의 터치 종료 무시: \(hand.displayName)")
                 return
             }
-            
+
+            activeTouchCount = max(activeTouchCount - 1, 0)
+            recordInteractionAndScheduleReturn()
             releaseTouchAnimation()
 
         case .openPalmUpPresented(let hand, let palmPosition):
             carryingHand = hand
             lastPalmTargetPosition = nil
             lastPalmRetargetTime = nil
-            
-            // 기존 캐릭터 이동 함수 분리
+
+            // force: true인 경우 -> 처음 손바닥 제스처가 감지된 순간
             moveCharacterToPalm(
                 palmPosition: palmPosition,
-                // force: true인 경우 -> 처음 손바닥 제스처가 감지된 순간
                 force: true
             )
-            
+
         case .openPalmUpUpdated(let hand, let palmPosition):
             guard carryingHand == hand else {
                 return
             }
-            
+
+            // force: false인 경우 -> 손바닥 제스처가 유지되는 중
             moveCharacterToPalm(
                 palmPosition: palmPosition,
-                // force: false인 경우 -> 손바닥 제스처가 유지되는 중
                 force: false
             )
-            
+
         // 제스처 인식이 종료되었을 때 touch 액션 다시 허용, 손바닥 위치 추적 정보 초기화
         case .openPalmUpEnded(let hand):
             if carryingHand == hand {
@@ -105,14 +118,13 @@ final class CharacterController {
             }
         }
     }
-    
+
     private func moveCharacterToPalm(
         palmPosition: SIMD3<Float>,
         force: Bool
     ) {
-        let palmHoverYOffset =
-            SceneConfig.characterPalmYOffset +
-            AnimationConfig.bobbingAmplitude
+        let palmHoverYOffset = SceneConfig.characterPalmYOffset
+            + AnimationConfig.bobbingAmplitude
 
         let targetPosition = palmPosition + [
             0,
@@ -120,7 +132,6 @@ final class CharacterController {
             0
         ]
 
-        // 제스처가 처음이 아니라면 조건에 맞는지 확인
         // 제스처가 처음이라면 거리/cooldown 조건을 무시하고 무조건 이동
         if !force {
             if let lastPalmTargetPosition {
@@ -138,7 +149,7 @@ final class CharacterController {
             if let lastPalmRetargetTime {
                 let elapsed = Date().timeIntervalSince(lastPalmRetargetTime)
 
-                // palmRepositionCooldown보다 적은 시간동안 이동했다면 종료
+                // palmRepositionCooldown보다 적은 시간 동안 이동했다면 종료
                 guard elapsed >= SceneConfig.palmRepositionCooldown else {
                     return
                 }
@@ -147,16 +158,15 @@ final class CharacterController {
 
         lastPalmTargetPosition = targetPosition
         lastPalmRetargetTime = Date()
-
-        // 목표 위치에 따라 이동
+        recordInteractionAndScheduleReturn()
         playGlideAnimation(to: targetPosition)
     }
-    
+
     // 제스처 취하고 있는 손 비활성화
     func isTouchDisabled(for hand: HandSide) -> Bool {
         carryingHand == hand
     }
-    
+
     func resetPosition() {
         if queueYaruCommand(.resetPosition) {
             return
@@ -170,9 +180,11 @@ final class CharacterController {
         carryingHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
-        
+
         interruptAppear()
         interruptGlide()
+        cancelInactivityReturn()
+        cancelPassiveAction()
         resetBobbing()
 
         rootEntity?.position = SceneConfig.characterPosition
@@ -181,7 +193,10 @@ final class CharacterController {
         bobbingPivot?.transform = Transform()
         yaruRoot?.transform = Transform()
 
+        beginInteraction(keepsPassiveActionAllowed: true)
         playAppearAnimation()
+        recordInteractionAndScheduleReturn()
+        allowPassiveAction()
     }
 
 
@@ -192,20 +207,206 @@ final class CharacterController {
             return
         }
 
+        let oldState = currentState
         currentState = newState
+        print("[캐릭터 상태]: \(oldState.debugName) -> \(newState.debugName)")
+        printStateSnapshot()
 
         switch newState {
         case .idle:
+            endInteraction()
             playIdleAnimation()
+            allowPassiveAction()
 
         case .touched:
+            cancelPassiveAction()
             break
 
         case .gliding:
+            cancelPassiveAction()
             break
 
         case .movingToHand:
+            cancelPassiveAction()
             print("캐릭터 손 위 이동 상태 진입")
         }
+    }
+
+    func shouldPlayGlideStartSound() -> Bool {
+        currentState != .gliding
+    }
+
+    private func recordInteractionAndScheduleReturn() {
+        behaviorTracker.recordInteraction()
+        scheduleInactivityReturn()
+    }
+
+    private func scheduleInactivityReturn() {
+        guard let interactionAt = behaviorTracker.lastInteractionAt else {
+            return
+        }
+
+        inactivityReturnTask?.cancel()
+        inactivityReturnTask = Task { @MainActor in
+            let nanoseconds = UInt64(
+                AnimationConfig.inactivityReturnDelay * 1_000_000_000
+            )
+
+            do {
+                try await Task.sleep(nanoseconds: nanoseconds)
+            } catch {
+                return
+            }
+
+            guard !Task.isCancelled,
+                  behaviorTracker.isLatestInteraction(interactionAt),
+                  activeTouchCount == 0
+            else {
+                return
+            }
+
+            print("[캐릭터 행동]: 1분 동안 상호작용 없음, 처음 스폰 위치로 복귀 시작")
+            allowPassiveAction()
+            playGlideAnimation(
+                to: initialSpawnPosition ?? SceneConfig.characterPosition,
+                keepsPassiveActionAllowed: true
+            )
+        }
+    }
+
+    private func cancelInactivityReturn() {
+        inactivityReturnTask?.cancel()
+        inactivityReturnTask = nil
+    }
+
+    private func schedulePassiveActionIfNeeded() {
+        guard passiveActionTask == nil,
+              isPassiveActionAllowed,
+              !isInteracting,
+              currentState == .idle,
+              activeTouchCount == 0,
+              appearTask == nil,
+              glideTask == nil,
+              yaruActionTask == nil
+        else {
+            return
+        }
+
+        passiveActionTask = Task { @MainActor in
+            let delay = Double.random(
+                in: AnimationConfig.passiveActionMinDelay...AnimationConfig.passiveActionMaxDelay
+            )
+            print("[캐릭터 상태]: 소극 액션 예약됨 - \(String(format: "%.1f", delay))초 뒤")
+            let nanoseconds = UInt64(delay * 1_000_000_000)
+
+            do {
+                try await Task.sleep(nanoseconds: nanoseconds)
+            } catch {
+                return
+            }
+
+            self.passiveActionTask = nil
+
+            guard !Task.isCancelled,
+                  self.isPassiveActionAllowed,
+                  !self.isInteracting,
+                  self.currentState == .idle,
+                  self.activeTouchCount == 0,
+                  self.appearTask == nil,
+                  self.glideTask == nil,
+                  self.yaruActionTask == nil
+            else {
+                return
+            }
+
+            print("[캐릭터 행동]: 무상호작용 중 소극 액션 재생")
+            self.playRandomPassiveYaruAction()
+        }
+    }
+
+    private func cancelPassiveAction() {
+        if passiveActionTask != nil {
+            print("[캐릭터 상태]: 예약된 소극 액션 취소")
+        }
+
+        passiveActionTask?.cancel()
+        passiveActionTask = nil
+    }
+
+    private func allowPassiveAction() {
+        let changed = !isPassiveActionAllowed
+        isPassiveActionAllowed = true
+
+        if changed {
+            print("[캐릭터 플래그]: 소극액션허용 꺼짐 -> 켜짐")
+            printStateSnapshot()
+        }
+
+        schedulePassiveActionIfNeeded()
+    }
+
+    private func disallowPassiveAction() {
+        let changed = isPassiveActionAllowed
+        isPassiveActionAllowed = false
+
+        if changed {
+            print("[캐릭터 플래그]: 소극액션허용 켜짐 -> 꺼짐")
+            printStateSnapshot()
+        }
+
+        cancelPassiveAction()
+    }
+
+    func beginInteraction(keepsPassiveActionAllowed: Bool = false) {
+        let changed = !isInteracting
+        isInteracting = true
+
+        if changed {
+            print("[캐릭터 플래그]: 상호작용중 꺼짐 -> 켜짐")
+            printStateSnapshot()
+        }
+
+        if keepsPassiveActionAllowed {
+            cancelPassiveAction()
+        } else {
+            disallowPassiveAction()
+        }
+    }
+
+    func endInteraction() {
+        let changed = isInteracting
+        isInteracting = false
+
+        if changed {
+            print("[캐릭터 플래그]: 상호작용중 켜짐 -> 꺼짐")
+            printStateSnapshot()
+        }
+    }
+
+    private func printStateSnapshot() {
+        print(
+            "[캐릭터 상태]: 현재=\(currentState.debugName), 소극액션허용=\(isPassiveActionAllowed.koreanText), 상호작용중=\(isInteracting.koreanText), 터치중인손수=\(activeTouchCount)"
+        )
+    }
+}
+
+private extension CharacterState {
+    var debugName: String {
+        switch self {
+        case .idle:
+            "대기"
+        case .touched:
+            "터치됨"
+        case .gliding:
+            "글라이드 중"
+        case .movingToHand(let handSide):
+            "손 위 이동(\(handSide.displayName))"
+        }
+    }
+}
+
+private extension Bool {
+    var koreanText: String {
+        self ? "켜짐" : "꺼짐"
     }
 }
