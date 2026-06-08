@@ -169,6 +169,18 @@ extension CharacterController {
         sin(progress * .pi) * height
     }
 
+    func yaruLightJumpOffset(progress: Float, height: Float) -> Float {
+        let clampedProgress = min(max(progress, 0), 1)
+        let launchProgress = min(clampedProgress / 0.38, 1)
+
+        if clampedProgress < 0.38 {
+            return height * (1 - pow(1 - launchProgress, 3))
+        }
+
+        let fallProgress = (clampedProgress - 0.38) / 0.62
+        return height * pow(1 - fallProgress, 1.35)
+    }
+
     private func yaruProgress(elapsed: TimeInterval, duration: TimeInterval) -> Double {
         guard duration > 0 else {
             return 1

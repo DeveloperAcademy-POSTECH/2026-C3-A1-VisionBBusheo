@@ -23,7 +23,7 @@ extension CharacterController {
             await self.animateYaruScale(
                 from: baseScale,
                 to: baseScale * 1.2,
-                duration: 0.1
+                duration: 0.14
             )
 
             guard !Task.isCancelled else { return }
@@ -31,7 +31,7 @@ extension CharacterController {
             await self.animateYaruShake(
                 center: pose.yaruRootPosition,
                 baseOrientation: pose.yaruRootOrientation,
-                duration: 0.45
+                duration: 0.78
             )
 
             guard !Task.isCancelled else { return }
@@ -39,7 +39,7 @@ extension CharacterController {
             await self.animateYaruScale(
                 from: character.scale,
                 to: pose.characterTransform.scale,
-                duration: 0.12
+                duration: 0.16
             )
 
             self.restoreYaruAngryAppearance()
@@ -53,8 +53,8 @@ extension CharacterController {
             let baseScale = character.scale
             await self.animateYaruScale(
                 from: baseScale,
-                to: baseScale * 1.8,
-                duration: 0.32
+                to: baseScale * 1.2,
+                duration: 0.22
             )
 
             guard !Task.isCancelled else { return }
@@ -62,7 +62,7 @@ extension CharacterController {
             await self.animateYaruScale(
                 from: character.scale,
                 to: pose.characterTransform.scale,
-                duration: 0.32
+                duration: 0.24
             )
         }
     }
@@ -134,10 +134,10 @@ extension CharacterController {
         duration: TimeInterval
     ) async {
         await animateYaruAction(duration: duration) { progress in
-            let phase = sin(progress * .pi * 14)
+            let phase = sin(progress * .pi * 8)
             let offset: SIMD3<Float> = [
-                phase * 0.006,
-                cos(progress * .pi * 14) * 0.003,
+                phase * 0.004,
+                cos(progress * .pi * 8) * 0.002,
                 0
             ]
             self.yaruRoot?.position = center + offset

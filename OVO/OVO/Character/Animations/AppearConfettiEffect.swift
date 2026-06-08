@@ -90,16 +90,16 @@ extension CharacterController {
             piece.name = "AppearConfettiPiece"
             piece.position = .zero
             piece.orientation = randomConfettiRotation()
+            piece.components.set(OpacityComponent(opacity: 1))
             effectRoot.addChild(piece)
 
-            animateConfettiPiece(piece, index: index, color: color)
+            animateConfettiPiece(piece, index: index)
         }
     }
 
     private func animateConfettiPiece(
         _ piece: ModelEntity,
-        index: Int,
-        color: UIColor
+        index: Int
     ) {
         let angle = (Float(index) / Float(AnimationConfig.appearConfettiPieceCount))
             * 2
@@ -132,17 +132,15 @@ extension CharacterController {
                     return
                 }
 
-                let eased = smoothConfettiStep(progress)
-                let arcHeight = sin(progress * Float.pi) * peakHeight
+                let horizontalProgress = easeOutCubic(progress)
+                let arcHeight = confettiVerticalOffset(
+                    progress,
+                    peakHeight: peakHeight
+                )
 
-                piece.position = (endPosition * eased) + [0, arcHeight, 0]
-                piece.orientation = simd_slerp(startRotation, endRotation, eased)
-                piece.model?.materials = [
-                    SimpleMaterial(
-                        color: color.withAlphaComponent(CGFloat(confettiAlpha(progress))),
-                        isMetallic: false
-                    )
-                ]
+                piece.position = (endPosition * horizontalProgress) + [0, arcHeight, 0]
+                piece.orientation = simd_slerp(startRotation, endRotation, progress)
+                piece.components.set(OpacityComponent(opacity: confettiAlpha(progress)))
 
                 try? await Task.sleep(nanoseconds: frameDuration)
             }
@@ -172,8 +170,32 @@ extension CharacterController {
         return clampedValue * clampedValue * (3 - (2 * clampedValue))
     }
 
+    private func easeOutCubic(_ value: Float) -> Float {
+        let clampedValue = min(max(value, 0), 1)
+        return 1 - pow(1 - clampedValue, 3)
+    }
+
+    private func confettiVerticalOffset(
+        _ progress: Float,
+        peakHeight: Float
+    ) -> Float {
+        let popProgress = AnimationConfig.appearConfettiPiecePopProgress
+
+        if progress < popProgress {
+            let popPhase = progress / popProgress
+            return peakHeight * easeOutCubic(popPhase)
+        }
+
+        let fallPhase = (progress - popProgress) / (1 - popProgress)
+        let fallProgress = smoothConfettiStep(fallPhase)
+        return peakHeight - (
+            (peakHeight + AnimationConfig.appearConfettiPieceFallHeight)
+                * fallProgress
+        )
+    }
+
     private func confettiAlpha(_ progress: Float) -> Float {
-        let fadeStart: Float = 0.35
+        let fadeStart = AnimationConfig.appearConfettiPieceFadeStartProgress
         guard progress > fadeStart else {
             return 1
         }
