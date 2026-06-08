@@ -36,6 +36,7 @@ final class CharacterController {
     private var lastPalmTargetPosition: SIMD3<Float>?
     // 마지막으로 캐릭터를 재이동시킨 시간
     private var lastPalmRetargetTime: Date?
+    private var hasPlayedHandFollowGlideSound = false
 
 
     // MARK: - Public Methods
@@ -89,7 +90,14 @@ final class CharacterController {
             releaseTouchAnimation()
 
         case .openPalmUpPresented(let hand, let palmPosition):
+            let isResumingHandFollow = carryingHand == hand
+                && handFollowCancelTask != nil
             cancelHandFollowStop()
+
+            if !isResumingHandFollow {
+                hasPlayedHandFollowGlideSound = false
+            }
+
             carryingHand = hand
             lastPalmTargetPosition = nil
             lastPalmRetargetTime = nil
@@ -161,7 +169,10 @@ final class CharacterController {
         lastPalmTargetPosition = targetPosition
         lastPalmRetargetTime = Date()
         recordInteractionAndScheduleReturn()
-        playGlideAnimation(to: targetPosition)
+        playGlideAnimation(
+            to: targetPosition,
+            forceStartSound: shouldPlayHandFollowGlideSound()
+        )
     }
 
     // 제스처 취하고 있는 손 비활성화
@@ -183,6 +194,7 @@ final class CharacterController {
         carryingHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
+        hasPlayedHandFollowGlideSound = false
 
         interruptAppear()
         interruptGlide()
@@ -316,10 +328,20 @@ final class CharacterController {
         carryingHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
+        hasPlayedHandFollowGlideSound = false
 
         absorbMotionRootTranslationIntoRoot()
         interruptGlide()
         transition(to: .idle, force: true)
+    }
+
+    private func shouldPlayHandFollowGlideSound() -> Bool {
+        guard !hasPlayedHandFollowGlideSound else {
+            return false
+        }
+
+        hasPlayedHandFollowGlideSound = true
+        return true
     }
 
     private func schedulePassiveActionIfNeeded() {

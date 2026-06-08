@@ -5,9 +5,16 @@ import simd
 extension CharacterController {
     func playGlideAnimation(
         to targetPosition: SIMD3<Float>,
-        keepsPassiveActionAllowed: Bool = false
+        keepsPassiveActionAllowed: Bool = false,
+        forceStartSound: Bool? = nil
     ) {
-        if queueYaruCommand(.glide(to: targetPosition, keepsPassiveActionAllowed: keepsPassiveActionAllowed)) {
+        if queueYaruCommand(
+            .glide(
+                to: targetPosition,
+                keepsPassiveActionAllowed: keepsPassiveActionAllowed,
+                forceStartSound: forceStartSound
+            )
+        ) {
             return
         }
 
@@ -18,7 +25,10 @@ extension CharacterController {
         interruptGlide()
 
         glideTask = Task { @MainActor in
-            await runGlideAnimation(to: targetPosition)
+            await runGlideAnimation(
+                to: targetPosition,
+                forceStartSound: forceStartSound
+            )
         }
     }
 
@@ -33,14 +43,17 @@ extension CharacterController {
         stopBobbingForInterrupt()
     }
 
-    private func runGlideAnimation(to targetPosition: SIMD3<Float>) async {
+    private func runGlideAnimation(
+        to targetPosition: SIMD3<Float>,
+        forceStartSound: Bool?
+    ) async {
         guard let rootEntity, let motionRoot else {
             print("GlideAnimation: rootEntity 또는 motionRoot가 연결되지 않았습니다.")
             glideTask = nil
             return
         }
 
-        let shouldPlayStartSound = shouldPlayGlideStartSound()
+        let shouldPlayStartSound = forceStartSound ?? shouldPlayGlideStartSound()
 
         absorbMotionRootTranslationIntoRoot()
         disableCharacterBillboard()

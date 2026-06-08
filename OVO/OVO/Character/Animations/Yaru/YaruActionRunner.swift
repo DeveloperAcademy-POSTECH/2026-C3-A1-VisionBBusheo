@@ -4,7 +4,11 @@ import simd
 
 enum YaruPendingCommand {
     case action(YaruAction, isUserInteraction: Bool)
-    case glide(to: SIMD3<Float>, keepsPassiveActionAllowed: Bool)
+    case glide(
+        to: SIMD3<Float>,
+        keepsPassiveActionAllowed: Bool,
+        forceStartSound: Bool?
+    )
     case resetPosition
 }
 
@@ -67,10 +71,15 @@ extension CharacterController {
         switch command {
         case .action(let action, let isUserInteraction):
             playYaruAction(action, isUserInteraction: isUserInteraction)
-        case .glide(let targetPosition, let keepsPassiveActionAllowed):
+        case .glide(
+            let targetPosition,
+            let keepsPassiveActionAllowed,
+            let forceStartSound
+        ):
             playGlideAnimation(
                 to: targetPosition,
-                keepsPassiveActionAllowed: keepsPassiveActionAllowed
+                keepsPassiveActionAllowed: keepsPassiveActionAllowed,
+                forceStartSound: forceStartSound
             )
         case .resetPosition:
             resetPositionImmediately()
