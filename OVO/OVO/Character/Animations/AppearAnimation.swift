@@ -20,6 +20,7 @@ extension CharacterController {
         character.position = startPosition
 
         playAppearSound()
+        playAppearConfettiEffect()
 
         appearTask = Task { @MainActor in
             await animateAppearTransform(
