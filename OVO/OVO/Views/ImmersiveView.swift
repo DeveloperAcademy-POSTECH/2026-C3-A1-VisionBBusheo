@@ -55,12 +55,12 @@ struct ImmersiveView: View {
             appModel.enterImmersiveExperience()
             hasEnteredImmersiveView = true
         }
-        .onChange(of: appModel.isShowingFull) { _, _ in
+        .onChange(of: appModel.isShowingFull) { _, isShowingFull in
             guard hasEnteredImmersiveView else {
                 return
             }
 
-            sceneCoordinator.playImmersionTransitionSound()
+            sceneCoordinator.playImmersionTransitionSound(isShowingFull: isShowingFull)
         }
     }
 }

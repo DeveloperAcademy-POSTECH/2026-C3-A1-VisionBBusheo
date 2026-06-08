@@ -20,6 +20,14 @@ extension CharacterController {
         "ovo_appear0.mp3"
     ]
 
+    private static let fullImmersionSoundNames = [
+        "OVO_Full1.wav"
+    ]
+
+    private static let mixedImmersionSoundNames = [
+        "OVO_Full2.wav"
+    ]
+
     func playRandomGlideStartSound() {
         playRandomCharacterSound(
             from: Self.glideStartSoundNames,
@@ -41,10 +49,14 @@ extension CharacterController {
         )
     }
 
-    func playImmersionTransitionSound() {
+    func playImmersionTransitionSound(isShowingFull: Bool) {
         playRandomCharacterSound(
-            from: Self.appearSoundNames,
-            label: "immersive 전환음"
+            from: isShowingFull
+                ? Self.fullImmersionSoundNames
+                : Self.mixedImmersionSoundNames,
+            label: isShowingFull
+                ? "full 전환음"
+                : "mixed 전환음"
         )
     }
 
