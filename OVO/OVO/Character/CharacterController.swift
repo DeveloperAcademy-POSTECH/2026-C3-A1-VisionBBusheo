@@ -18,8 +18,10 @@ final class CharacterController {
     var yaruActionTask: Task<Void, Never>?
     var inactivityReturnTask: Task<Void, Never>?
     var passiveActionTask: Task<Void, Never>?
+    var handFollowCancelTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
+    var glideRunID = 0
     var soundEffectVolume: Double = 80
     var billboard = BillboardComponent()
 
@@ -35,6 +37,7 @@ final class CharacterController {
     private var lastPalmTargetPosition: SIMD3<Float>?
     // 마지막으로 캐릭터를 재이동시킨 시간
     private var lastPalmRetargetTime: Date?
+    private var hasPlayedHandFollowGlideSound = false
 
 
     // MARK: - Public Methods
@@ -88,6 +91,14 @@ final class CharacterController {
             releaseTouchAnimation()
 
         case .openPalmUpPresented(let hand, let palmPosition):
+            let isResumingHandFollow = carryingHand == hand
+                && handFollowCancelTask != nil
+            cancelHandFollowStop()
+
+            if !isResumingHandFollow {
+                hasPlayedHandFollowGlideSound = false
+            }
+
             carryingHand = hand
             lastPalmTargetPosition = nil
             lastPalmRetargetTime = nil
@@ -103,6 +114,8 @@ final class CharacterController {
                 return
             }
 
+            cancelHandFollowStop()
+
             // force: false인 경우 -> 손바닥 제스처가 유지되는 중
             moveCharacterToPalm(
                 palmPosition: palmPosition,
@@ -112,9 +125,7 @@ final class CharacterController {
         // 제스처 인식이 종료되었을 때 touch 액션 다시 허용, 손바닥 위치 추적 정보 초기화
         case .openPalmUpEnded(let hand):
             if carryingHand == hand {
-                carryingHand = nil
-                lastPalmTargetPosition = nil
-                lastPalmRetargetTime = nil
+                scheduleHandFollowStop(for: hand)
             }
         }
     }
@@ -159,7 +170,10 @@ final class CharacterController {
         lastPalmTargetPosition = targetPosition
         lastPalmRetargetTime = Date()
         recordInteractionAndScheduleReturn()
-        playGlideAnimation(to: targetPosition)
+        playGlideAnimation(
+            to: targetPosition,
+            forceStartSound: shouldPlayHandFollowGlideSound()
+        )
     }
 
     // 제스처 취하고 있는 손 비활성화
@@ -177,9 +191,11 @@ final class CharacterController {
 
     func resetPositionImmediately() {
         // 손 제스처 관련 변수 초기화
+        cancelHandFollowStop()
         carryingHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
+        hasPlayedHandFollowGlideSound = false
 
         interruptAppear()
         interruptGlide()
@@ -277,6 +293,56 @@ final class CharacterController {
     private func cancelInactivityReturn() {
         inactivityReturnTask?.cancel()
         inactivityReturnTask = nil
+    }
+
+    private func scheduleHandFollowStop(for hand: HandSide) {
+        handFollowCancelTask?.cancel()
+        handFollowCancelTask = Task { @MainActor in
+            let nanoseconds = UInt64(
+                SceneConfig.palmGestureCancelDelay * 1_000_000_000
+            )
+
+            do {
+                try await Task.sleep(nanoseconds: nanoseconds)
+            } catch {
+                return
+            }
+
+            guard !Task.isCancelled,
+                  carryingHand == hand
+            else {
+                return
+            }
+
+            print("[캐릭터 행동]: \(hand.displayName) 손바닥 제스처 취소 유지, 현재 위치에서 따라가기 중단")
+            stopFollowingHand()
+        }
+    }
+
+    private func cancelHandFollowStop() {
+        handFollowCancelTask?.cancel()
+        handFollowCancelTask = nil
+    }
+
+    private func stopFollowingHand() {
+        cancelHandFollowStop()
+        carryingHand = nil
+        lastPalmTargetPosition = nil
+        lastPalmRetargetTime = nil
+        hasPlayedHandFollowGlideSound = false
+
+        absorbMotionRootTranslationIntoRoot()
+        interruptGlide()
+        transition(to: .idle, force: true)
+    }
+
+    private func shouldPlayHandFollowGlideSound() -> Bool {
+        guard !hasPlayedHandFollowGlideSound else {
+            return false
+        }
+
+        hasPlayedHandFollowGlideSound = true
+        return true
     }
 
     private func schedulePassiveActionIfNeeded() {
