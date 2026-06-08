@@ -42,6 +42,12 @@ enum SceneConfig {
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
     static let characterPalmYOffset: Float = 0.12
     
+    // 손바닥 이동 트리거 재발송 간격
+    static let palmRepositionThreshold: Float = 0.05
+
+    // 손바닥 이동 타임 인터벌
+    static let palmRepositionCooldown: TimeInterval = 0.01
+    
     // 손바닥이 위를 향했다고 판단하는 기준
     // palmUpDot은 손바닥 normal과 world up vector의 내적값
     // 1.0에 가까울수록 위를 향함
@@ -62,7 +68,7 @@ enum SceneConfig {
     static let thumbIndexSpreadExitThreshold: Float = 0.4
 
     // 포즈가 이 시간 이상 유지되어야 최종 이벤트 발생
-    static let openPalmHoldDuration: TimeInterval = 3.0
+    static let openPalmHoldDuration: TimeInterval = 1.0
 
     // 포즈 디버그 로그 출력 간격
     static let poseDebugLogInterval: TimeInterval = 3.0
