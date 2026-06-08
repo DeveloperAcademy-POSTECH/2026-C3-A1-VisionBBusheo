@@ -10,7 +10,7 @@
 
 def Xform "Root"
 {
-    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "AudioMixGroups", "BGM_01", "BGM_02", "ChannelAudio"]
+    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "SpotLight", "PointLight", "DirectionalLight2_1", "DirectionalLight2", "AudioMixGroups", "BGM_01", "BGM_02", "ChannelAudio", "ChannelAudio2"]
     def "full_house" (
         active = true
         customData = {
@@ -195,7 +195,7 @@ def Xform "Root"
 
     def Xform "BGM_02"
     {
-        reorder nameChildren = ["dbsound_avala_nature_landscape_trekking_246777_mp3", "AmbientAudio"]
+        reorder nameChildren = ["nature", "AmbientAudio"]
         float3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -204,7 +204,7 @@ def Xform "Root"
             uniform token info:id = "RealityKit.AmbientAudio"
         }
 
-        def RealityKitAudioFile "dbsound_avala_nature_landscape_trekking_246777_mp3"
+        def RealityKitAudioFile "nature"
         {
             uniform asset file = @sound/dbsound-avala-nature-landscape-trekking-246777.mp3@
             uniform bool shouldLoop = 0
@@ -213,7 +213,7 @@ def Xform "Root"
 
     def Xform "ChannelAudio"
     {
-        reorder nameChildren = ["ChannelAudio", "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"]
+        reorder nameChildren = ["ChannelAudio", "ca1"]
         float3 xformOp:translate = (-4.4535427, 0.41407752, 3.9303503)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -222,7 +222,7 @@ def Xform "Root"
             uniform token info:id = "RealityKit.ChannelAudio"
         }
 
-        def RealityKitAudioFile "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
+        def RealityKitAudioFile "ca1"
         {
             uniform asset file = @sound/creature/daviddumaisaudio-high-tech-spectral-creature-194036.mp3@
             uniform bool shouldLoop = 0
@@ -231,7 +231,7 @@ def Xform "Root"
 
     def Xform "ChannelAudio2"
     {
-        reorder nameChildren = ["ChannelAudio", "freesound_community_game_creature_90736_mp3"]
+        reorder nameChildren = ["ChannelAudio", "ca2"]
         float3 xformOp:translate = (1.664124, 0.067254454, 2.789814)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -240,7 +240,7 @@ def Xform "Root"
             uniform token info:id = "RealityKit.ChannelAudio"
         }
 
-        def RealityKitAudioFile "freesound_community_game_creature_90736_mp3"
+        def RealityKitAudioFile "ca2"
         {
             uniform asset file = @sound/creature/freesound_community-game-creature-90736.mp3@
             uniform bool shouldLoop = 0
@@ -249,7 +249,7 @@ def Xform "Root"
 
     def Xform "BGM_01"
     {
-        reorder nameChildren = ["AmbientAudio", "loop_sound_mp3"]
+        reorder nameChildren = ["AmbientAudio", "bgm"]
         float3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -258,7 +258,7 @@ def Xform "Root"
             uniform token info:id = "RealityKit.AmbientAudio"
         }
 
-        def RealityKitAudioFile "loop_sound_mp3"
+        def RealityKitAudioFile "bgm"
         {
             uniform asset file = @sound/loop_sound.mp3@
             uniform bool shouldLoop = 0
@@ -342,6 +342,7 @@ def Xform "Root"
                         colorSpace = "lin_srgb"
                     )
                     delete color3f inputs:emissiveColor.connect = </Root/SkyDome/Looks/DomeMATSG/file5.outputs:rgb>
+                    float inputs:ior = 1.5
                     float inputs:opacityThreshold
                 }
 
@@ -438,18 +439,6 @@ def Xform "Root"
         }
     }
 
-    def Xform "PointLight"
-    {
-        float3 xformOp:translate = (0.5267027, 1.3195912, -0.86829376)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "PointLight"
-        {
-            token info:id = "RealityKit.PointLight"
-            float intensity = 20000
-        }
-    }
-
     def Xform "DirectionalLight2_1" (
         customData = {
             float3 rotationEulerHint = (0, 1.5707963, 0)
@@ -465,6 +454,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
+            float intensity = 1800
 
             def RealityKitStruct "Shadow"
             {
@@ -480,6 +470,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
+            float intensity = 1800
 
             def RealityKitStruct "Shadow"
             {
@@ -500,7 +491,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
-            float intensity = 4000
+            float intensity = 3200
 
             def RealityKitStruct "Shadow"
             {
@@ -511,6 +502,18 @@ def Xform "Root"
                 token projectionType = "Automatic"
                 float2 zBounds = (0.01, 10)
             }
+        }
+    }
+
+    def Xform "PointLight"
+    {
+        float3 xformOp:translate = (0.5267027, 1.3195912, -0.86829376)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "PointLight"
+        {
+            token info:id = "RealityKit.PointLight"
+            float intensity = 10000
         }
     }
 }
