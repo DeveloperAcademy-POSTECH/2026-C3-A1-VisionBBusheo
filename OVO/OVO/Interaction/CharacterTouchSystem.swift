@@ -12,6 +12,7 @@ final class CharacterTouchSystem {
         character: Entity,
         handMarkers: HandMarkers,
         debugMarker: ModelEntity?,
+        isTouchDisabled: @escaping (HandSide) -> Bool = { _ in false },
         onEvent: @escaping (CharacterInteractionEvent) -> Void
     ) -> EventSubscription {
 
@@ -32,6 +33,7 @@ final class CharacterTouchSystem {
                 handMarker: handMarkers.left,
                 targetPosition: targetPosition,
                 isTouching: &touchState.isLeftTouching,
+                isTouchDisabled: isTouchDisabled(handMarkers.left.side),
                 onEvent: onEvent
             )
 
@@ -40,6 +42,7 @@ final class CharacterTouchSystem {
                 handMarker: handMarkers.right,
                 targetPosition: targetPosition,
                 isTouching: &touchState.isRightTouching,
+                isTouchDisabled: isTouchDisabled(handMarkers.right.side),
                 onEvent: onEvent
             )
 
@@ -57,8 +60,19 @@ final class CharacterTouchSystem {
         handMarker: HandMarker,
         targetPosition: SIMD3<Float>,
         isTouching: inout Bool,
+        isTouchDisabled: Bool,
         onEvent: @escaping (CharacterInteractionEvent) -> Void
     ) {
+        if isTouchDisabled {
+            if isTouching {
+                isTouching = false
+                handMarker.marker.setColor(handMarker.defaultColor)
+                print("\(handMarker.displayName) 터치 비활성화로 접촉 상태 초기화")
+            }
+
+            return
+        }
+        
         // 접촉 판정
         let handPosition = handMarker.marker.position(relativeTo: nil)
         let distance = simd_distance(handPosition, targetPosition)

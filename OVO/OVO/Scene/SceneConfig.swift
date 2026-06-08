@@ -31,7 +31,6 @@ enum SceneConfig {
     static let yaruRootName = "YaruRoot"
     static let islandRootEntityName = "IslandRootEntity"
     static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5] // 수정 필요
-//    static let islandPosition:  SIMD3<Float> = [1.2, 0.5, -0.8] // 수정 필요
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 
@@ -66,7 +65,7 @@ enum SceneConfig {
     static let thumbIndexSpreadExitThreshold: Float = 0.4
 
     // 포즈가 이 시간 이상 유지되어야 최종 이벤트 발생
-    static let openPalmHoldDuration: TimeInterval = 3.0
+    static let openPalmHoldDuration: TimeInterval = 1.0
 
     // 포즈 디버그 로그 출력 간격
     static let poseDebugLogInterval: TimeInterval = 3.0

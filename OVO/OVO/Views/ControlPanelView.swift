@@ -4,7 +4,7 @@ struct ControlPanelView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator?
 
-    private let buttonPanelWidth: CGFloat = 92
+    private let buttonPanelWidth: CGFloat = 140  // 92
     private let contentPanelWidth: CGFloat = 600
     private let contentPanelHeight: CGFloat = 600
     private let gap: CGFloat = 20
@@ -27,7 +27,7 @@ struct ControlPanelView: View {
     }
 
     private var controlButtons: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 50) {  // 12
             ControlPanelIconButton(
                 imageName: "Home",
                 accessibilityLabel: "Full",
@@ -54,9 +54,11 @@ struct ControlPanelView: View {
                 togglePanel(.setting)
             }
         }
-        .padding(16)
+        .padding(24) //
         .frame(width: buttonPanelWidth)
-        .glassBackgroundEffect()
+        .glassBackgroundEffect(
+            in: RoundedRectangle(cornerRadius: 200)
+        )
     }
 
     @ViewBuilder
@@ -102,8 +104,8 @@ private struct ControlPanelIconButton: View {
     var isDisabled: Bool = false
     let action: () -> Void
 
-    private let buttonSize: CGFloat = 60
-    private let iconSize: CGFloat = 44
+    private let buttonSize: CGFloat = 120  // 60
+    private let iconSize: CGFloat = 80  // 44
 
     var body: some View {
         Button {

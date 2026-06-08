@@ -56,7 +56,7 @@ final class HandTrackingSystem {
     // MARK: - Palm Pose Detection
     func startPalmDetection(
         poseDebugMarkers: PoseDebugMarkers?,
-        onOpenPalmUp: @escaping (HandSide, SIMD3<Float>) -> Void
+        onEvent: @escaping (CharacterInteractionEvent) -> Void
     ) {
         #if targetEnvironment(simulator)
         print("Simulator에서는 palm pose detection을 시작하지 않습니다.")
@@ -67,17 +67,28 @@ final class HandTrackingSystem {
         palmDetectionTask = Task { @MainActor in
             for await update in handTrackingProvider.anchorUpdates {
                 let anchor = update.anchor
+                let side: HandSide = anchor.chirality == .left ? .left : .right
 
                 guard anchor.isTracked else {
+                    if palmUpState[side] == true {
+                        palmUpState[side] = false
+                        candidateStartTimes[side] = nil
+                        onEvent(.openPalmUpEnded(hand: side))
+                    }
+
                     continue
                 }
-
-                let side: HandSide = anchor.chirality == .left ? .left : .right
 
                 guard let debugInfo = poseDetector.evaluate(
                     hand: anchor,
                     side: side
                 ) else {
+                    if palmUpState[side] == true {
+                        palmUpState[side] = false
+                        candidateStartTimes[side] = nil
+                        onEvent(.openPalmUpEnded(hand: side))
+                    }
+
                     continue
                 }
 
@@ -95,7 +106,7 @@ final class HandTrackingSystem {
                 updateOpenPalmUpState(
                     side: side,
                     debugInfo: debugInfo,
-                    onOpenPalmUp: onOpenPalmUp
+                    onEvent: onEvent
                 )
             }
         }
@@ -105,18 +116,28 @@ final class HandTrackingSystem {
     private func updateOpenPalmUpState(
         side: HandSide,
         debugInfo: HandPoseDebugInfo,
-        onOpenPalmUp: @escaping (HandSide, SIMD3<Float>) -> Void
+        onEvent: @escaping (CharacterInteractionEvent) -> Void
     ) {
         let isCurrentlyActive = palmUpState[side] ?? false
         let now = Date()
 
         if isCurrentlyActive {
-            // 이미 포즈가 인식된 상태에서는 exit 기준을 사용해서 너무 빨리 해제되지 않게 함
-            if !debugInfo.isCandidateForExit {
+            // 이미 손바닥 제스처가 활성화된 상태
+            if debugInfo.isCandidateForExit {
+                // 제스처가 유지된 상태에서 매 프레임마다 openPalmUpUpdated 호출
+                onEvent(
+                    .openPalmUpUpdated(
+                        hand: side,
+                        palmPosition: debugInfo.palmPosition
+                    )
+                )
+            } else {
                 palmUpState[side] = false
                 candidateStartTimes[side] = nil
 
                 print("🖐️ \(side.displayName) open palm up 해제")
+
+                onEvent(.openPalmUpEnded(hand: side))
             }
 
             return
@@ -147,9 +168,11 @@ final class HandTrackingSystem {
             print("✅ \(side.displayName) open palm up 확정")
             print("   palmPosition:", debugInfo.palmPosition)
 
-            onOpenPalmUp(
-                side,
-                debugInfo.palmPosition
+            onEvent(
+                .openPalmUpDetected(
+                    hand: side,
+                    palmPosition: debugInfo.palmPosition
+                )
             )
         }
     }
