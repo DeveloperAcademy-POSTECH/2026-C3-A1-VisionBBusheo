@@ -31,9 +31,9 @@ enum AnimationConfig {
     static let appearConfettiAngularSpeedVariation: Float = 10
     static let appearConfettiPieceCount = 18
     static let appearConfettiPieceDuration: TimeInterval = 1.45
-    static let appearConfettiPieceWidth: Float = 0.018
-    static let appearConfettiPieceHeight: Float = 0.013
-    static let appearConfettiPieceDepth: Float = 0.009
+    static let appearConfettiPieceWidth: Float = 0.024
+    static let appearConfettiPieceHeight: Float = 0.010
+    static let appearConfettiPieceDepth: Float = 0.0012
     static let appearConfettiPieceSpreadRadius: Float = 0.20
     static let appearConfettiPieceLiftHeight: Float = 0.12
     static let appearConfettiPieceFallHeight: Float = 0.26
