@@ -112,7 +112,7 @@ extension CharacterController {
         transition(to: .idle, force: true)
     }
 
-    private func absorbMotionRootTranslationIntoRoot() {
+    func absorbMotionRootTranslationIntoRoot() {
         guard let rootEntity, let motionRoot else {
             return
         }

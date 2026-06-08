@@ -44,7 +44,9 @@ enum SceneConfig {
     // 손바닥 이동 트리거 재발송 거리 기준
     static let palmRepositionThreshold: Float = 0.05
     // 손바닥 이동 트리거 재발송 시간 간격
-    static let palmRepositionCooldown: TimeInterval = 0.01
+    static let palmRepositionCooldown: TimeInterval = 0.25
+    // 손바닥 제스처가 이 시간 이상 끊기면 따라가기를 중단
+    static let palmGestureCancelDelay: TimeInterval = 2.0
     
     // 손바닥이 위를 향했다고 판단하는 기준
     // palmUpDot은 손바닥 normal과 world up vector의 내적값
