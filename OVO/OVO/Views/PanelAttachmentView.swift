@@ -13,6 +13,12 @@ struct PanelAttachmentView: View {
     let sceneCoordinator: RealitySceneCoordinator
     @State private var islandScene: Entity?
     
+    /// isShowingFull에 따라 버튼의 위치를 다르게 띄우기 위해서
+    @State private var controlPanelEntity: Entity?
+    private let mixedPanelPos = SceneConfig.islandPosition + SIMD3<Float>(0.6, 0, 0)
+    private let fullPanelPos = SIMD3<Float>(1.52, 0.70, -3.20)
+
+    
     var body: some View {
         RealityView { content, attachments in
             guard let immersiveScene = await sceneCoordinator.loadImmersiveScene() else { return }
@@ -35,8 +41,11 @@ struct PanelAttachmentView: View {
             
             
             if let controlPanel = attachments.entity(for: "control") {
-                let panelWorldPos = SceneConfig.islandPosition + SIMD3<Float>(0.33, 0, 0)
+                controlPanelEntity = controlPanel
+                
+                let panelWorldPos = SceneConfig.islandPosition + SIMD3<Float>(0.6, 0, 0)
                 controlPanel.position = panelWorldPos // 적절한 World 좌표
+                controlPanel.position = appModel.isShowingFull ? fullPanelPos : mixedPanelPos
                 content.add(controlPanel)
             }
         }
@@ -50,6 +59,7 @@ struct PanelAttachmentView: View {
         .onChange(of: appModel.isShowingFull) { _, isFull in
             // 실제 섬 모델에 직접 isEnabled 적용
             islandScene?.isEnabled = !isFull
+            controlPanelEntity?.position = isFull ? fullPanelPos : mixedPanelPos
         }
     }
 

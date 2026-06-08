@@ -22,8 +22,19 @@ struct ImmersiveView: View {
                     /// immersionStyle에 따라 full_house를 넣고 뻄
                     guard let house = fullHouse else {  return  }
                     
-                    if appModel.isShowingFull {            // Bool 비교
+                    if appModel.isShowingFull {  /// fully immersive space
                         if house.parent == nil { content.add(house) }
+                        
+                        /// 여기서 full_sign.usdc의 position을 찾음
+                        guard let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName )
+                        else {
+                            print("이정표 못찾음")
+                            return
+                        }
+                        let sign_pos = sign.position
+                        /// sign position: SIMD3<Float>(0.90663147, 0.6492973, -1.8440472)
+                        print("sign position: \(sign_pos)") /// [0.91, 0.65, -1.84]
+                        
                     } else {
                         if house.parent != nil { house.removeFromParent() }
                     }
