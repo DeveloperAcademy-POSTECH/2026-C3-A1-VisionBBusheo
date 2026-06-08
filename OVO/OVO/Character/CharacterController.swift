@@ -29,6 +29,9 @@ final class CharacterController {
     private var isPassiveActionAllowed = false
     private var isInteracting = false
     private var currentState: CharacterState = .idle
+    private var carryingHand: HandSide?
+    private var lastPalmTargetPosition: SIMD3<Float>?
+    private var lastPalmRetargetTime: Date?
 
 
     // MARK: - Public Methods
@@ -60,31 +63,98 @@ final class CharacterController {
     // coordinator에서 전달받는 이벤트
     func handle(_ trigger: CharacterReactionTrigger) {
         switch trigger {
-        case .touchedByHand:
+        case .touchedByHand(let hand):
+            guard !isTouchDisabled(for: hand) else {
+                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
+                return
+            }
+
             activeTouchCount += 1
             let action = behaviorTracker.nextTouchAction()
             scheduleInactivityReturn()
             playTouchAnimation(action: action)
 
-        case .releasedByHand:
+        case .releasedByHand(let hand):
+            guard !isTouchDisabled(for: hand) else {
+                print("제스처 중인 손의 터치 종료 무시: \(hand.displayName)")
+                return
+            }
+
             activeTouchCount = max(activeTouchCount - 1, 0)
             recordInteractionAndScheduleReturn()
             releaseTouchAnimation()
 
-        case .openPalmUpPresented(_, let palmPosition):
-            recordInteractionAndScheduleReturn()
+        case .openPalmUpPresented(let hand, let palmPosition):
+            carryingHand = hand
+            lastPalmTargetPosition = nil
+            lastPalmRetargetTime = nil
 
-            let palmHoverYOffset = SceneConfig.characterPalmYOffset
-                + AnimationConfig.bobbingAmplitude
-
-            playGlideAnimation(
-                to: palmPosition + [
-                    0,
-                    palmHoverYOffset,
-                    0
-                ]
+            moveCharacterToPalm(
+                palmPosition: palmPosition,
+                force: true
             )
+
+        case .openPalmUpUpdated(let hand, let palmPosition):
+            guard carryingHand == hand else {
+                return
+            }
+
+            moveCharacterToPalm(
+                palmPosition: palmPosition,
+                force: false
+            )
+
+        case .openPalmUpEnded(let hand):
+            if carryingHand == hand {
+                carryingHand = nil
+                lastPalmTargetPosition = nil
+                lastPalmRetargetTime = nil
+            }
         }
+    }
+
+    private func moveCharacterToPalm(
+        palmPosition: SIMD3<Float>,
+        force: Bool
+    ) {
+        let palmHoverYOffset = SceneConfig.characterPalmYOffset
+            + AnimationConfig.bobbingAmplitude
+
+        let targetPosition = palmPosition + [
+            0,
+            palmHoverYOffset,
+            0
+        ]
+
+        if !force {
+            if let lastPalmTargetPosition {
+                let movedDistance = simd_distance(
+                    lastPalmTargetPosition,
+                    targetPosition
+                )
+
+                guard movedDistance >= SceneConfig.palmRepositionThreshold else {
+                    return
+                }
+            }
+
+            if let lastPalmRetargetTime {
+                let elapsed = Date().timeIntervalSince(lastPalmRetargetTime)
+
+                guard elapsed >= SceneConfig.palmRepositionCooldown else {
+                    return
+                }
+            }
+        }
+
+        lastPalmTargetPosition = targetPosition
+        lastPalmRetargetTime = Date()
+        recordInteractionAndScheduleReturn()
+        playGlideAnimation(to: targetPosition)
+    }
+
+    func isTouchDisabled(for hand: HandSide) -> Bool {
+        carryingHand == hand
     }
 
     // coordinator에서 전달 받은 tap 이벤트 관리
@@ -101,6 +171,10 @@ final class CharacterController {
     }
 
     func resetPositionImmediately() {
+        carryingHand = nil
+        lastPalmTargetPosition = nil
+        lastPalmRetargetTime = nil
+
         interruptAppear()
         interruptGlide()
         cancelInactivityReturn()
