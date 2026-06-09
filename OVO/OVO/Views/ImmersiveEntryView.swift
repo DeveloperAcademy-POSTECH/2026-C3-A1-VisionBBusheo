@@ -84,6 +84,7 @@ struct ImmersiveEntryView: View {
         }
 
         isOpeningImmersiveSpace = true
+        appModel.isShowingFull = false
         appModel.immersiveSpaceState = .inTransition
 
         let result = await openImmersiveSpace(id: appModel.immersiveSpaceID)

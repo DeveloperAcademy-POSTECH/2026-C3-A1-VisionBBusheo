@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct SplashView: View {
-    @Environment(AppModel.self) private var appModel
-
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
+    let onFinish: () -> Void
 
     @State private var isVisible = false
     @State private var didStart = false
+    
+    private let appearDuration: Double = 0.8
+    private let displayDuration: Double = 2.3
+    private let disappearDuration: Double = 0.7
 
     var body: some View {
         ZStack {
@@ -19,45 +20,44 @@ struct SplashView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 260)
-                    .opacity(isVisible ? 1 : 0)
-                    .scaleEffect(isVisible ? 1.0 : 0.92)
-                    .animation(.easeOut(duration: 0.8), value: isVisible)
 
                 Text("© 2026 VisionBBusheo\nAll Rights Reserved.")
                     .font(.system(size: 15, weight: .regular))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.9))
-                    .opacity(isVisible ? 1 : 0)
-                    .animation(.easeOut(duration: 0.8).delay(0.15), value: isVisible)
             }
             .padding(60)
+            .opacity(isVisible ? 1 : 0)
+            .scaleEffect(isVisible ? 1.0 : 0.96)
         }
         .background(.clear)
         .task {
             guard !didStart else { return }
             didStart = true
+            
+            // 버퍼링 방지를 위해 splashView에서 로티 파일 preload
+            LottieAnimationCache.preload([
+                "tutorial_1",
+                "tutorial_2"
+            ])
 
-            isVisible = true
+            withAnimation(.easeOut(duration: appearDuration)) {
+                isVisible = true
+            }
 
             try? await Task.sleep(for: .seconds(2.0))
 
-            withAnimation(.easeIn(duration: 0.35)) {
+            withAnimation(.easeInOut(duration: disappearDuration)) {
                 isVisible = false
             }
 
-            try? await Task.sleep(for: .seconds(0.35))
+            try? await Task.sleep(for: .milliseconds(Int((disappearDuration + 0.15) * 1000)))
 
-            appModel.finishSplash()
-
-            // 다음 창을 엶과 동시에 종료하면 창 전환 애니메이션이 꼬여서 핸들이 남아보이기 때문에 1초 대기 후 splashWindow 종료
-            openWindow(id: appModel.mainWindowID)
-            try? await Task.sleep(for: .seconds(1.0))
-            dismissWindow(id: appModel.splashWindowID)
+            onFinish()
         }
     }
 }
 
 #Preview {
-    SplashView()
-        .environment(AppModel())
+    SplashView{}
 }

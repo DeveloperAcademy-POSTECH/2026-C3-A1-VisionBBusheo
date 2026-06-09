@@ -4,41 +4,48 @@ import RealityKitContent
 
 struct ContentView: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
     
     var body: some View {
         Group {
             // 앱 단계에 따라 화면을 분기처리
             switch appModel.appPhase {
             case .splash:
-                ProgressView()
-                    .task {
-                        print("⚠️ Main window opened while appPhase is splash. Routing again.")
-                        appModel.routeAfterSplash()
-                    }
+                SplashView {
+                    appModel.finishSplash()
+                }
                 
             case .permissionOnboarding:
-                PermissionOnboardingView()
-                    .onAppear {
-                        print("🟣 ContentView: PermissionOnboardingView")
-                    }
+                AppGlassCard {
+                    PermissionOnboardingView()
+                }
                 
             case .tutorial:
-                TutorialView {
-                    appModel.finishTutorial()
-                }
-                .onAppear {
-                    print("🟣 ContentView: TutorialView")
+                AppGlassCard {
+                    TutorialView {
+                        appModel.finishTutorial()
+                    }
                 }
                 
             case .readyToEnterImmersive, .immersive:
-                ImmersiveEntryView()
-                    .onAppear {
-                        print("🟣 ContentView: ImmersiveEntryView")
-                    }
+                AppGlassCard {
+                    ImmersiveEntryView()
+                }
             }
         }
         .padding()
+    }
+}
+
+private struct AppGlassCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .frame(width: 600, height: 600)
+            .glassBackgroundEffect()
     }
 }

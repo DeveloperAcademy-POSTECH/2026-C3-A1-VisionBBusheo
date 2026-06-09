@@ -6,23 +6,13 @@ struct OVOApp: App {
     @State private var appModel = AppModel()
 
     var body: some Scene {
-        WindowGroup(id: appModel.splashWindowID) {
-            SplashView()
-                .environment(appModel)
-        }
-        .windowStyle(.plain)
-        .persistentSystemOverlays(.hidden)
-        .defaultSize(width: 600, height: 600)
-        .restorationBehavior(.disabled)
-        
         WindowGroup(id: appModel.mainWindowID) {
             ContentView()
                 .environment(appModel)
         }
-        .persistentSystemOverlays(.hidden)
+        .windowStyle(.plain)
         .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
-        .defaultLaunchBehavior(.suppressed)
         
         WindowGroup(id: appModel.permissionNoticeWindowID) {
             PermissionNoticeView()
