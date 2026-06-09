@@ -7,7 +7,6 @@ import ARKit
 class AppModel {
     let splashWindowID = "splash"
     let mainWindowID = "main"
-    let permissionNoticeWindowID = "permissionNotice"
     let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
     
     /// Fully immersive space가 열렸는지 닫혔는지 구분
@@ -312,6 +311,17 @@ class AppModel {
         } else {
             worldSensingPermissionState = .notDetermined
         }
+    }
+    
+    var shouldShowPermissionNotice = false    
+    
+    // Immersive가 종료된 이후에 초기화
+    func handleImmersiveClosed() {
+        immersiveSpaceState = .closed
+        appPhase = .readyToEnterImmersive
+        isShowingFull = false
+        selectedMode = nil
+        shouldShowPermissionNotice = false
     }
     
     private enum AppStorageKey {

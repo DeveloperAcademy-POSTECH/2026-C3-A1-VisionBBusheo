@@ -63,22 +63,14 @@ struct ImmersiveEntryView: View {
         Task { @MainActor in
             await appModel.refreshPermissionStatus()
 
-            let shouldShowPermissionNotice = !appModel.canUseHandInteraction
-
-            await openImmersiveExperience(
-                shouldShowPermissionNotice: shouldShowPermissionNotice
-            )
+            appModel.shouldShowPermissionNotice = !appModel.canUseHandInteraction
+            
+            await openImmersiveExperience()
         }
     }
     
-    private func openImmersiveExperience(
-        shouldShowPermissionNotice: Bool
-    ) async {
+    private func openImmersiveExperience() async {
         guard appModel.immersiveSpaceState != .open else {
-            if shouldShowPermissionNotice {
-                openWindow(id: appModel.permissionNoticeWindowID)
-            }
-
             dismissWindow(id: appModel.mainWindowID)
             return
         }
@@ -94,19 +86,16 @@ struct ImmersiveEntryView: View {
             appModel.immersiveSpaceState = .open
             appModel.enterImmersiveExperience()
 
-            if shouldShowPermissionNotice {
-                openWindow(id: appModel.permissionNoticeWindowID)
-            }
-
             try? await Task.sleep(for: .milliseconds(100))
-
             dismissWindow(id: appModel.mainWindowID)
 
         case .userCancelled, .error:
             appModel.immersiveSpaceState = .closed
+            appModel.shouldShowPermissionNotice = false
 
         @unknown default:
             appModel.immersiveSpaceState = .closed
+            appModel.shouldShowPermissionNotice = false
         }
 
         isOpeningImmersiveSpace = false
