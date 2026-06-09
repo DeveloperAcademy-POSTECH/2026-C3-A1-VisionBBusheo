@@ -23,20 +23,17 @@ struct ImmersiveView: View {
                     guard let house = fullHouse else {  return  }
                     
                     if appModel.isShowingFull {  /// fully immersive space
-                        if house.parent == nil { content.add(house) }
-                        
-                        /// 여기서 full_sign.usdc의 position을 찾음
-                        guard let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName )
-                        else {
-                            print("이정표 못찾음")
-                            return
+                        if house.parent == nil {
+                            content.add(house)
+                            /// Audio
+                            sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
                         }
-                        let sign_pos = sign.position
-                        /// sign position: SIMD3<Float>(0.90663147, 0.6492973, -1.8440472)
-                        print("sign position: \(sign_pos)") /// [0.91, 0.65, -1.84]
                         
                     } else {
-                        if house.parent != nil { house.removeFromParent() }
+                        if house.parent != nil {
+                            sceneCoordinator.stopSceneAudio()
+                            house.removeFromParent()
+                        }
                     }
                     
                     /// PanelAttachmentView에서 섬을 불러오니까 이 안에선 당연히 못찾음

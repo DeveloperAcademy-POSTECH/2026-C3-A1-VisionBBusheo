@@ -84,4 +84,10 @@ enum SceneConfig {
     // 테스트 중 palmUpDot이 손바닥 위에서 -값으로 나오면 해당 손 값을 반대로 바꾸면 됨
     static let flipPalmNormalForLeftHand = false
     static let flipPalmNormalForRightHand = true
+    
+    // Sound Source
+    static let backGroundSound = "loop_sound.wav"
+    static let natureSound = "dbsound-avala-nature-landscape-trekking-246777.mp3"
+    static let creature1 = "daviddumaisaudio-high-tech-spectral-creature-194036.mp3"
+    static let creatrue2 = "freesound_community-game-creature-90736.mp3"
 }
