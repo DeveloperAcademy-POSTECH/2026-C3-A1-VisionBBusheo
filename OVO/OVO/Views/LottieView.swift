@@ -11,7 +11,7 @@ struct LottieView: UIViewRepresentable {
         let view = UIView(frame: .zero)
         let animationView = LottieAnimationView()
 
-        animationView.animation = loadAnimation(named: name)
+        animationView.animation = LottieAnimationCache.animation(named: name)
         animationView.contentMode = .scaleAspectFit
         animationView.loopMode = loopMode
         animationView.play()
@@ -30,20 +30,38 @@ struct LottieView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {}
+}
 
-    private func loadAnimation(named name: String) -> LottieAnimation? {
+// 한 번 읽은 animation을 재사용 로직
+enum LottieAnimationCache {
+    private static var cache: [String: LottieAnimation] = [:]
+
+    static func animation(named name: String) -> LottieAnimation? {
+        if let cached = cache[name] {
+            return cached
+        }
+
         if let animation = LottieAnimation.named(name) {
+            cache[name] = animation
             return animation
         }
 
-        guard let path = Bundle.main.path(
+        if let path = Bundle.main.path(
             forResource: name,
             ofType: "json",
-            inDirectory: "resources/lottie"
-        ) else {
-            return nil
+            inDirectory: "resources"
+        ) {
+            let animation = LottieAnimation.filepath(path)
+            cache[name] = animation
+            return animation
         }
 
-        return LottieAnimation.filepath(path)
+        return nil
+    }
+
+    static func preload(_ names: [String]) {
+        for name in names {
+            _ = animation(named: name)
+        }
     }
 }
