@@ -36,9 +36,6 @@ struct ImmersiveEntryView: View {
 
                 Button {
                     meetOVO()
-                    if appModel.shouldShowInteractionPermissionWarning {
-                        openWindow(id: appModel.permissionNoticeWindowID)
-                    }
                 } label: {
                     if isOpeningImmersiveSpace {
                         ProgressView()
@@ -65,19 +62,28 @@ struct ImmersiveEntryView: View {
     private func meetOVO() {
         Task { @MainActor in
             await appModel.refreshPermissionStatus()
-            await openImmersiveExperience()
+
+            let shouldShowPermissionNotice = !appModel.canUseHandInteraction
+
+            await openImmersiveExperience(
+                shouldShowPermissionNotice: shouldShowPermissionNotice
+            )
         }
     }
     
-    private func openImmersiveExperience() async {
+    private func openImmersiveExperience(
+        shouldShowPermissionNotice: Bool
+    ) async {
         guard appModel.immersiveSpaceState != .open else {
+            if shouldShowPermissionNotice {
+                openWindow(id: appModel.permissionNoticeWindowID)
+            }
+
             dismissWindow(id: appModel.mainWindowID)
             return
         }
-        
-        /// Full Immersive에서 갑자기 앱 종료되었을 때의 버그 해결을 위한 초기화 코드
-        appModel.isShowingFull = false
 
+        isOpeningImmersiveSpace = true
         appModel.immersiveSpaceState = .inTransition
 
         let result = await openImmersiveSpace(id: appModel.immersiveSpaceID)
@@ -87,7 +93,12 @@ struct ImmersiveEntryView: View {
             appModel.immersiveSpaceState = .open
             appModel.enterImmersiveExperience()
 
+            if shouldShowPermissionNotice {
+                openWindow(id: appModel.permissionNoticeWindowID)
+            }
+
             try? await Task.sleep(for: .milliseconds(100))
+
             dismissWindow(id: appModel.mainWindowID)
 
         case .userCancelled, .error:
@@ -96,6 +107,8 @@ struct ImmersiveEntryView: View {
         @unknown default:
             appModel.immersiveSpaceState = .closed
         }
+
+        isOpeningImmersiveSpace = false
     }
 }
 

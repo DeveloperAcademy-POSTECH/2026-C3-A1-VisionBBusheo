@@ -6,10 +6,6 @@ struct PermissionNoticeView: View {
 
     @Environment(\.openURL) private var openURL
     @Environment(\.dismissWindow) private var dismissWindow
-    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
-    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
-
-    @State private var isOpeningImmersive = false
 
     var body: some View {
         VStack(spacing: 12) {

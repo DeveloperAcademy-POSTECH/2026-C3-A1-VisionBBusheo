@@ -3,7 +3,7 @@ import SwiftUI
 struct SplashView: View {
     @Environment(AppModel.self) private var appModel
 
-    @Environment(\.pushWindow) private var pushWindow
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
 
     @State private var isVisible = false
@@ -49,9 +49,9 @@ struct SplashView: View {
 
             appModel.finishSplash()
 
-            // 다음 창을 엶과 동시에 종료하면 창 전환 애니메이션이 꼬여서 핸들이 남아보이기 때문에 0.1초 대기 후 splashWindow 종료
-            pushWindow(id: appModel.mainWindowID)
-            try? await Task.sleep(for: .milliseconds(100))
+            // 다음 창을 엶과 동시에 종료하면 창 전환 애니메이션이 꼬여서 핸들이 남아보이기 때문에 1초 대기 후 splashWindow 종료
+            openWindow(id: appModel.mainWindowID)
+            try? await Task.sleep(for: .seconds(1.0))
             dismissWindow(id: appModel.splashWindowID)
         }
     }
