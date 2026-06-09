@@ -313,6 +313,17 @@ class AppModel {
         }
     }
     
+    var shouldShowPermissionNotice = false    
+    
+    // Immersive가 종료된 이후에 초기화
+    func handleImmersiveClosed() {
+        immersiveSpaceState = .closed
+        appPhase = .readyToEnterImmersive
+        isShowingFull = false
+        selectedMode = nil
+        shouldShowPermissionNotice = false
+    }
+    
     private enum AppStorageKey {
         static let hasSeenPermissionOnboarding = "hasSeenPermissionOnboarding"
         static let hasRequestedHandTrackingPermission = "hasRequestedHandTrackingPermission"
