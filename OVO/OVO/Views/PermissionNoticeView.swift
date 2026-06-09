@@ -3,9 +3,9 @@ import UIKit
 
 struct PermissionNoticeView: View {
     @Environment(AppModel.self) private var appModel
-
-    @Environment(\.openURL) private var openURL
-    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.scenePhase) private var scenePhase
+    
+    let onOpenSettings: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
@@ -35,19 +35,11 @@ struct PermissionNoticeView: View {
                 title: "권한 허용하러 가기",
                 isLoading: false
             ) {
-                openAppSettings()
+                onOpenSettings()
             }
         }
         .padding(24)
         .frame(width: 600, height: 600)
-    }
-
-    private func openAppSettings() {
-        guard let url = URL(string: UIApplication.openSettingsURLString) else {
-            return
-        }
-
-        openURL(url)
     }
 }
 
@@ -76,13 +68,4 @@ struct PermissionPrimaryButton: View {
         .buttonBorderShape(.capsule)
         .disabled(isLoading)
     }
-}
-
-#Preview("권한 거부 안내", windowStyle: .automatic) {
-    let appModel = AppModel()
-    appModel.handTrackingPermissionState = .denied
-
-    return PermissionNoticeView()
-        .environment(appModel)
-        .frame(width: 600, height: 600)
 }

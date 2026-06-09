@@ -14,14 +14,6 @@ struct OVOApp: App {
         .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
         
-        WindowGroup(id: appModel.permissionNoticeWindowID) {
-            PermissionNoticeView()
-                .environment(appModel)
-        }
-        .defaultSize(width: 600, height: 600)
-        .restorationBehavior(.disabled)
-        .defaultLaunchBehavior(.suppressed)
-
         ImmersiveSpace(id: appModel.immersiveSpaceID) {
             ImmersiveView()
                 .environment(appModel)
