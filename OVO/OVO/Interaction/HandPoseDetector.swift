@@ -5,6 +5,7 @@ struct HandPoseDebugInfo {
     let hand: HandSide
 
     let palmPosition: SIMD3<Float>
+    let characterPalmTargetPosition: SIMD3<Float>
     let palmNormal: SIMD3<Float>
     let palmNormalEndPosition: SIMD3<Float>
 
@@ -97,6 +98,21 @@ final class HandPoseDetector {
             ringBase +
             littleBase
         ) / 5.0
+        
+        let fingerBaseCenter = (
+            indexBase +
+            middleBase +
+            ringBase +
+            littleBase
+        ) / 4.0
+
+        let wristToFingerBase = fingerBaseCenter - wrist
+        let fingerDirection = normalized(wristToFingerBase)
+
+        let characterPalmTargetPosition =
+            wrist
+            + wristToFingerBase * SceneConfig.palmTargetBlendFromWrist
+            + fingerDirection * SceneConfig.palmTargetForwardOffset
 
         
         // MARK: 손바닥 방향 구분
@@ -205,6 +221,7 @@ final class HandPoseDetector {
         return HandPoseDebugInfo(
             hand: side,
             palmPosition: palmPosition,
+            characterPalmTargetPosition: characterPalmTargetPosition,
             palmNormal: palmNormal,
             palmNormalEndPosition: palmNormalEndPosition,
 
