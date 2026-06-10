@@ -359,6 +359,18 @@ final class RealitySceneCoordinator {
     
     
     // MARK: - for Debugging
+    func playImmersionTransitionSound(isShowingFull: Bool) {
+        characterController.playImmersionTransitionSound(isShowingFull: isShowingFull)
+    }
+
+    func beginTouchForDebug() {
+        characterController.handle(.touchedByHand(.right))
+    }
+
+    func endTouchForDebug() {
+        characterController.handle(.releasedByHand(.right))
+    }
+
     func playTouchAnimationForDebug(_ action: YaruAction?) {
         characterController.playTouchAnimation(action: action)
     }
@@ -371,6 +383,10 @@ final class RealitySceneCoordinator {
             let action = selector.select(mode: .random, touchCount: Int.random(in: 0...1000))
             characterController.playYaruAction(action)
         }
+    }
+
+    func playRandomPassiveYaruActionForDebug() {
+        characterController.playRandomPassiveYaruAction()
     }
 
     func releaseTouchAnimationForDebug() {

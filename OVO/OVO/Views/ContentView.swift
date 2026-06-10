@@ -4,62 +4,48 @@ import RealityKitContent
 
 struct ContentView: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
     
     var body: some View {
         Group {
             // 앱 단계에 따라 화면을 분기처리
             switch appModel.appPhase {
             case .splash:
-                SplashFallbackLauncher()
+                SplashView {
+                    appModel.finishSplash()
+                }
                 
             case .permissionOnboarding:
-                PermissionOnboardingView()
+                AppGlassCard {
+                    PermissionOnboardingView()
+                }
                 
             case .tutorial:
-                TutorialView {
-                    appModel.finishTutorial()
+                AppGlassCard {
+                    TutorialView {
+                        appModel.finishTutorial()
+                    }
                 }
                 
             case .readyToEnterImmersive, .immersive:
-                ImmersiveEntryView()
+                AppGlassCard {
+                    ImmersiveEntryView()
+                }
             }
         }
         .padding()
-        .onChange(of: appModel.isShowingFull) { _, isFull in
-            if isFull {
-                dismissWindow(id: appModel.mainWindowID)
-            } else {
-                openWindow(id: appModel.mainWindowID)
-            }
-        }
     }
-    
-    struct SplashFallbackLauncher: View {
-        @Environment(AppModel.self) private var appModel
-        @Environment(\.openWindow) private var openWindow
-        @Environment(\.dismissWindow) private var dismissWindow
-        
-        @State private var didStart = false
-        
-        var body: some View {
-            Color.clear
-                .task {
-                    guard !didStart else { return }
-                    didStart = true
-                    
-                    openWindow(id: appModel.splashWindowID)
-                    
-                    try? await Task.sleep(for: .milliseconds(100))
-                    
-                    dismissWindow(id: appModel.mainWindowID)
-                }
-        }
+}
+
+private struct AppGlassCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
     }
-    
-    //#Preview(windowStyle: .automatic) {
-    //    ContentView()
-    //        .environment(AppModel())
-    //}
+
+    var body: some View {
+        content
+            .frame(width: 600, height: 600)
+            .glassBackgroundEffect()
+    }
 }

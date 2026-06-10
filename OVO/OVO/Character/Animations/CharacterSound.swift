@@ -2,6 +2,8 @@ import Foundation
 import RealityKit
 
 extension CharacterController {
+    private static let soundEffectGainOffset: Audio.Decibel = -5
+
     private static let glideStartSoundNames = [
         "ovo_sound1.1.mp3",
         "ovo_sound2.1.mp3",
@@ -16,6 +18,14 @@ extension CharacterController {
 
     private static let appearSoundNames = [
         "ovo_appear0.mp3"
+    ]
+
+    private static let fullImmersionSoundNames = [
+        "OVO_Full1.wav"
+    ]
+
+    private static let mixedImmersionSoundNames = [
+        "OVO_Full2.wav"
     ]
 
     func playRandomGlideStartSound() {
@@ -36,6 +46,17 @@ extension CharacterController {
         playRandomCharacterSound(
             from: Self.appearSoundNames,
             label: "appear 시작음"
+        )
+    }
+
+    func playImmersionTransitionSound(isShowingFull: Bool) {
+        playRandomCharacterSound(
+            from: isShowingFull
+                ? Self.fullImmersionSoundNames
+                : Self.mixedImmersionSoundNames,
+            label: isShowingFull
+                ? "full 전환음"
+                : "mixed 전환음"
         )
     }
 
@@ -85,8 +106,8 @@ extension CharacterController {
         }
     }
 
-    private var soundEffectGain: AudioPlaybackController.Decibel {
+    private var soundEffectGain: Audio.Decibel {
         let normalizedVolume = max(soundEffectVolume / 100, 0.0001)
-        return 20 * log10(normalizedVolume)
+        return (20 * log10(normalizedVolume)) + Self.soundEffectGainOffset
     }
 }

@@ -36,9 +36,6 @@ struct ImmersiveEntryView: View {
 
                 Button {
                     meetOVO()
-                    if appModel.shouldShowInteractionPermissionWarning {
-                        openWindow(id: appModel.permissionNoticeWindowID)
-                    }
                 } label: {
                     if isOpeningImmersiveSpace {
                         ProgressView()
@@ -65,6 +62,9 @@ struct ImmersiveEntryView: View {
     private func meetOVO() {
         Task { @MainActor in
             await appModel.refreshPermissionStatus()
+
+            appModel.shouldShowPermissionNotice = !appModel.canUseHandInteraction
+            
             await openImmersiveExperience()
         }
     }
@@ -74,10 +74,9 @@ struct ImmersiveEntryView: View {
             dismissWindow(id: appModel.mainWindowID)
             return
         }
-        
-        /// Full Immersive에서 갑자기 앱 종료되었을 때의 버그 해결을 위한 초기화 코드
-        appModel.isShowingFull = false
 
+        isOpeningImmersiveSpace = true
+        appModel.isShowingFull = false
         appModel.immersiveSpaceState = .inTransition
 
         let result = await openImmersiveSpace(id: appModel.immersiveSpaceID)
@@ -92,10 +91,14 @@ struct ImmersiveEntryView: View {
 
         case .userCancelled, .error:
             appModel.immersiveSpaceState = .closed
+            appModel.shouldShowPermissionNotice = false
 
         @unknown default:
             appModel.immersiveSpaceState = .closed
+            appModel.shouldShowPermissionNotice = false
         }
+
+        isOpeningImmersiveSpace = false
     }
 }
 

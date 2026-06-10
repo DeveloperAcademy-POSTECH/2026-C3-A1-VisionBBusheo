@@ -26,7 +26,11 @@ extension CharacterController {
                 duration: AnimationConfig.yaruHeadSpinYawDuration
             ) { progress in
                 let yaw = simd_quatf(
-                    angle: direction.yawSign * 10 * .pi * progress,
+                    angle: direction.yawSign
+                        * 2
+                        * .pi
+                        * AnimationConfig.yaruHeadSpinTurnCount
+                        * progress,
                     axis: [0, 1, 0]
                 )
                 self.yaruRoot?.orientation = pose.yaruRootOrientation * yaw * frontPitch
