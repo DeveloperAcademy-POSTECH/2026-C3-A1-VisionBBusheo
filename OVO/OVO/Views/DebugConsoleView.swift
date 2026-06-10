@@ -120,10 +120,20 @@ struct DebugConsoleView: View {
         }
         .frame(maxHeight: 360)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .onAppear {
+            updateAltTouchSoundMode()
+        }
+        .onChange(of: selectedStep) { _, _ in
+            updateAltTouchSoundMode()
+        }
     }
 
     private func glide(by offset: SIMD3<Float>) {
         sceneCoordinator?.playGlide(by: offset)
+    }
+
+    private func updateAltTouchSoundMode() {
+        sceneCoordinator?.setAltTouchSoundEnabled(selectedStep == .large)
     }
 
     private func toggleSequenceTouch() {
