@@ -1,18 +1,24 @@
 import SwiftUI
 
 struct CreditView: View {
-    var onBack: () -> Void = {}
+    @Environment(\.dismiss) private var dismiss
+
+    var onBack: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Text("크레딧")
+                Text("Credit")
                     .font(.largeTitle)
                     .fontWeight(.semibold)
 
                 HStack {
                     Button {
-                        onBack()
+                        if let onBack {
+                            onBack()
+                        } else {
+                            dismiss()
+                        }
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.title3)
@@ -30,7 +36,7 @@ struct CreditView: View {
             Image("Logo")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 96, height: 44)
+                .frame(width: 120, height: 60)
                 .padding(.bottom, 20)
 
             VStack(spacing: 22) {
@@ -62,6 +68,7 @@ struct CreditView: View {
                 .padding(.bottom, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
 
