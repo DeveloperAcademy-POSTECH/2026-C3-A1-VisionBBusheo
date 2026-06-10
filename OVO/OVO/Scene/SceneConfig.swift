@@ -23,6 +23,8 @@ enum SceneConfig {
     static let shouldShowFingerTipMarkers = false
     static let shouldPrintBoundsInfo = true
     static let shouldShowDebugConsole = true // 이거 끄면 디버그 콘솔 안보임
+    static let shouldShowOpenSourceLicense = false
+    static let shouldShowPrivacyPolicy = false
     
     // 애니메이션 / 이동 설정
     static let ovoRootEntityName = "OVORootEntity"

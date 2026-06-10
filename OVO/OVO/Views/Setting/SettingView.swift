@@ -8,6 +8,20 @@ struct SettingView: View {
     let sceneCoordinator: RealitySceneCoordinator?
     var onClose: () -> Void = {}
 
+    private var settingItems: [String] {
+        var items = ["크레딧"]
+
+        if SceneConfig.shouldShowOpenSourceLicense {
+            items.append("오픈소스 라이선스")
+        }
+
+        if SceneConfig.shouldShowPrivacyPolicy {
+            items.append("개인정보 처리방침")
+        }
+
+        return items
+    }
+
     var body: some View {
         let bgVolume = Binding<Double>(
             get: { appModel.backgroundVolume / 100},
@@ -107,7 +121,7 @@ struct SettingView: View {
                         }
 
                         VStack(spacing: 20) {
-                            ForEach(["크레딧", "오픈소스 라이선스", "개인정보 처리방침"], id: \.self) { item in
+                            ForEach(settingItems, id: \.self) { item in
                                 if item == "크레딧" {
                                     NavigationLink {
                                         CreditView()
@@ -117,7 +131,14 @@ struct SettingView: View {
                                     }
                                     .buttonStyle(.plain)
                                 } else {
-                                    Button {
+                                    NavigationLink {
+                                        if item == "오픈소스 라이선스" {
+                                            OpenSourceLicenseView()
+                                                .padding(30)
+                                        } else {
+                                            PrivacyPolicyView()
+                                                .padding(30)
+                                        }
                                     } label: {
                                         SettingNavigationRow(title: item)
                                     }
