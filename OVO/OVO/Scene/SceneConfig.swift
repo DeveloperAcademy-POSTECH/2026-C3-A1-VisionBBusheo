@@ -7,6 +7,10 @@ enum SceneConfig {
     static let immersiveSceneName = "mixed" // Immersive
     static let characterEntityName = "ovo" // character
     static let fullyImmersiveSignName = "full_sign"
+    
+    // 시연용 플래그
+    static let shouldReplayIntroFlow = true
+    static let shouldReplayTutorial = true
 
     // 0.0 = 캐릭터 visualBounds의 중앙
     static let targetHeightOffsetRatio: Float = 0.0
