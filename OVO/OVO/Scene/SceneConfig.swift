@@ -12,14 +12,15 @@ enum SceneConfig {
     static let targetHeightOffsetRatio: Float = 0.0
 
     // 거리 기반 접촉 판정 기준
-    static let touchStartThreshold: Float = 0.05
-    static let touchEndThreshold: Float = 0.06
+    static let touchStartThreshold: Float = 0.06
+    static let touchEndThreshold: Float = 0.07
 
     // 디버그 마커 크기
     static let touchDebugMarkerRadius: Float = 0.04
     static let fingerTipMarkerRadius: Float = 0.025
 
     static let shouldShowDebugMarkers = false
+    static let shouldShowFingerTipMarkers = false
     static let shouldPrintBoundsInfo = true
     static let shouldShowDebugConsole = true // 이거 끄면 디버그 콘솔 안보임
     
@@ -47,6 +48,13 @@ enum SceneConfig {
     static let palmRepositionCooldown: TimeInterval = 0.25
     // 손바닥 제스처가 이 시간 이상 끊기면 따라가기를 중단
     static let palmGestureCancelDelay: TimeInterval = 2.0
+    
+    // wrist에서 손가락 뿌리 쪽으로 어느 정도 이동할지
+    static let palmTargetBlendFromWrist: Float = 0.78
+    // 손가락 방향으로 추가 보정
+    static let palmTargetForwardOffset: Float = 0.035
+    // 손바닥 normal 방향으로 살짝 띄우기
+    static let palmTargetSurfaceOffset: Float = 0.015
     
     // 손바닥이 위를 향했다고 판단하는 기준
     // palmUpDot은 손바닥 normal과 world up vector의 내적값
