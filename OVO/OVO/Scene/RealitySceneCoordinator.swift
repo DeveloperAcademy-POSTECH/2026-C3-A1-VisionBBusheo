@@ -1,10 +1,19 @@
 // 코드 연결부
-
 import SwiftUI
 import RealityKit
 import RealityKitContent
 
-final class RealitySceneCoordinator { // 연결해주려는
+final class RealitySceneCoordinator {
+    
+    /// 반복 재생 중 컨트롤러가 교체돼도 gain을 적용할 수 있도록 감싸는 박스
+    private final class LoopingAudio {
+        var controller: AudioPlaybackController
+        var gain: Double
+        init(controller: AudioPlaybackController, gain: Double) {
+            self.controller = controller
+            self.gain = gain
+        }
+    }
 
     private var eventSubscriptions: [EventSubscription] = []
 
@@ -15,11 +24,19 @@ final class RealitySceneCoordinator { // 연결해주려는
     // 캐릭터 반응 처리
     private let characterController = CharacterController()
     
+    // MARK: - 음향 어떤 모드로 할지
+    private enum PositionalMode { case ambient, spatial }
+    private let positionalMode: PositionalMode = .spatial
+    
+    private var bgmLoops: [LoopingAudio] = []
+    private var positionalLoops: [LoopingAudio] = []
+    private var didSetupSceneAudio = false
+    
 
     func setup(
         content: RealityViewContent,
         appModel: AppModel
-//        attachments: RealityViewAttachments
+
         
     ) async {
         // 캐릭터 찾기
@@ -222,10 +239,126 @@ final class RealitySceneCoordinator { // 연결해주려는
         characterController.resetPosition()
     }
 
+    
+    // MARK: - Sound
     func setSoundEffectVolume(_ volume: Double) {
         characterController.soundEffectVolume = volume
     }
+    
+    func setupSceneAudio(in fullSceneRoot: Entity, appModel: AppModel) {
+        guard !didSetupSceneAudio else { return }
+        didSetupSceneAudio = true
 
+        let channelGain = Self.linearToDecibel(appModel.backgroundVolume / 100)
+        let ambientGain = Self.linearToDecibel(appModel.positionalVolume / 100)
+
+        let channelTargets = [
+            ("Origin",  SceneConfig.backGroundSound),
+            ("Origin2", SceneConfig.natureSound),
+        ]
+        let ambientTargets = [
+            ("PositionalAudio",  SceneConfig.creature1),
+            ("PositionalAudio2", SceneConfig.creatrue2),
+        ]
+
+        for (name, key) in channelTargets {
+            if let loop = playLooping(name, key: key, in: fullSceneRoot, gain: channelGain) {
+                bgmLoops.append(loop)
+            }
+        }
+        for (name, key) in ambientTargets {
+            if let loop = playLooping(name, key: key, in: fullSceneRoot, gain: ambientGain) {
+                positionalLoops.append(loop)
+            }
+        }
+    }
+    
+    private func playLooping(_ entityName: String, key: String,
+                             in root: Entity, gain: Double) -> LoopingAudio? {
+        guard let entity = root.findEntity(named: entityName) else {
+            print("[Audio] 엔티티 못찾음: \(entityName)"); return nil
+        }
+        guard let library = entity.components[AudioLibraryComponent.self] else {
+            print("[Audio] 라이브러리 없음: \(entityName)"); return nil
+        }
+        guard let resource = library.resources[key] else {
+            print("[Audio] 키 없음: \(key) / 가능 키: \(Array(library.resources.keys))")
+            return nil
+        }
+
+        let controller = entity.prepareAudio(resource)
+        controller.gain = -60                              // 무음에서 시작
+        let loop = LoopingAudio(controller: controller, gain: gain)
+
+        scheduleRepeat(loop, resource: resource, on: entity, label: "\(entityName)/\(key)")
+
+        controller.play()
+        controller.fade(to: gain, duration: 0.8)           // 서서히 목표 볼륨까지
+        print("[Audio] 재생 시작(fade in): \(entityName) / \(key)")
+        return loop
+        
+    }
+    
+    
+    /// 컨트롤러 완료 시 새 컨트롤러로 다시 재생하고 박스를 갱신
+    private func scheduleRepeat(_ loop: LoopingAudio, resource: AudioResource,
+                                on entity: Entity, label: String) {
+        loop.controller.completionHandler = { [weak self, weak entity] in
+            guard let self, let entity else { return }
+
+            let next = entity.prepareAudio(resource)
+            next.gain = loop.gain          /// 현재 볼륨 유지
+            loop.controller = next         /// 박스가 새 컨트롤러를 가리킴
+            self.scheduleRepeat(loop, resource: resource, on: entity, label: label)
+            next.play()
+        }
+    }
+    
+    func stopSceneAudio() {
+        let fadeDuration = 0.8
+
+        for loop in bgmLoops + positionalLoops {
+            loop.controller.completionHandler = nil       /// 반복 끊기
+            loop.controller.fade(to: -60, duration: fadeDuration)  /// 서서히 무음으로
+        }
+
+        /// 페이드가 끝난 뒤 정지 + 정리
+        let bgm = bgmLoops
+        let positional = positionalLoops
+        DispatchQueue.main.asyncAfter(deadline: .now() + fadeDuration) {
+            for loop in bgm + positional { loop.controller.stop() }
+        }
+
+        bgmLoops.removeAll()
+        positionalLoops.removeAll()
+        didSetupSceneAudio = false
+    }
+    
+    func setBackgroundMusicVolume(_ volume: Double) {
+        let gain = Self.linearToDecibel(volume / 100)
+        for loop in bgmLoops {
+            loop.gain = gain               // 다음 반복에도 유지되도록 저장
+            loop.controller.gain = gain    // 현재 재생 중인 것에 즉시 적용
+        }
+    }
+
+    func setPositionalVolume(_ volume: Double) {
+        let gain = Self.linearToDecibel(volume / 100)
+        for loop in positionalLoops {
+            loop.gain = gain
+            loop.controller.gain = gain
+        }
+    }
+    
+    /// 선형 볼륨(0~1)을 데시벨 gain으로 변환. 0이면 사실상 무음(-60dB).
+    private static func linearToDecibel(_ linear: Double) -> Double {
+        guard linear > 0 else { return -60 }
+        return max(-60, 20 * log10(linear))
+    }
+
+    
+    
+    // MARK: - for Debugging
     func playImmersionTransitionSound(isShowingFull: Bool) {
         characterController.playImmersionTransitionSound(isShowingFull: isShowingFull)
     }

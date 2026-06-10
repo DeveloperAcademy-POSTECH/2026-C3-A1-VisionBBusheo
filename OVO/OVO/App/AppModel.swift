@@ -113,6 +113,8 @@ class AppModel {
     }
 
     init() {
+        let defaults = UserDefaults.standard
+        
         self.hasSeenPermissionOnboarding = UserDefaults.standard.bool(
             forKey: AppStorageKey.hasSeenPermissionOnboarding
         )
@@ -128,6 +130,9 @@ class AppModel {
         self.hasCompletedTutorial = UserDefaults.standard.bool(
             forKey: AppStorageKey.hasCompletedTutorial
         )
+        
+        backgroundVolume = defaults.object(forKey: "backgroundVolume") as? Double ?? 50
+        positionalVolume = defaults.object(forKey: "positionalVolume") as? Double ?? 50
     }
     
     // MARK: - Immersive Space State
@@ -136,9 +141,6 @@ class AppModel {
         case inTransition
         case open
     }
-
-    // MARK: - Audio Settings
-    var soundEffectVolume: Double = 80
     
     // toggle에서 현재 선택된 버튼이 뭔지?
     var selectedMode: ControlMode? = nil
@@ -151,6 +153,17 @@ class AppModel {
     }
     
     var immersiveSpaceState = ImmersiveSpaceState.closed
+
+    // MARK: - Audio Settings
+    var soundEffectVolume: Double = 80
+    
+    var backgroundVolume: Double {
+            didSet { UserDefaults.standard.set(backgroundVolume, forKey: "backgroundVolume") }
+    }
+    var positionalVolume: Double {
+            didSet { UserDefaults.standard.set(positionalVolume, forKey: "positionalVolume") }
+    }
+    
     
     // MARK: - Permission State
     // 권한 요청 상태 분기 처리
