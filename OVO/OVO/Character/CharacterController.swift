@@ -33,6 +33,8 @@ final class CharacterController {
     private var currentState: CharacterState = .idle
     // 제스처를 취하고 있는 손 위치 저장
     private var carryingHand: HandSide?
+    // 손바닥 제스처가 실제로 활성화된 동안만 해당 손의 터치를 막음
+    private var touchDisabledHand: HandSide?
     // 캐릭터를 마지막으로 이동시킨 손바닥 목표 위치
     private var lastPalmTargetPosition: SIMD3<Float>?
     // 마지막으로 캐릭터를 재이동시킨 시간
@@ -100,6 +102,7 @@ final class CharacterController {
             }
 
             carryingHand = hand
+            touchDisabledHand = hand
             lastPalmTargetPosition = nil
             lastPalmRetargetTime = nil
 
@@ -115,6 +118,7 @@ final class CharacterController {
             }
 
             cancelHandFollowStop()
+            touchDisabledHand = hand
 
             // force: false인 경우 -> 손바닥 제스처가 유지되는 중
             moveCharacterToPalm(
@@ -124,6 +128,10 @@ final class CharacterController {
 
         // 제스처 인식이 종료되었을 때 touch 액션 다시 허용, 손바닥 위치 추적 정보 초기화
         case .openPalmUpEnded(let hand):
+            if touchDisabledHand == hand {
+                touchDisabledHand = nil
+            }
+
             if carryingHand == hand {
                 scheduleHandFollowStop(for: hand)
             }
@@ -176,9 +184,9 @@ final class CharacterController {
         )
     }
 
-    // 제스처 취하고 있는 손 비활성화
+    // 손바닥 제스처가 활성화된 손만 터치 비활성화
     func isTouchDisabled(for hand: HandSide) -> Bool {
-        carryingHand == hand
+        touchDisabledHand == hand
     }
 
     func resetPosition() {
@@ -193,6 +201,7 @@ final class CharacterController {
         // 손 제스처 관련 변수 초기화
         cancelHandFollowStop()
         carryingHand = nil
+        touchDisabledHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
         hasPlayedHandFollowGlideSound = false
@@ -327,6 +336,7 @@ final class CharacterController {
     private func stopFollowingHand() {
         cancelHandFollowStop()
         carryingHand = nil
+        touchDisabledHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
         hasPlayedHandFollowGlideSound = false

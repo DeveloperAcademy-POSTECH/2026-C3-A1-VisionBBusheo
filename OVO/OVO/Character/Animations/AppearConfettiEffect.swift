@@ -55,8 +55,8 @@ extension CharacterController {
         confetti.mainEmitter.angleVariation = Float.pi
         confetti.mainEmitter.angularSpeedVariation = AnimationConfig.appearConfettiAngularSpeedVariation
         confetti.mainEmitter.color = .evolving(
-            start: .random(a: .systemPink, b: .systemYellow),
-            end: .random(a: .systemMint, b: .systemBlue)
+            start: .random(a: .ovoPastelPink, b: .ovoPastelLemon),
+            end: .random(a: .ovoPastelMint, b: .ovoPastelSky)
         )
         confetti.restart()
 
@@ -66,12 +66,12 @@ extension CharacterController {
 
     private func addVisibleConfettiPieces(to effectRoot: Entity) {
         let colors: [UIColor] = [
-            .systemPink,
-            .systemYellow,
-            .systemMint,
-            .systemBlue,
-            .systemOrange,
-            .systemPurple
+            .ovoPastelPink,
+            .ovoPastelLemon,
+            .ovoPastelMint,
+            .ovoPastelSky,
+            .ovoPastelPeach,
+            .ovoPastelLavender
         ]
 
         for index in 0..<AnimationConfig.appearConfettiPieceCount {
@@ -204,4 +204,13 @@ extension CharacterController {
         let fadeProgress = min((progress - fadeStart) / (fadeEnd - fadeStart), 1)
         return 1 - ((1 - AnimationConfig.appearConfettiPieceEndAlpha) * fadeProgress)
     }
+}
+
+private extension UIColor {
+    static let ovoPastelPink = UIColor(red: 1.00, green: 0.72, blue: 0.80, alpha: 1)
+    static let ovoPastelLemon = UIColor(red: 1.00, green: 0.91, blue: 0.55, alpha: 1)
+    static let ovoPastelMint = UIColor(red: 0.67, green: 0.92, blue: 0.78, alpha: 1)
+    static let ovoPastelSky = UIColor(red: 0.63, green: 0.82, blue: 1.00, alpha: 1)
+    static let ovoPastelPeach = UIColor(red: 1.00, green: 0.73, blue: 0.60, alpha: 1)
+    static let ovoPastelLavender = UIColor(red: 0.78, green: 0.72, blue: 1.00, alpha: 1)
 }
