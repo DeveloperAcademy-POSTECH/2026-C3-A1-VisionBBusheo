@@ -64,13 +64,13 @@ enum AnimationConfig {
     static let yaruPeekDuration: TimeInterval = 0.7
     static let yaruSpinSoundNames = ["ovo_sound2.mp3"]
     static let yaruJumpSoundNames = ["ovo_sound1.mp3"]
-    static let yaruFlipSoundNames = ["ovo_sound3.mp3"]
-    static let yaruHeadSpinSoundNames = ["ovo_sound1.mp3"]
+    static let yaruFlipSoundNames = ["ovo_sound6.wav"]
+    static let yaruHeadSpinSoundNames = ["ovo_sound9.wav"]
     static let yaruComboSoundNames = ["ovo_sound1.mp3"]
-    static let yaruAngrySoundNames = ["ovo_sound1.mp3"]
+    static let yaruAngrySoundNames = ["ovo_sound10.wav"]
     static let yaruPulseSoundNames = ["ovo_sound2.mp3"]
     static let yaruJumpSpinSoundNames = ["ovo_sound3.mp3"]
-    static let yaruPassiveSoundNames = ["ovo_sound2.mp3", "ovo_sound3.mp3"]
+    static let yaruPassiveSoundNames = ["ovo_sound8.wav", "ovo_sound4.wav"]
     static let yaruTiltSoundNames = yaruPassiveSoundNames
     static let yaruSmallHopSoundNames = yaruPassiveSoundNames
     static let yaruWiggleSoundNames = yaruPassiveSoundNames
