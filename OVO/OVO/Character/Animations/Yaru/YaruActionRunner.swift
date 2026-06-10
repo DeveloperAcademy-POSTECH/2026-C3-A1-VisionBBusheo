@@ -117,7 +117,10 @@ extension CharacterController {
                 characterTransform: character.transform
             )
 
-            self.playYaruActionSound(from: action.soundNames, label: action.name)
+            self.playYaruActionSound(
+                from: action.soundNames(usesAltTouchSound: self.isAltTouchSoundEnabled),
+                label: action.name
+            )
             await animation(pose)
 
             guard !Task.isCancelled else {

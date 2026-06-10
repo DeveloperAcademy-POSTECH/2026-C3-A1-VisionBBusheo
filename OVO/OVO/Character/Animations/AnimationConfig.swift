@@ -70,6 +70,11 @@ enum AnimationConfig {
     static let yaruAngrySoundNames = ["ovo_sound10.wav"]
     static let yaruPulseSoundNames = ["ovo_sound2.mp3"]
     static let yaruJumpSpinSoundNames = ["ovo_sound3.mp3"]
+    static let altTouchPulseSoundNames = ["울퉁불퉁.mp3"]
+    static let altTouchSpinSoundNames = ["인간적인.mp3"]
+    static let altTouchJumpSpinSoundNames = ["여자!.mp3"]
+    static let altTouchHeadSpinSoundNames = ["ㅔㅔㅔㅔㅔ.mp3"]
+    static let altTouchAngrySoundNames = ["띠엠_거얼.mp3"]
     static let yaruPassiveSoundNames = ["ovo_sound8.wav", "ovo_sound4.wav"]
     static let yaruTiltSoundNames = yaruPassiveSoundNames
     static let yaruSmallHopSoundNames = yaruPassiveSoundNames
