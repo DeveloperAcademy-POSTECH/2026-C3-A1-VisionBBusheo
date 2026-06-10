@@ -40,7 +40,7 @@ enum SceneConfig {
     static let characterPosition: SIMD3<Float> = [0, 1.2, -1.0]
     
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
-    static let characterPalmYOffset: Float = 0.12
+    static let characterPalmYOffset: Float = 0.10
 
     // 손바닥 이동 트리거 재발송 거리 기준
     static let palmRepositionThreshold: Float = 0.05
