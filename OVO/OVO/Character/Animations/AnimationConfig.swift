@@ -7,7 +7,7 @@ enum AnimationConfig {
     static let passiveActionMinDelay: TimeInterval = 10
     static let passiveActionMaxDelay: TimeInterval = 15
 
-    static let bobbingAmplitude: Float = 0.05
+    static let bobbingAmplitude: Float = 0.04
     static let bobbingDuration: TimeInterval = 1.2
 
     static let glideSpeed: Float = 0.35
