@@ -33,6 +33,9 @@ struct ContentView: View {
             }
         }
         .padding()
+        .onAppear {
+            appModel.resetIntroFlowForDemo()
+        }
     }
 }
 
