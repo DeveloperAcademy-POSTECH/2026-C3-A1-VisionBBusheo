@@ -33,6 +33,13 @@ struct ImmersiveView: View {
 
                         if let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName) {
                             signEntity = sign
+                            
+                            // 호버 이펙트 추가
+                            sign.components.set(InputTargetComponent())
+                            sign.components.set(HoverEffectComponent())
+                            // 이정표 모델의 visualBounds를 기반으로 콜리전 생성
+                            let bounds = sign.visualBounds(relativeTo: sign)
+                            sign.components.set(CollisionComponent(shapes: [.generateBox(size: bounds.extents).offsetBy(translation: bounds.center)]))
                         }
                     }
                     
@@ -63,11 +70,15 @@ struct ImmersiveView: View {
                             if signDragHandle == nil, let sign = signEntity {
                                 let worldPos = sign.position(relativeTo: nil)
                                 
-                                let handle = Entity()
+                                let handle = ModelEntity(
+                                    mesh: .generateBox(size: [0.75, 1.5, 0.75]),
+                                    materials: [SimpleMaterial(color: .white.withAlphaComponent(0.3), isMetallic: false)]
+                                )
                                 handle.name = "signDragHandle"
                                 handle.position = worldPos + SIMD3<Float>(0.3, 0, 0)
                                 appModel.fullPanelPosition = handle.position + SIMD3<Float>(0.3, 0, 0)
                                 handle.components.set(InputTargetComponent())
+                                handle.components.set(HoverEffectComponent())
                                 handle.components.set(CollisionComponent(
                                     shapes: [.generateBox(size: SIMD3<Float>(0.75, 1.5, 0.75))]  // 납작한 박스 영역
                                 ))
