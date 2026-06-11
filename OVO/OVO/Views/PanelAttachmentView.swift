@@ -50,19 +50,7 @@ struct PanelAttachmentView: View {
             immersiveScene.isEnabled = !appModel.isShowingFull // immersiveScene을 직접 숨김
             
             
-            // MARK: - 섬 아래쪽에 드래그 손잡이 추가
-            let handle = ModelEntity(
-                mesh: .generateBox(size: [0.3, 0.15, 0.2]),
-                materials: [SimpleMaterial(color: .white.withAlphaComponent(0.3), isMetallic: false)]
-            )
-                handle.name = "islandDragHandle"
-                handle.position = SIMD3<Float>(0, -0.05, 0.15)   // 섬 중심 아래보다 살짝 앞쪽
-                handle.components.set(InputTargetComponent())
-                handle.components.set(HoverEffectComponent())
-                handle.components.set(CollisionComponent(
-                    shapes: [.generateBox(size: SIMD3<Float>(0.3, 0.15, 0.2))]  // 납작한 박스 영역
-                ))
-                islandRootEntity.addChild(handle)
+
             
     
             // MARK: - 버튼 패널
@@ -106,7 +94,7 @@ struct PanelAttachmentView: View {
                 .targetedToEntity(where: .has(InputTargetComponent.self))
                 .onChanged { value in
                     guard !appModel.isShowingFull else { return }               // mixed에서만
-                    guard value.entity.name == "islandDragHandle" else { return }   // 손잡이만
+                    guard let island = islandScene, value.entity == island else { return }
                     guard let root = islandRoot else { return }
                     
                     if dragStartIslandPos == nil {
