@@ -26,8 +26,10 @@ struct PanelAttachmentView: View {
             
             // mixed
             let islandRootEntity = Entity()
-//            islandRootEntity.name = SceneConfig.islandRootEntityName
-            islandRootEntity.position = appModel.islandPosition
+            
+            // 항상 초기 위치에서 시작
+            islandRootEntity.position = SceneConfig.islandPosition
+            appModel.islandPosition = SceneConfig.islandPosition
 
             var billboard = BillboardComponent()
             billboard.blendFactor = 0.5
