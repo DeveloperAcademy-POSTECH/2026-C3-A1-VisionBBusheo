@@ -248,6 +248,22 @@ final class RealitySceneCoordinator {
     func setupSceneAudio(in fullSceneRoot: Entity, appModel: AppModel) {
         guard !didSetupSceneAudio else { return }
         didSetupSceneAudio = true
+        
+        
+        
+        
+        func dump(_ e: Entity, _ depth: Int = 0) {
+            print(String(repeating: "  ", count: depth) + "- \(e.name)")
+            for c in e.children { dump(c, depth + 1) }
+        }
+        print("===== full 씬 트리 =====")
+        dump(fullSceneRoot)
+        print("=======================")
+        
+        
+        
+        
+        
 
         let channelGain = Self.linearToDecibel(appModel.backgroundVolume / 100)
         let ambientGain = Self.linearToDecibel(appModel.positionalVolume / 100)
