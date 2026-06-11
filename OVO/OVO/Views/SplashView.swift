@@ -45,15 +45,26 @@ struct SplashView: View {
                 isVisible = true
             }
 
-            try? await Task.sleep(for: .seconds(2.0))
+            do {
+                // fade-in이 끝난 뒤에도 2초 정도 유지하고 싶다면
+                try await Task.sleep(
+                    for: .milliseconds(Int((appearDuration + 2.0) * 1000))
+                )
+                try Task.checkCancellation()
 
-            withAnimation(.easeInOut(duration: disappearDuration)) {
-                isVisible = false
+                withAnimation(.easeInOut(duration: disappearDuration)) {
+                    isVisible = false
+                }
+
+                try await Task.sleep(
+                    for: .milliseconds(Int((disappearDuration + 0.15) * 1000))
+                )
+                try Task.checkCancellation()
+
+                onFinish()
+            } catch {
+                return
             }
-
-            try? await Task.sleep(for: .milliseconds(Int((disappearDuration + 0.15) * 1000)))
-
-            onFinish()
         }
     }
 }

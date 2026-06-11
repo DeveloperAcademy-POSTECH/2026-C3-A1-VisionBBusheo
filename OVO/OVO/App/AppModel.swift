@@ -55,7 +55,7 @@ class AppModel {
     func routeAfterSplash() {
         if !hasSeenPermissionOnboarding {
             appPhase = .permissionOnboarding
-        } else if !hasCompletedTutorial {
+        } else if SceneConfig.shouldReplayTutorial || !hasCompletedTutorial {
             appPhase = .tutorial
         } else {
             appPhase = .readyToEnterImmersive
@@ -65,10 +65,10 @@ class AppModel {
     func finishPermissionOnboarding() {
         hasSeenPermissionOnboarding = true
 
-        if hasCompletedTutorial {
-            appPhase = .readyToEnterImmersive
-        } else {
+        if SceneConfig.shouldReplayTutorial || !hasCompletedTutorial {
             appPhase = .tutorial
+        } else {
+            appPhase = .readyToEnterImmersive
         }
     }
 
@@ -119,6 +119,17 @@ class AppModel {
                 forKey: AppStorageKey.hasCompletedTutorial
             )
         }
+    }
+    
+    // 시연용 리셋 함수
+    func resetIntroFlowForDemo() {
+        guard SceneConfig.shouldReplayIntroFlow else { return }
+
+        appPhase = .splash
+
+        selectedMode = nil
+        shouldShowPermissionNotice = false
+        isShowingFull = false
     }
 
     init() {

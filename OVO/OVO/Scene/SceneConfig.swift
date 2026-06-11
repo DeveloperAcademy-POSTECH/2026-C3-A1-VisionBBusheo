@@ -7,6 +7,10 @@ enum SceneConfig {
     static let immersiveSceneName = "mixed" // Immersive
     static let characterEntityName = "ovo" // character
     static let fullyImmersiveSignName = "full_sign"
+    
+    // 시연용 플래그
+    static let shouldReplayIntroFlow = true
+    static let shouldReplayTutorial = true
 
     // 0.0 = 캐릭터 visualBounds의 중앙
     static let targetHeightOffsetRatio: Float = 0.0
@@ -23,6 +27,8 @@ enum SceneConfig {
     static let shouldShowFingerTipMarkers = false
     static let shouldPrintBoundsInfo = true
     static let shouldShowDebugConsole = true // 이거 끄면 디버그 콘솔 안보임
+    static let shouldShowOpenSourceLicense = false
+    static let shouldShowPrivacyPolicy = false
     
     // 애니메이션 / 이동 설정
     static let ovoRootEntityName = "OVORootEntity"
@@ -40,7 +46,7 @@ enum SceneConfig {
     static let characterPosition: SIMD3<Float> = [0, 1.2, -1.0]
     
     // 캐릭터를 손바닥 위로 이동시킬 때 위로 띄우는 높이
-    static let characterPalmYOffset: Float = 0.12
+    static let characterPalmYOffset: Float = 0.10
 
     // 손바닥 이동 트리거 재발송 거리 기준
     static let palmRepositionThreshold: Float = 0.05

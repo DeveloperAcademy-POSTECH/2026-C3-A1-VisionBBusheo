@@ -23,6 +23,7 @@ final class CharacterController {
     var pendingYaruCommand: YaruPendingCommand?
     var glideRunID = 0
     var soundEffectVolume: Double = 80
+    var isAltTouchSoundEnabled = false
     var billboard = BillboardComponent()
 
     private let behaviorTracker = CharacterBehaviorTracker()

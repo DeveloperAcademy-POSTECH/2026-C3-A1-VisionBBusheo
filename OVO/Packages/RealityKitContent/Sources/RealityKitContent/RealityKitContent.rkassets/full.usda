@@ -10,7 +10,7 @@
 
 def Xform "Root"
 {
-    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "SpotLight", "PointLight", "DirectionalLight2_1", "DirectionalLight2", "AudioMixGroups", "Origin", "Origin2", "PositionalAudio", "PositionalAudio2"]
+    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "AudioMixGroups", "BGM_01", "BGM_02", "ChannelAudio"]
     def "full_house" (
         active = true
         customData = {
@@ -170,14 +170,14 @@ def Xform "Root"
     def "full_sign" (
         active = true
         customData = {
-            float3 rotationEulerHint = (0, -0.28695855, 0)
+            float3 rotationEulerHint = (0, -0.4548707, 0)
         }
         references = @full_sign.usdc@
     )
     {
-        quatf xformOp:orient = (0.9897245, 0, -0.14298749, 0)
+        quatf xformOp:orient = (0.9742479, 0, -0.22547966, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (0.9066314697265625, 0.649297297000885, -1.84404718875885)
+        double3 xformOp:translate = (0.520211935043335, 0.7365270256996155, -1.6117744445800781)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -193,119 +193,75 @@ def Xform "Root"
         }
     }
 
-    def Xform "Origin2"
+    def Xform "BGM_02"
     {
-        reorder nameChildren = ["nature", "AmbientAudio"]
+        reorder nameChildren = ["dbsound_avala_nature_landscape_trekking_246777_mp3", "AmbientAudio"]
         float3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-        def RealityKitAudioFile "nature"
+        def RealityKitComponent "AmbientAudio"
+        {
+            uniform token info:id = "RealityKit.AmbientAudio"
+        }
+
+        def RealityKitAudioFile "dbsound_avala_nature_landscape_trekking_246777_mp3"
         {
             uniform asset file = @sound/dbsound-avala-nature-landscape-trekking-246777.mp3@
-            uniform bool shouldLoop = 1
-        }
-
-        def RealityKitComponent "ChannelAudio"
-        {
-            uniform token info:id = "RealityKit.ChannelAudio"
-        }
-
-        def RealityKitComponent "AudioLibrary"
-        {
-            uniform token info:id = "RealityKit.AudioLibrary"
-
-            def RealityKitDict "resources"
-            {
-                string[] keys = ["dbsound-avala-nature-landscape-trekking-246777.mp3"]
-                rel values = </Root/dbsound_avala_nature_landscape_trekking_246777_mp3>
-            }
+            uniform bool shouldLoop = 0
         }
     }
 
-    def Xform "PositionalAudio"
+    def Xform "ChannelAudio"
     {
-        reorder nameChildren = ["ChannelAudio", "pa1"]
+        reorder nameChildren = ["ChannelAudio", "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"]
         float3 xformOp:translate = (-4.4535427, 0.41407752, 3.9303503)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-        def RealityKitAudioFile "pa1"
+        def RealityKitComponent "ChannelAudio"
+        {
+            uniform token info:id = "RealityKit.ChannelAudio"
+        }
+
+        def RealityKitAudioFile "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
         {
             uniform asset file = @sound/creature/daviddumaisaudio-high-tech-spectral-creature-194036.mp3@
-            uniform bool shouldLoop = 1
-        }
-
-        def RealityKitComponent "AudioLibrary"
-        {
-            uniform token info:id = "RealityKit.AudioLibrary"
-
-            def RealityKitDict "resources"
-            {
-                string[] keys = ["daviddumaisaudio-high-tech-spectral-creature-194036.mp3"]
-                rel values = </Root/daviddumaisaudio_high_tech_spectral_creature_194036_mp3>
-            }
-        }
-
-        def RealityKitComponent "SpatialAudio"
-        {
-            uniform token info:id = "RealityKit.SpatialAudio"
+            uniform bool shouldLoop = 0
         }
     }
 
-    def Xform "PositionalAudio2"
+    def Xform "ChannelAudio2"
     {
-        reorder nameChildren = ["ChannelAudio", "pa2"]
+        reorder nameChildren = ["ChannelAudio", "freesound_community_game_creature_90736_mp3"]
         float3 xformOp:translate = (1.664124, 0.067254454, 2.789814)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitAudioFile "pa2"
-        {
-            uniform asset file = @sound/creature/freesound_community-game-creature-90736.mp3@
-            uniform bool shouldLoop = 1
-        }
-
-        def RealityKitComponent "AudioLibrary"
-        {
-            uniform token info:id = "RealityKit.AudioLibrary"
-
-            def RealityKitDict "resources"
-            {
-                string[] keys = ["freesound_community-game-creature-90736.mp3"]
-                rel values = </Root/freesound_community_game_creature_90736_mp3>
-            }
-        }
-
-        def RealityKitComponent "SpatialAudio"
-        {
-            uniform token info:id = "RealityKit.SpatialAudio"
-        }
-    }
-
-    def Xform "Origin"
-    {
-        reorder nameChildren = ["AmbientAudio", "bgm"]
-        float3 xformOp:translate = (0, 0, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitAudioFile "bgm"
-        {
-            uniform asset file = @sound/loop_sound.wav@
-            uniform bool shouldLoop = 1
-        }
 
         def RealityKitComponent "ChannelAudio"
         {
             uniform token info:id = "RealityKit.ChannelAudio"
         }
 
-        def RealityKitComponent "AudioLibrary"
+        def RealityKitAudioFile "freesound_community_game_creature_90736_mp3"
         {
-            uniform token info:id = "RealityKit.AudioLibrary"
+            uniform asset file = @sound/creature/freesound_community-game-creature-90736.mp3@
+            uniform bool shouldLoop = 0
+        }
+    }
 
-            def RealityKitDict "resources"
-            {
-                string[] keys = ["loop_sound.wav"]
-                rel values = </Root/loop_sound_wav>
-            }
+    def Xform "BGM_01"
+    {
+        reorder nameChildren = ["AmbientAudio", "loop_sound_mp3"]
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "AmbientAudio"
+        {
+            uniform token info:id = "RealityKit.AmbientAudio"
+        }
+
+        def RealityKitAudioFile "loop_sound_mp3"
+        {
+            uniform asset file = @sound/loop_sound.mp3@
+            uniform bool shouldLoop = 0
         }
     }
 
@@ -386,7 +342,6 @@ def Xform "Root"
                         colorSpace = "lin_srgb"
                     )
                     delete color3f inputs:emissiveColor.connect = </Root/SkyDome/Looks/DomeMATSG/file5.outputs:rgb>
-                    float inputs:ior = 1.5
                     float inputs:opacityThreshold
                 }
 
@@ -483,6 +438,18 @@ def Xform "Root"
         }
     }
 
+    def Xform "PointLight"
+    {
+        float3 xformOp:translate = (0.5267027, 1.3195912, -0.86829376)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "PointLight"
+        {
+            token info:id = "RealityKit.PointLight"
+            float intensity = 20000
+        }
+    }
+
     def Xform "DirectionalLight2_1" (
         customData = {
             float3 rotationEulerHint = (0, 1.5707963, 0)
@@ -535,7 +502,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
-            float intensity = 3200
+            float intensity = 3300
 
             def RealityKitStruct "Shadow"
             {
@@ -547,48 +514,6 @@ def Xform "Root"
                 float2 zBounds = (0.01, 10)
             }
         }
-    }
-
-    def Xform "PointLight"
-    {
-        float3 xformOp:translate = (0.5267027, 1.3195912, -0.86829376)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "PointLight"
-        {
-            token info:id = "RealityKit.PointLight"
-            float intensity = 10000
-        }
-    }
-
-    def RealityKitAudioFile "loop_sound_mp3"
-    {
-        uniform asset file = @sound/loop_sound.mp3@
-        uniform bool shouldLoop = 0
-    }
-
-    def RealityKitAudioFile "dbsound_avala_nature_landscape_trekking_246777_mp3"
-    {
-        uniform asset file = @sound/dbsound-avala-nature-landscape-trekking-246777.mp3@
-        uniform bool shouldLoop = 0
-    }
-
-    def RealityKitAudioFile "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
-    {
-        uniform asset file = @sound/creature/daviddumaisaudio-high-tech-spectral-creature-194036.mp3@
-        uniform bool shouldLoop = 0
-    }
-
-    def RealityKitAudioFile "freesound_community_game_creature_90736_mp3"
-    {
-        uniform asset file = @sound/creature/freesound_community-game-creature-90736.mp3@
-        uniform bool shouldLoop = 0
-    }
-
-    def RealityKitAudioFile "loop_sound_wav"
-    {
-        uniform asset file = @sound/loop_sound.wav@
-        uniform bool shouldLoop = 0
     }
 }
 

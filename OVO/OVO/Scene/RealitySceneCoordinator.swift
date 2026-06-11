@@ -363,6 +363,10 @@ final class RealitySceneCoordinator {
         characterController.playImmersionTransitionSound(isShowingFull: isShowingFull)
     }
 
+    func setAltTouchSoundEnabled(_ isEnabled: Bool) {
+        characterController.isAltTouchSoundEnabled = isEnabled
+    }
+
     func beginTouchForDebug() {
         characterController.handle(.touchedByHand(.right))
     }
