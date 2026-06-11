@@ -11,8 +11,8 @@ import RealityKit
 struct PanelAttachmentView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator
+    let islandController: FloatingIslandController
     @State private var islandScene: Entity?
-    @State private var islandRoot: Entity? // 드래그 시 이동 대상
     @State private var dragStartIslandPos: SIMD3<Float>?
     
     
@@ -29,34 +29,14 @@ struct PanelAttachmentView: View {
             // 드래그, 패널 위치, 표시 전환 로직이 mixed/full로 나뉘어 있다.
             // 다음 리팩토링에서는 FloatingIslandController 같은 공통 계층으로 위치/드래그/패널을 통합하고,
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체하는 구조를 목표로 한다.
-            let islandRootEntity = Entity()
-            islandRootEntity.name = SceneConfig.islandRootEntityName
-            islandRootEntity.position = appModel.islandPosition
-
-            var billboard = BillboardComponent()
-            billboard.blendFactor = 0.5
-            islandRootEntity.components.set(billboard)
-
-            content.add(islandRootEntity)
-            islandRootEntity.addChild(immersiveScene)
+            islandController.configureMixedRoot(at: appModel.islandPosition)
+            content.add(islandController.rootEntity)
+            islandController.attachMixedScene(immersiveScene)
             startIslandBobbing(on: immersiveScene)
             
             islandScene = immersiveScene // 빈 entity가 아니라 실제 보이는 모델을 저장하고
-            islandRoot = islandRootEntity
             
             immersiveScene.isEnabled = !appModel.isShowingFull // immersiveScene을 직접 숨김
-            
-            
-            // MARK: - 섬 아래쪽에 드래그 손잡이 추가
-            let handle = Entity()
-                handle.name = SceneConfig.mixedIslandDragHandleName
-                handle.position = SceneConfig.mixedIslandDragHandlePosition
-                handle.components.set(InputTargetComponent())
-                handle.components.set(CollisionComponent(
-                    shapes: [.generateBox(size: SceneConfig.mixedIslandDragHandleCollisionSize)]
-                ))
-                islandRootEntity.addChild(handle)
-            
     
             // MARK: - 버튼 패널
             // TODO(IslandRefactor): 패널은 공중섬 옆에 항상 붙어야 하는 공통 UI다.
@@ -69,9 +49,7 @@ struct PanelAttachmentView: View {
                         controlPanel.position = pos
                     }
                 } else {
-                    controlPanel.position = FloatingIslandPlacement.mixedPanelPosition(
-                        for: appModel.islandPosition
-                    )
+                    controlPanel.position = islandController.mixedPanelPosition()
                 }
                 content.add(controlPanel)
             }
@@ -89,11 +67,7 @@ struct PanelAttachmentView: View {
                     controlPanelEntity?.position = pos
                 }
             } else {
-                if let root = islandRoot {
-                    controlPanelEntity?.position = FloatingIslandPlacement.mixedPanelPosition(
-                        for: root.position
-                    )
-                }
+                controlPanelEntity?.position = islandController.mixedPanelPosition()
             }
         }
         .onChange(of: appModel.fullPanelPosition) { _, newPos in
@@ -107,20 +81,19 @@ struct PanelAttachmentView: View {
                 .onChanged { value in
                     guard !appModel.isShowingFull else { return }               // mixed에서만
                     guard value.entity.name == SceneConfig.mixedIslandDragHandleName else { return }   // 손잡이만
-                    guard let root = islandRoot else { return }
                     
                     if dragStartIslandPos == nil {
-                        dragStartIslandPos = root.position
+                        dragStartIslandPos = islandController.rootEntity.position
                     }
 
                     let translation = value.convert(value.translation3D, from: .local, to: .scene)
                     let offset = SIMD3<Float>(Float(translation.x), Float(translation.y), Float(translation.z))
                     
-                    root.position = (dragStartIslandPos ?? root.position) + offset
-                    appModel.updateMixedIslandPosition(root.position)
-                    controlPanelEntity?.position = FloatingIslandPlacement.mixedPanelPosition(
-                        for: root.position
+                    islandController.updateMixedRootPosition(
+                        (dragStartIslandPos ?? islandController.rootEntity.position) + offset
                     )
+                    appModel.updateMixedIslandPosition(islandController.rootEntity.position)
+                    controlPanelEntity?.position = islandController.mixedPanelPosition()
                 }
                 .onEnded { _ in
                     dragStartIslandPos = nil

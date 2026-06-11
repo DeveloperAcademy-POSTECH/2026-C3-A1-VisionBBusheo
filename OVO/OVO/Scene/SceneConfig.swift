@@ -41,6 +41,8 @@ enum SceneConfig {
     static let fullSceneName = "full"
     static let fullScenePosition: SIMD3<Float> = [0, 0, -1.0]
     static let islandRootEntityName = "IslandRootEntity"
+    static let islandVisualRootName = "IslandVisualRoot"
+    static let islandPanelAnchorName = "IslandPanelAnchor"
     static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5] // 수정 필요
     static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
     static let fullIslandPanelOffset: SIMD3<Float> = [0.3, 0, 0]

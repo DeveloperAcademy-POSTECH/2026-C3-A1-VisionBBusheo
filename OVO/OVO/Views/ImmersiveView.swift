@@ -11,9 +11,8 @@ struct ImmersiveView: View {
     @Environment(\.scenePhase) private var scenePhase
     
     @State private var sceneCoordinator = RealitySceneCoordinator()
+    @State private var islandController = FloatingIslandController()
     @State private var fullHouse: Entity?
-    @State private var signEntity: Entity?
-    @State private var signDragHandle: Entity?
     @State private var permissionNoticeEntity: Entity?
     @State private var hasEnteredImmersiveView = false
     @State private var dragStartHandlePos: SIMD3<Float>?
@@ -32,7 +31,7 @@ struct ImmersiveView: View {
                         
 
                         if let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName) {
-                            signEntity = sign
+                            islandController.configureFullSign(sign)
                         }
                     }
                     
@@ -59,27 +58,11 @@ struct ImmersiveView: View {
                             /// Audio
                             sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
                             
-                            /// 이정표 월드 좌표에 드래그 핸들 생성 (한 번만)
-                            // TODO(IslandRefactor): full_sign은 full 환경의 공중섬 역할이지만,
-                            // 현재는 mixed 공중섬(islandRootEntity)과 별도 드래그/패널 위치 로직을 사용한다.
-                            // 추후 공통 FloatingIslandRoot를 만들면 이 핸들은 mixed/full 공통 IslandDragHandle로 합친다.
-                            if signDragHandle == nil, let sign = signEntity {
-                                let worldPos = sign.position(relativeTo: nil)
-                                
-                                let handle = Entity()
-                                handle.name = SceneConfig.fullIslandDragHandleName
-                                handle.position = FloatingIslandPlacement.fullHandlePosition(
-                                    for: worldPos
-                                )
+                            /// full_sign은 아직 full 에셋 안에 그대로 두고, 핸들/패널 위치만 공통 컨트롤러가 관리한다.
+                            if islandController.fullDragHandle.parent == nil,
+                               let handle = islandController.prepareFullDragHandle() {
                                 appModel.updateFullPanelPosition(forHandlePosition: handle.position)
-                                handle.components.set(InputTargetComponent())
-                                handle.components.set(CollisionComponent(
-                                    shapes: [.generateBox(size: SceneConfig.fullIslandDragHandleCollisionSize)]
-                                ))
                                 content.add(handle)
-                                Task { @MainActor in
-                                        signDragHandle = handle
-                                    }
                             }
                         }
                         
@@ -89,10 +72,7 @@ struct ImmersiveView: View {
                             house.removeFromParent()
                         }
                         // full에서 나오면 핸들도 제거
-                        signDragHandle?.removeFromParent()
-                        Task { @MainActor in
-                            signDragHandle = nil
-                        }
+                        islandController.removeFullDragHandle()
                     }
                     
                     if let noticeEntity = permissionNoticeEntity {
@@ -110,7 +90,10 @@ struct ImmersiveView: View {
                     }
             }
             // 여기서 섬 불러옴 loadImmersiveScene() -> SceneConfig.immersiveSceneNamed으로 찾음
-            PanelAttachmentView(sceneCoordinator: sceneCoordinator)
+            PanelAttachmentView(
+                sceneCoordinator: sceneCoordinator,
+                islandController: islandController
+            )
                 .environment(appModel)
             
         } // ZStack
@@ -119,14 +102,13 @@ struct ImmersiveView: View {
                 .targetedToEntity(where: .has(InputTargetComponent.self))
                 .onChanged { value in
                     guard appModel.isShowingFull else { return }
-                    guard value.entity == signDragHandle else { return }  // 핸들만
-                    guard let handle = signDragHandle else { return }
-                    guard let sign = signEntity else { return }
+                    guard islandController.isFullDragHandle(value.entity) else { return }  // 핸들만
+                    guard let signPosition = islandController.fullSignPosition() else { return }
                     
                     // 드래그 시작 시 위치 저장 (최초 1회)
                     if dragStartHandlePos == nil {
-                        dragStartHandlePos = handle.position
-                        dragStartSignPos = sign.position
+                        dragStartHandlePos = islandController.fullDragHandlePosition()
+                        dragStartSignPos = signPosition
                     }
 
                     let translation = value.convert(value.translation3D, from: .local, to: .scene)
@@ -136,15 +118,16 @@ struct ImmersiveView: View {
                         Float(translation.z)
                     )
 
-                    // 시작 위치 + 누적 이동량 (더하기가 아니라 대입)
-                    handle.position = (dragStartHandlePos ?? handle.position) + offset
-
-                    // 이정표도 스케일 보정해서 이동
-                    let parentScale = sign.parent?.scale(relativeTo: nil) ?? SIMD3<Float>(1, 1, 1)
-                    sign.position = (dragStartSignPos ?? sign.position) + offset / parentScale
+                    islandController.updateFullDrag(
+                        handleStartPosition: dragStartHandlePos ?? islandController.fullDragHandlePosition(),
+                        signStartPosition: dragStartSignPos ?? signPosition,
+                        sceneOffset: offset
+                    )
 
                     // 버튼도 따라가게
-                    appModel.updateFullPanelPosition(forHandlePosition: handle.position)
+                    appModel.updateFullPanelPosition(
+                        forHandlePosition: islandController.fullDragHandlePosition()
+                    )
                 }
                 .onEnded { _ in
                     dragStartHandlePos = nil

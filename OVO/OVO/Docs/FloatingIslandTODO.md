@@ -13,12 +13,14 @@ ImmersiveView
 ├─ RealityView
 │  ├─ full
 │  │  └─ full_sign
-│  └─ signDragHandle
+│  └─ signDragHandle / fullDragHandle
 └─ PanelAttachmentView
    └─ RealityView
       ├─ islandRootEntity
-      │  ├─ mixed
-      │  │  └─ mixed_house
+      │  ├─ IslandVisualRoot
+      │  │  └─ mixed
+      │  │     └─ mixed_house
+      │  ├─ IslandPanelAnchor
       │  └─ islandDragHandle
       └─ controlPanel attachment
 ```
@@ -26,12 +28,14 @@ ImmersiveView
 ## Current Behavior
 
 - `mixed_house`는 `PanelAttachmentView`에서 `mixed` 씬을 로드한 뒤 `islandRootEntity` 아래에 붙는다.
-- `full_sign`은 `ImmersiveView`에서 `full` 씬을 로드한 뒤 `findEntity(named: "full_sign")`으로 찾는다.
+- `full_sign`은 `ImmersiveView`에서 `full` 씬을 로드한 뒤 `findEntity(named: "full_sign")`으로 찾고, `FloatingIslandController`에 참조로 넘긴다.
 - mixed 모드에서는 `mixed` 씬이 보이고, full 모드에서는 `mixed` 씬을 `isEnabled = false`로 숨긴다.
 - full 모드에서는 `full` 씬을 `content.add(house)`로 추가하고, mixed로 돌아오면 `removeFromParent()` 한다.
 - 패널은 mixed에서는 `islandRootEntity.position + panelOffset`, full에서는 `appModel.fullPanelPosition`을 기준으로 이동한다.
 - `mixed` 씬의 표시/숨김은 `PanelAttachmentView`가 담당한다. `ImmersiveView`의 `RealityView`에서는 `PanelAttachmentView`가 가진 mixed 엔티티를 직접 찾을 수 없다.
 - 패널과 핸들 위치 계산은 `FloatingIslandPlacement`가 담당한다. 아직 상태와 드래그 로직은 mixed/full로 분리되어 있다.
+- mixed 공중섬의 `IslandRootEntity`, `IslandVisualRoot`, `IslandPanelAnchor`, `islandDragHandle` 생성은 `FloatingIslandController`가 담당한다.
+- full의 `full_sign`은 아직 `full` 에셋 안에 그대로 두지만, full drag handle 생성, full drag 갱신, full panel 위치 계산은 `FloatingIslandController`가 담당한다.
 
 ## Why This Is Not Ideal
 
@@ -73,6 +77,9 @@ RealityViewContent
 - 완료: `ImmersiveView`에서 다른 `RealityView`의 mixed 씬을 찾으려던 no-op 코드 제거.
 - 완료: mixed/full 패널 및 핸들 위치 계산을 `FloatingIslandPlacement`로 분리.
 - 완료: `AppModel`에 공중섬 위치/패널 위치 갱신 메서드를 추가해 direct assignment를 줄임.
+- 완료: `FloatingIslandController`를 추가해 mixed 공중섬 root/visual/panelAnchor/dragHandle 소유권을 분리함.
+- 완료: `full_sign`은 `full` 에셋 안에 유지하면서, full drag handle과 panel 위치 갱신을 `FloatingIslandController`로 이동.
+- 다음: `full_sign`을 `full` 에셋에서 분리하거나 `IslandVisualRoot` 아래로 이동할 수 있는지 실험한다.
 - 다음: `fullPanelPosition`과 `islandPosition`을 공통 FloatingIsland 상태로 합칠 수 있는지 설계한다.
 - 다음: 공통 `FloatingIslandRoot`가 가져야 할 엔티티 소유권과 상태 생명주기를 설계한다.
 
