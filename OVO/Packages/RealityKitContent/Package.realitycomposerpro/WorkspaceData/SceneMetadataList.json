@@ -3,8 +3,7 @@
     "objectMetadataList" : [
       [
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root",
-        "Materials"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -24,17 +23,7 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "log"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root",
-        "Full_house",
-        "Tree_02_1"
+        "Subdivision_Surface"
       ],
       {
         "isExpanded" : true,
@@ -53,7 +42,7 @@
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
         "Root",
         "Full_house",
-        "Subdivision_Surface"
+        "log"
       ],
       {
         "isExpanded" : true,
@@ -61,7 +50,8 @@
       },
       [
         "01E4F8B2-186E-477C-8E69-A153B89274FB",
-        "Root"
+        "Root",
+        "Materials"
       ],
       {
         "isExpanded" : true,
@@ -72,6 +62,16 @@
         "Root",
         "Full_house",
         "Tree_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "01E4F8B2-186E-477C-8E69-A153B89274FB",
+        "Root",
+        "Full_house",
+        "Tree_02_1"
       ],
       {
         "isExpanded" : true,
@@ -95,20 +95,7 @@
     "objectMetadataList" : [
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
-        "Root",
-        "Origin"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/Origin\/bgm"
-        }
-      },
-      [
-        "597A168F-2DDC-417F-81FD-81D24AA98798",
-        "Root",
-        "SkyDome"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -127,14 +114,20 @@
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
         "Root",
+        "Origin"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "597A168F-2DDC-417F-81FD-81D24AA98798",
+        "Root",
         "Origin2"
       ],
       {
         "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/Origin2\/nature"
-        }
+        "isLocked" : false
       },
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
@@ -143,10 +136,18 @@
       ],
       {
         "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/PositionalAudio2\/pa2"
-        }
+        "isLocked" : false
+      },
+      [
+        "597A168F-2DDC-417F-81FD-81D24AA98798",
+        "Root",
+        "SkyDome",
+        "Looks",
+        "DomeMATSG"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
       },
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
@@ -155,23 +156,12 @@
       ],
       {
         "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/PositionalAudio\/pa1"
-        }
+        "isLocked" : false
       },
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
         "Root",
         "SkyDome"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "597A168F-2DDC-417F-81FD-81D24AA98798",
-        "Root"
       ],
       {
         "isExpanded" : true,
@@ -259,47 +249,7 @@
     "objectMetadataList" : [
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "DirectionalLight"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "SkyDome",
-        "Looks"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "SkyDome",
-        "Dome_01"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "Material"
       ],
       {
         "isExpanded" : true,
@@ -318,15 +268,6 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "SkyDome_1"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
         "SkyDome"
       ],
       {
@@ -337,7 +278,39 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "Material"
+        "SkyDome_1"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkyDome",
+        "Dome_01"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "DirectionalLight"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "character",
+        "Cha"
       ],
       {
         "isExpanded" : true,
@@ -351,6 +324,25 @@
       {
         "disallowsFraming" : true,
         "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "SkyDome",
+        "Looks"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "Material"
+      ],
+      {
+        "isExpanded" : true,
         "isLocked" : false
       }
     ]
@@ -401,7 +393,8 @@
       [
         "C605E9D0-4BEB-4D3E-BA14-76D524C9902C",
         "Root",
-        "Mixed_sign"
+        "Mixed_sign",
+        "Subdivision_Surface_1"
       ],
       {
         "isExpanded" : true,
@@ -410,8 +403,7 @@
       [
         "C605E9D0-4BEB-4D3E-BA14-76D524C9902C",
         "Root",
-        "Mixed_sign",
-        "Subdivision_Surface_1"
+        "Mixed_sign"
       ],
       {
         "isExpanded" : true,
@@ -445,6 +437,15 @@
       [
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root",
+        "Full_house"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "D0D69C97-1AEC-4720-93F9-1092649394A9",
+        "Root",
         "Materials"
       ],
       {
@@ -454,15 +455,6 @@
       [
         "D0D69C97-1AEC-4720-93F9-1092649394A9",
         "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "D0D69C97-1AEC-4720-93F9-1092649394A9",
-        "Root",
-        "Full_house"
       ],
       {
         "isExpanded" : true,
@@ -501,26 +493,6 @@
     "objectMetadataList" : [
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
-        "BGM_02"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/ChannelAudio\/daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
-        }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
         "SkySphere"
       ],
@@ -532,10 +504,10 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "AmbientAudio"
+        "BGM_01"
       ],
       {
-        "isExpanded" : false,
+        "isExpanded" : true,
         "isLocked" : false,
         "selectedAudioFilePrim" : {
           "string" : "\/Root\/loop_sound_mp3"
@@ -543,8 +515,16 @@
       },
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "BGM_01"
+        "ChannelAudio"
       ],
       {
         "isExpanded" : true,
@@ -568,22 +548,24 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "SkyDome"
-      ],
-      {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
         "SkySphere",
         "SkySphere_mat"
       ],
       {
         "isExpanded" : true,
         "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "BGM_02"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
+        }
       },
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
@@ -608,6 +590,16 @@
         "selectedAudioFilePrim" : {
           "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
         }
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "SkyDome"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
       }
     ]
   }
