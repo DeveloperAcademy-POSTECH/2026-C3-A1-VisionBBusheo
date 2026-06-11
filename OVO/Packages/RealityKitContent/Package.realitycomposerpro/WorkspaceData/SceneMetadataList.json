@@ -108,9 +108,7 @@
       [
         "597A168F-2DDC-417F-81FD-81D24AA98798",
         "Root",
-        "SkyDome",
-        "Looks",
-        "DomeMATSG"
+        "SkyDome"
       ],
       {
         "isExpanded" : true,
@@ -218,7 +216,8 @@
       },
       [
         "8329780D-8485-4367-B1F9-9DBEEEF61F42",
-        "Root"
+        "Root",
+        "Cha"
       ],
       {
         "isExpanded" : true,
@@ -322,8 +321,7 @@
         "SkyDome_1"
       ],
       {
-        "disallowsFraming" : true,
-        "isExpanded" : false,
+        "isExpanded" : true,
         "isLocked" : false
       },
       [
@@ -339,8 +337,7 @@
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
-        "character",
-        "Cha"
+        "Material"
       ],
       {
         "isExpanded" : true,
@@ -362,8 +359,7 @@
     "objectMetadataList" : [
       [
         "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB",
-        "Root",
-        "Cha"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -371,7 +367,8 @@
       },
       [
         "AF9776F6-9E2E-43E6-8C1D-0722CDA675BB",
-        "Root"
+        "Root",
+        "Cha"
       ],
       {
         "isExpanded" : true,
@@ -519,7 +516,7 @@
         "isExpanded" : true,
         "isLocked" : false,
         "selectedAudioFilePrim" : {
-          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
+          "string" : "\/Root\/ChannelAudio\/daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
         }
       },
       [
@@ -531,6 +528,18 @@
         "disallowsFraming" : true,
         "isExpanded" : false,
         "isLocked" : false
+      },
+      [
+        "F7F040CA-EB75-443A-9927-420F7BBD908A",
+        "Root",
+        "AmbientAudio"
+      ],
+      {
+        "isExpanded" : false,
+        "isLocked" : false,
+        "selectedAudioFilePrim" : {
+          "string" : "\/Root\/loop_sound_mp3"
+        }
       },
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
@@ -547,25 +556,13 @@
       [
         "F7F040CA-EB75-443A-9927-420F7BBD908A",
         "Root",
-        "ChannelAudio"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false,
-        "selectedAudioFilePrim" : {
-          "string" : "\/Root\/ChannelAudio\/daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
-        }
-      },
-      [
-        "F7F040CA-EB75-443A-9927-420F7BBD908A",
-        "Root",
         "AmbientAudio"
       ],
       {
         "isExpanded" : false,
         "isLocked" : false,
         "selectedAudioFilePrim" : {
-          "string" : "\/Root\/loop_sound_mp3"
+          "string" : "\/Root\/AmbientAudio2\/dbsound_avala_nature_landscape_trekking_246777_mp3"
         }
       },
       [
