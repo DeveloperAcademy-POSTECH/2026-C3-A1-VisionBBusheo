@@ -47,6 +47,9 @@ final class FloatingIslandController {
         mixedIslandModel = mixed
         fullIslandModel = full
 
+        configureHoverInteraction(for: mixed)
+        configureHoverInteraction(for: full)
+
         visualRoot.addChild(mixed)
         visualRoot.addChild(full)
 
@@ -83,5 +86,18 @@ final class FloatingIslandController {
 
     func configureFullSign(_ sign: Entity) {
         sign.isEnabled = false
+    }
+
+    private func configureHoverInteraction(for entity: Entity) {
+        entity.components.set(InputTargetComponent())
+        entity.components.set(HoverEffectComponent())
+
+        let bounds = entity.visualBounds(relativeTo: entity)
+        entity.components.set(CollisionComponent(
+            shapes: [
+                .generateBox(size: bounds.extents)
+                    .offsetBy(translation: bounds.center)
+            ]
+        ))
     }
 }
