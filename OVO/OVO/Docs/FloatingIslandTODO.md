@@ -80,6 +80,7 @@ RealityViewContent
 - 완료: `mixed_house.usdc`, `full_sign.usdc`를 별도 모델로 로드해 공통 `IslandVisualRoot` 아래에서 교체하는 경로 추가.
 - 완료: unified 공중섬 경로에서는 full 씬에 포함된 기존 `full_sign`을 비활성화하고, full 전용 drag handle 생성을 중단함.
 - 완료: 레거시 full 전용 drag handle과 `fullPanelPosition` 상태를 제거함.
+- 완료: `configureMixedRoot`, `updateMixedRootPosition`, `mixedPanelPosition` 등 mixed 전용으로 보이던 공통 API 이름을 `configureRoot`, `updateRootPosition`, `panelPosition`으로 정리함.
 - 다음: 공중섬 root와 panel attachment가 같은 `RealityView`에서 관리되는 현재 구조를 기준으로 이름과 주석을 정리한다.
 - 다음: unified 경로가 기기에서 안정적으로 보이는지 확인한다.
 - 다음: 공통 `FloatingIslandRoot`가 가져야 할 엔티티 소유권과 상태 생명주기를 설계한다.

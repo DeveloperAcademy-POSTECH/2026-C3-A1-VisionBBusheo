@@ -16,11 +16,11 @@ final class FloatingIslandController {
         panelAnchor.name = SceneConfig.islandPanelAnchorName
         panelAnchor.position = SceneConfig.islandPanelOffset
 
-        dragHandle.name = SceneConfig.mixedIslandDragHandleName
-        dragHandle.position = SceneConfig.mixedIslandDragHandlePosition
+        dragHandle.name = SceneConfig.islandDragHandleName
+        dragHandle.position = SceneConfig.islandDragHandlePosition
         dragHandle.components.set(InputTargetComponent())
         dragHandle.components.set(CollisionComponent(
-            shapes: [.generateBox(size: SceneConfig.mixedIslandDragHandleCollisionSize)]
+            shapes: [.generateBox(size: SceneConfig.islandDragHandleCollisionSize)]
         ))
 
         rootEntity.addChild(visualRoot)
@@ -28,7 +28,7 @@ final class FloatingIslandController {
         rootEntity.addChild(dragHandle)
     }
 
-    func configureMixedRoot(at position: SIMD3<Float>) {
+    func configureRoot(at position: SIMD3<Float>) {
         rootEntity.position = position
 
         var billboard = BillboardComponent()
@@ -57,7 +57,7 @@ final class FloatingIslandController {
         updateMode(isShowingFull: isShowingFull)
     }
 
-    func updateMixedRootPosition(_ position: SIMD3<Float>) {
+    func updateRootPosition(_ position: SIMD3<Float>) {
         rootEntity.position = position
     }
 
@@ -70,11 +70,11 @@ final class FloatingIslandController {
 
     func updateControlPanelPosition() {
         guard let controlPanel else { return }
-        controlPanel.position = mixedPanelPosition()
+        controlPanel.position = panelPosition()
     }
 
-    func mixedPanelPosition() -> SIMD3<Float> {
-        FloatingIslandPlacement.mixedPanelPosition(for: rootEntity.position)
+    func panelPosition() -> SIMD3<Float> {
+        FloatingIslandPlacement.panelPosition(for: rootEntity.position)
     }
 
     func configureFullSign(_ sign: Entity) {

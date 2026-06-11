@@ -18,7 +18,7 @@ class AppModel {
     
     var islandPosition: SIMD3<Float> = SceneConfig.islandPosition
 
-    func updateMixedIslandPosition(_ position: SIMD3<Float>) {
+    func updateIslandPosition(_ position: SIMD3<Float>) {
         islandPosition = position
     }
     

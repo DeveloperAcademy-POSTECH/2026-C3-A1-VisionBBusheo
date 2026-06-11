@@ -21,7 +21,7 @@ struct PanelAttachmentView: View {
             // TODO(IslandRefactor): mixed_house와 full_sign은 기능적으로 같은 공중섬 역할이다.
             // 현재는 별도 모델 에셋을 공통 IslandVisualRoot 아래에 올리고,
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체한다.
-            islandController.configureMixedRoot(at: appModel.islandPosition)
+            islandController.configureRoot(at: appModel.islandPosition)
             content.add(islandController.rootEntity)
 
             if SceneConfig.shouldUseUnifiedFloatingIslandModels,
@@ -60,7 +60,7 @@ struct PanelAttachmentView: View {
             DragGesture()
                 .targetedToEntity(where: .has(InputTargetComponent.self))
                 .onChanged { value in
-                    guard value.entity.name == SceneConfig.mixedIslandDragHandleName else { return }   // 손잡이만
+                    guard value.entity.name == SceneConfig.islandDragHandleName else { return }   // 손잡이만
                     
                     if dragStartIslandPos == nil {
                         dragStartIslandPos = islandController.rootEntity.position
@@ -69,10 +69,10 @@ struct PanelAttachmentView: View {
                     let translation = value.convert(value.translation3D, from: .local, to: .scene)
                     let offset = SIMD3<Float>(Float(translation.x), Float(translation.y), Float(translation.z))
                     
-                    islandController.updateMixedRootPosition(
+                    islandController.updateRootPosition(
                         (dragStartIslandPos ?? islandController.rootEntity.position) + offset
                     )
-                    appModel.updateMixedIslandPosition(islandController.rootEntity.position)
+                    appModel.updateIslandPosition(islandController.rootEntity.position)
                     islandController.updateControlPanelPosition()
                 }
                 .onEnded { _ in

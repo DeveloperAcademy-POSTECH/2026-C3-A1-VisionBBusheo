@@ -50,9 +50,9 @@ enum SceneConfig {
     static let islandModelScale: SIMD3<Float> = [0.01, 0.01, 0.01]
     static let fullIslandModelYaw: Float = -0.4548707
     static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
-    static let mixedIslandDragHandleName = "islandDragHandle"
-    static let mixedIslandDragHandlePosition: SIMD3<Float> = [0, -0.05, 0.15]
-    static let mixedIslandDragHandleCollisionSize: SIMD3<Float> = [0.3, 0.15, 0.2]
+    static let islandDragHandleName = "islandDragHandle"
+    static let islandDragHandlePosition: SIMD3<Float> = [0, -0.05, 0.15]
+    static let islandDragHandleCollisionSize: SIMD3<Float> = [0.3, 0.15, 0.2]
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 
