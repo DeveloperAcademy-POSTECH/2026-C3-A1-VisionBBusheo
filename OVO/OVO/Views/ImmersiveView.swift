@@ -32,6 +32,7 @@ struct ImmersiveView: View {
 
                         if let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName) {
                             islandController.configureFullSign(sign)
+                            islandController.adoptFullSignIntoIslandVisualRootIfNeeded()
                         }
                     }
                     

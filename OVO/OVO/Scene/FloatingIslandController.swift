@@ -1,6 +1,12 @@
 import RealityKit
 
 final class FloatingIslandController {
+    private enum RootAttachmentOwner {
+        case none
+        case panelAttachmentRealityView
+        case immersiveRealityView
+    }
+
     let rootEntity = Entity()
     let visualRoot = Entity()
     let panelAnchor = Entity()
@@ -8,6 +14,7 @@ final class FloatingIslandController {
     let fullDragHandle = Entity()
 
     private var fullSign: Entity?
+    private var rootAttachmentOwner: RootAttachmentOwner = .none
 
     init() {
         rootEntity.name = SceneConfig.islandRootEntityName
@@ -41,6 +48,14 @@ final class FloatingIslandController {
         rootEntity.components.set(billboard)
     }
 
+    func markRootAttachedToPanelAttachmentRealityView() {
+        rootAttachmentOwner = .panelAttachmentRealityView
+    }
+
+    func markRootAttachedToImmersiveRealityView() {
+        rootAttachmentOwner = .immersiveRealityView
+    }
+
     func attachMixedScene(_ scene: Entity) {
         visualRoot.addChild(scene)
     }
@@ -55,6 +70,22 @@ final class FloatingIslandController {
 
     func configureFullSign(_ sign: Entity) {
         fullSign = sign
+    }
+
+    @discardableResult
+    func adoptFullSignIntoIslandVisualRootIfNeeded() -> Bool {
+        guard SceneConfig.shouldAdoptFullSignIntoIslandVisualRoot else { return false }
+        guard rootAttachmentOwner == .immersiveRealityView else {
+            print("FloatingIslandController: full_sign adoption skipped because IslandRoot is not in ImmersiveView RealityView.")
+            return false
+        }
+        guard let fullSign else { return false }
+        guard fullSign.parent !== visualRoot else { return true }
+
+        let worldTransform = fullSign.transformMatrix(relativeTo: nil)
+        visualRoot.addChild(fullSign)
+        fullSign.setTransformMatrix(worldTransform, relativeTo: nil)
+        return true
     }
 
     func prepareFullDragHandle() -> Entity? {

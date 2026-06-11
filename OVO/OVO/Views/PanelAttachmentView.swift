@@ -31,6 +31,7 @@ struct PanelAttachmentView: View {
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체하는 구조를 목표로 한다.
             islandController.configureMixedRoot(at: appModel.islandPosition)
             content.add(islandController.rootEntity)
+            islandController.markRootAttachedToPanelAttachmentRealityView()
             islandController.attachMixedScene(immersiveScene)
             startIslandBobbing(on: immersiveScene)
             

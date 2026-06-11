@@ -36,6 +36,8 @@ ImmersiveView
 - 패널과 핸들 위치 계산은 `FloatingIslandPlacement`가 담당한다. 아직 상태와 드래그 로직은 mixed/full로 분리되어 있다.
 - mixed 공중섬의 `IslandRootEntity`, `IslandVisualRoot`, `IslandPanelAnchor`, `islandDragHandle` 생성은 `FloatingIslandController`가 담당한다.
 - full의 `full_sign`은 아직 `full` 에셋 안에 그대로 두지만, full drag handle 생성, full drag 갱신, full panel 위치 계산은 `FloatingIslandController`가 담당한다.
+- `SceneConfig.shouldAdoptFullSignIntoIslandVisualRoot`는 기본값 `false`다. 이 플래그를 켜면 `full_sign`을 `IslandVisualRoot` 아래로 옮기는 실험 API가 동작한다.
+- 현재 `IslandRootEntity`는 `PanelAttachmentView`의 `RealityView`에 붙고, `full_sign`은 `ImmersiveView`의 `RealityView`에 있다. 그래서 controller는 root가 `ImmersiveView`의 `RealityView`에 붙었다고 표시된 경우에만 adoption을 허용한다.
 
 ## Why This Is Not Ideal
 
@@ -79,7 +81,11 @@ RealityViewContent
 - 완료: `AppModel`에 공중섬 위치/패널 위치 갱신 메서드를 추가해 direct assignment를 줄임.
 - 완료: `FloatingIslandController`를 추가해 mixed 공중섬 root/visual/panelAnchor/dragHandle 소유권을 분리함.
 - 완료: `full_sign`은 `full` 에셋 안에 유지하면서, full drag handle과 panel 위치 갱신을 `FloatingIslandController`로 이동.
-- 다음: `full_sign`을 `full` 에셋에서 분리하거나 `IslandVisualRoot` 아래로 이동할 수 있는지 실험한다.
+- 완료: `full_sign`을 `IslandVisualRoot` 아래로 이동하는 실험 API와 안전 플래그를 추가함. 기본값은 꺼져 있다.
+- 완료: root가 다른 `RealityView`에 붙은 상태에서 `full_sign` adoption이 실행되지 않도록 안전장치를 추가함.
+- 다음: `mixed` 공중섬과 `full` 공중섬이 서로 다른 `RealityView`에 있는 문제를 해결할지 결정한다.
+- 다음: 가능하면 공중섬 root와 패널 attachment를 같은 `RealityView`에서 관리하도록 구조를 재설계한다.
+- 다음: 또는 Reality Composer Pro에서 `mixed_house`와 `full_sign`을 별도 에셋으로 분리해 공통 root 아래에 로드한다.
 - 다음: `fullPanelPosition`과 `islandPosition`을 공통 FloatingIsland 상태로 합칠 수 있는지 설계한다.
 - 다음: 공통 `FloatingIslandRoot`가 가져야 할 엔티티 소유권과 상태 생명주기를 설계한다.
 

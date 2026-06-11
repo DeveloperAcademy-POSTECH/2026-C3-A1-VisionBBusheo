@@ -40,6 +40,7 @@ enum SceneConfig {
     // 공중섬 설정
     static let fullSceneName = "full"
     static let fullScenePosition: SIMD3<Float> = [0, 0, -1.0]
+    static let shouldAdoptFullSignIntoIslandVisualRoot = false
     static let islandRootEntityName = "IslandRootEntity"
     static let islandVisualRootName = "IslandVisualRoot"
     static let islandPanelAnchorName = "IslandPanelAnchor"
