@@ -12,8 +12,12 @@ struct ImmersiveView: View {
     
     @State private var sceneCoordinator = RealitySceneCoordinator()
     @State private var fullHouse: Entity?
+    @State private var signEntity: Entity?
+    @State private var signDragHandle: Entity?
     @State private var permissionNoticeEntity: Entity?
     @State private var hasEnteredImmersiveView = false
+    @State private var dragStartHandlePos: SIMD3<Float>?
+    @State private var dragStartSignPos: SIMD3<Float>?
     
     private let permissionNoticeAttachmentID = "permissionNoticeAttachment"
     
@@ -25,6 +29,11 @@ struct ImmersiveView: View {
                     if let house = try? await Entity(named: "full", in: realityKitContentBundle) {
                         house.position = [0, 0, -1.0]
                         fullHouse = house
+                        
+
+                        if let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName) {
+                            signEntity = sign
+                        }
                     }
                     
                     if let noticeEntity = attachments.entity(for: permissionNoticeAttachmentID) {
@@ -49,12 +58,35 @@ struct ImmersiveView: View {
                             content.add(house)
                             /// Audio
                             sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
+                            
+                            /// 이정표 월드 좌표에 드래그 핸들 생성 (한 번만)
+                            if signDragHandle == nil, let sign = signEntity {
+                                let worldPos = sign.position(relativeTo: nil)
+                                
+                                let handle = Entity()
+                                handle.name = "signDragHandle"
+                                handle.position = worldPos + SIMD3<Float>(0.3, 0, 0)
+                                appModel.fullPanelPosition = handle.position + SIMD3<Float>(0.3, 0, 0)
+                                handle.components.set(InputTargetComponent())
+                                handle.components.set(CollisionComponent(
+                                    shapes: [.generateBox(size: SIMD3<Float>(0.75, 1.5, 0.75))]  // 납작한 박스 영역
+                                ))
+                                content.add(handle)
+                                Task { @MainActor in
+                                        signDragHandle = handle
+                                    }
+                            }
                         }
                         
                     } else {
                         if house.parent != nil {
                             sceneCoordinator.stopSceneAudio()
                             house.removeFromParent()
+                        }
+                        // full에서 나오면 핸들도 제거
+                        signDragHandle?.removeFromParent()
+                        Task { @MainActor in
+                            signDragHandle = nil
                         }
                     }
                     
@@ -81,19 +113,61 @@ struct ImmersiveView: View {
             PanelAttachmentView(sceneCoordinator: sceneCoordinator)
                 .environment(appModel)
             
-        }
+        } // ZStack
+        .gesture(
+            DragGesture()
+                .targetedToEntity(where: .has(InputTargetComponent.self))
+                .onChanged { value in
+                    guard appModel.isShowingFull else { return }
+                    guard value.entity == signDragHandle else { return }  // 핸들만
+                    guard let handle = signDragHandle else { return }
+                    guard let sign = signEntity else { return }
+                    
+                    // 드래그 시작 시 위치 저장 (최초 1회)
+                    if dragStartHandlePos == nil {
+                        dragStartHandlePos = handle.position
+                        dragStartSignPos = sign.position
+                    }
+
+                    let translation = value.convert(value.translation3D, from: .local, to: .scene)
+                    let offset = SIMD3<Float>(
+                        Float(translation.x),
+                        Float(translation.y),
+                        Float(translation.z)
+                    )
+
+                    // 시작 위치 + 누적 이동량 (더하기가 아니라 대입)
+                    handle.position = (dragStartHandlePos ?? handle.position) + offset
+
+                    // 이정표도 스케일 보정해서 이동
+                    let parentScale = sign.parent?.scale(relativeTo: nil) ?? SIMD3<Float>(1, 1, 1)
+                    sign.position = (dragStartSignPos ?? sign.position) + offset / parentScale
+
+                    // 버튼도 따라가게
+                    appModel.fullPanelPosition = handle.position + SIMD3<Float>(0.3, 0, 0)
+                }
+                .onEnded { _ in
+                    dragStartHandlePos = nil
+                    dragStartSignPos = nil
+                }
+        )
         .onAppear {
             appModel.isShowingFull = false // 여기도 추가
             appModel.enterImmersiveExperience()
             hasEnteredImmersiveView = true
         }
         .onChange(of: appModel.isShowingFull) { _, isShowingFull in
-            guard hasEnteredImmersiveView else {
-                return
-            }
+            guard hasEnteredImmersiveView else {  return  }
+            
+            // 드래그 관련 상태 초기화
+            dragStartHandlePos = nil
+            dragStartSignPos = nil
+            appModel.fullPanelPosition = nil   // 이전 드래그 위치 
 
             sceneCoordinator.playImmersionTransitionSound(isShowingFull: isShowingFull)
+        
         }
+        
     }
     
     private func openAppSettings() {
