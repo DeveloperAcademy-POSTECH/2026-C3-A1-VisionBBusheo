@@ -36,8 +36,20 @@ enum SceneConfig {
     static let motionRootName = "MotionRoot"
     static let bobbingPivotName = "BobbingPivot"
     static let yaruRootName = "YaruRoot"
+
+    // 공중섬 설정
+    static let fullSceneName = "full"
+    static let fullScenePosition: SIMD3<Float> = [0, 0, -1.0]
     static let islandRootEntityName = "IslandRootEntity"
     static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5] // 수정 필요
+    static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
+    static let fullIslandPanelOffset: SIMD3<Float> = [0.3, 0, 0]
+    static let mixedIslandDragHandleName = "islandDragHandle"
+    static let fullIslandDragHandleName = "signDragHandle"
+    static let mixedIslandDragHandlePosition: SIMD3<Float> = [0, -0.05, 0.15]
+    static let mixedIslandDragHandleCollisionSize: SIMD3<Float> = [0.3, 0.15, 0.2]
+    static let fullIslandDragHandleOffset: SIMD3<Float> = [0.3, 0, 0]
+    static let fullIslandDragHandleCollisionSize: SIMD3<Float> = [0.75, 1.5, 0.75]
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 

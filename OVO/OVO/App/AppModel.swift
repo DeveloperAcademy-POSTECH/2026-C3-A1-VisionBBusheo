@@ -18,6 +18,18 @@ class AppModel {
     
     var fullPanelPosition: SIMD3<Float>? = nil
     var islandPosition: SIMD3<Float> = SceneConfig.islandPosition
+
+    func updateMixedIslandPosition(_ position: SIMD3<Float>) {
+        islandPosition = position
+    }
+
+    func updateFullPanelPosition(forHandlePosition handlePosition: SIMD3<Float>) {
+        fullPanelPosition = FloatingIslandPlacement.fullPanelPosition(for: handlePosition)
+    }
+
+    func clearFullPanelPosition() {
+        fullPanelPosition = nil
+    }
     
 //    var immersionStyle: ImmersionStyle {
 //        isShowingFull

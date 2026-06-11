@@ -26,8 +26,8 @@ struct ImmersiveView: View {
             RealityView { content, attachments in
                     await sceneCoordinator.setup(content: content, appModel: appModel)
                     /// full_house 미리 로드해두고, 처음엔 추가하지 않음
-                    if let house = try? await Entity(named: "full", in: realityKitContentBundle) {
-                        house.position = [0, 0, -1.0]
+                    if let house = try? await Entity(named: SceneConfig.fullSceneName, in: realityKitContentBundle) {
+                        house.position = SceneConfig.fullScenePosition
                         fullHouse = house
                         
 
@@ -67,12 +67,14 @@ struct ImmersiveView: View {
                                 let worldPos = sign.position(relativeTo: nil)
                                 
                                 let handle = Entity()
-                                handle.name = "signDragHandle"
-                                handle.position = worldPos + SIMD3<Float>(0.3, 0, 0)
-                                appModel.fullPanelPosition = handle.position + SIMD3<Float>(0.3, 0, 0)
+                                handle.name = SceneConfig.fullIslandDragHandleName
+                                handle.position = FloatingIslandPlacement.fullHandlePosition(
+                                    for: worldPos
+                                )
+                                appModel.updateFullPanelPosition(forHandlePosition: handle.position)
                                 handle.components.set(InputTargetComponent())
                                 handle.components.set(CollisionComponent(
-                                    shapes: [.generateBox(size: SIMD3<Float>(0.75, 1.5, 0.75))]  // 납작한 박스 영역
+                                    shapes: [.generateBox(size: SceneConfig.fullIslandDragHandleCollisionSize)]
                                 ))
                                 content.add(handle)
                                 Task { @MainActor in
@@ -91,13 +93,6 @@ struct ImmersiveView: View {
                         Task { @MainActor in
                             signDragHandle = nil
                         }
-                    }
-                    
-                    /// PanelAttachmentView에서 섬을 불러오니까 이 안에선 당연히 못찾음
-                    // TODO(IslandRefactor): mixed_house와 full_sign이 같은 공중섬 시스템이 되면
-                    // ImmersiveView에서 다른 RealityView의 mixed 씬을 찾으려는 흐름 자체를 제거한다.
-                    if let island = content.entities.first(where: { $0.name == SceneConfig.immersiveSceneName }) { // mixed에 띄워진 mixed.usda
-                        island.isEnabled = !appModel.isShowingFull   // full 진입 시 섬 숨김
                     }
                     
                     if let noticeEntity = permissionNoticeEntity {
@@ -149,7 +144,7 @@ struct ImmersiveView: View {
                     sign.position = (dragStartSignPos ?? sign.position) + offset / parentScale
 
                     // 버튼도 따라가게
-                    appModel.fullPanelPosition = handle.position + SIMD3<Float>(0.3, 0, 0)
+                    appModel.updateFullPanelPosition(forHandlePosition: handle.position)
                 }
                 .onEnded { _ in
                     dragStartHandlePos = nil
@@ -167,7 +162,7 @@ struct ImmersiveView: View {
             // 드래그 관련 상태 초기화
             dragStartHandlePos = nil
             dragStartSignPos = nil
-            appModel.fullPanelPosition = nil   // 이전 드래그 위치 
+            appModel.clearFullPanelPosition()   // 이전 드래그 위치
 
             sceneCoordinator.playImmersionTransitionSound(isShowingFull: isShowingFull)
         

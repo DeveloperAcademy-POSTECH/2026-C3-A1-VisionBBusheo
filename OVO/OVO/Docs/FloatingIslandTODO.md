@@ -4,7 +4,7 @@
 
 현재 앱에는 mixed 환경의 `mixed_house`와 full 환경의 `full_sign`이 별도 흐름으로 관리된다. 두 엔티티는 기능적으로 같은 공중섬 역할을 하지만, 지금은 로드 위치, 드래그 핸들, 패널 위치 계산, 표시 전환 방식이 분리되어 있다.
 
-이번 커밋에서는 구조를 바꾸지 않고 현재 의도와 다음 리팩토링 TODO를 명확히 남긴다.
+이번 단계에서는 구조를 크게 바꾸지 않고 현재 의도와 다음 리팩토링 TODO를 명확히 남긴다. 또한 공중섬 관련 하드코딩 값을 `SceneConfig`로 모으고, 패널/핸들 위치 계산을 `FloatingIslandPlacement`로 분리한다.
 
 ## Current Structure
 
@@ -30,6 +30,8 @@ ImmersiveView
 - mixed 모드에서는 `mixed` 씬이 보이고, full 모드에서는 `mixed` 씬을 `isEnabled = false`로 숨긴다.
 - full 모드에서는 `full` 씬을 `content.add(house)`로 추가하고, mixed로 돌아오면 `removeFromParent()` 한다.
 - 패널은 mixed에서는 `islandRootEntity.position + panelOffset`, full에서는 `appModel.fullPanelPosition`을 기준으로 이동한다.
+- `mixed` 씬의 표시/숨김은 `PanelAttachmentView`가 담당한다. `ImmersiveView`의 `RealityView`에서는 `PanelAttachmentView`가 가진 mixed 엔티티를 직접 찾을 수 없다.
+- 패널과 핸들 위치 계산은 `FloatingIslandPlacement`가 담당한다. 아직 상태와 드래그 로직은 mixed/full로 분리되어 있다.
 
 ## Why This Is Not Ideal
 
@@ -58,10 +60,21 @@ RealityViewContent
 - `FloatingIslandController` 또는 `IslandSceneCoordinator`를 만들어 공중섬의 위치, 드래그, 패널 기준점을 한 곳에서 관리한다.
 - mixed/full 공통 `IslandRootEntity`를 만든다.
 - `mixed_house`와 `full_sign`을 공통 `IslandVisualRoot` 아래에서 교체하거나 숨김 처리한다.
-- 패널 위치 계산을 `PanelAnchor` 기준으로 통합한다.
-- `appModel.fullPanelPosition`과 `appModel.islandPosition`의 역할을 정리한다.
+- 패널 위치 계산을 `PanelAnchor` 기준으로 통합한다. 현재는 `FloatingIslandPlacement`로 위치 계산만 먼저 분리되어 있다.
+- `appModel.fullPanelPosition`과 `appModel.islandPosition`의 역할을 정리한다. 현재는 직접 대입을 줄이고 `updateMixedIslandPosition`, `updateFullPanelPosition`, `clearFullPanelPosition`으로 상태 갱신을 모았다.
 - full 환경 전체와 `full_sign` 공중섬 역할을 분리할 수 있는지 Reality Composer Pro 에셋 구조를 확인한다.
 - 가능하다면 `mixed_house`, `full_sign`, `full_environment`를 별도 에셋으로 분리한다.
+
+## Progress
+
+- 완료: 현재 mixed/full 공중섬 구조와 목표 구조 문서화.
+- 완료: 공중섬 관련 하드코딩 값을 `SceneConfig`로 이동.
+- 완료: `IslandRootEntity` 이름 복구.
+- 완료: `ImmersiveView`에서 다른 `RealityView`의 mixed 씬을 찾으려던 no-op 코드 제거.
+- 완료: mixed/full 패널 및 핸들 위치 계산을 `FloatingIslandPlacement`로 분리.
+- 완료: `AppModel`에 공중섬 위치/패널 위치 갱신 메서드를 추가해 direct assignment를 줄임.
+- 다음: `fullPanelPosition`과 `islandPosition`을 공통 FloatingIsland 상태로 합칠 수 있는지 설계한다.
+- 다음: 공통 `FloatingIslandRoot`가 가져야 할 엔티티 소유권과 상태 생명주기를 설계한다.
 
 ## Migration Notes
 

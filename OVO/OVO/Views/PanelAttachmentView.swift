@@ -18,7 +18,6 @@ struct PanelAttachmentView: View {
     
     /// isShowingFull에 따라 버튼의 위치를 다르게 띄우기 위해서
     @State private var controlPanelEntity: Entity?
-    private let panelOffset = SIMD3<Float>(0.6, 0, 0)
     
     var body: some View {
         RealityView { content, attachments in
@@ -31,7 +30,7 @@ struct PanelAttachmentView: View {
             // 다음 리팩토링에서는 FloatingIslandController 같은 공통 계층으로 위치/드래그/패널을 통합하고,
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체하는 구조를 목표로 한다.
             let islandRootEntity = Entity()
-//            islandRootEntity.name = SceneConfig.islandRootEntityName
+            islandRootEntity.name = SceneConfig.islandRootEntityName
             islandRootEntity.position = appModel.islandPosition
 
             var billboard = BillboardComponent()
@@ -50,11 +49,11 @@ struct PanelAttachmentView: View {
             
             // MARK: - 섬 아래쪽에 드래그 손잡이 추가
             let handle = Entity()
-                handle.name = "islandDragHandle"
-                handle.position = SIMD3<Float>(0, -0.05, 0.15)   // 섬 중심 아래보다 살짝 앞쪽
+                handle.name = SceneConfig.mixedIslandDragHandleName
+                handle.position = SceneConfig.mixedIslandDragHandlePosition
                 handle.components.set(InputTargetComponent())
                 handle.components.set(CollisionComponent(
-                    shapes: [.generateBox(size: SIMD3<Float>(0.3, 0.15, 0.2))]  // 납작한 박스 영역
+                    shapes: [.generateBox(size: SceneConfig.mixedIslandDragHandleCollisionSize)]
                 ))
                 islandRootEntity.addChild(handle)
             
@@ -70,7 +69,9 @@ struct PanelAttachmentView: View {
                         controlPanel.position = pos
                     }
                 } else {
-                    controlPanel.position = appModel.islandPosition + panelOffset
+                    controlPanel.position = FloatingIslandPlacement.mixedPanelPosition(
+                        for: appModel.islandPosition
+                    )
                 }
                 content.add(controlPanel)
             }
@@ -89,7 +90,9 @@ struct PanelAttachmentView: View {
                 }
             } else {
                 if let root = islandRoot {
-                    controlPanelEntity?.position = root.position + panelOffset
+                    controlPanelEntity?.position = FloatingIslandPlacement.mixedPanelPosition(
+                        for: root.position
+                    )
                 }
             }
         }
@@ -103,7 +106,7 @@ struct PanelAttachmentView: View {
                 .targetedToEntity(where: .has(InputTargetComponent.self))
                 .onChanged { value in
                     guard !appModel.isShowingFull else { return }               // mixed에서만
-                    guard value.entity.name == "islandDragHandle" else { return }   // 손잡이만
+                    guard value.entity.name == SceneConfig.mixedIslandDragHandleName else { return }   // 손잡이만
                     guard let root = islandRoot else { return }
                     
                     if dragStartIslandPos == nil {
@@ -114,8 +117,10 @@ struct PanelAttachmentView: View {
                     let offset = SIMD3<Float>(Float(translation.x), Float(translation.y), Float(translation.z))
                     
                     root.position = (dragStartIslandPos ?? root.position) + offset
-                    appModel.islandPosition = root.position
-                    controlPanelEntity?.position = root.position + panelOffset
+                    appModel.updateMixedIslandPosition(root.position)
+                    controlPanelEntity?.position = FloatingIslandPlacement.mixedPanelPosition(
+                        for: root.position
+                    )
                 }
                 .onEnded { _ in
                     dragStartIslandPos = nil
