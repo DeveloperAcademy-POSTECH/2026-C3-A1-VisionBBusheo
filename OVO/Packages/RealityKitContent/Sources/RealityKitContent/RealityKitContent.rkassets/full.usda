@@ -382,8 +382,8 @@ def Xform "Root"
                     color3f inputs:diffuseColor = (0, 0.9882353, 0.9607843) (
                         colorSpace = "srgb_displayp3"
                     )
-                    color3f inputs:emissiveColor = (0.99445504, 0.9944551, 0.99445504) (
-                        colorSpace = "lin_srgb"
+                    color3f inputs:emissiveColor = (0.7773593, 0.7849805, 0.7849805) (
+                        colorSpace = "srgb_displayp3"
                     )
                     delete color3f inputs:emissiveColor.connect = </Root/SkyDome/Looks/DomeMATSG/file5.outputs:rgb>
                     float inputs:opacityThreshold
@@ -509,7 +509,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
-            float intensity = 1800
+            float intensity = 1200
 
             def RealityKitStruct "Shadow"
             {
@@ -525,7 +525,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
-            float intensity = 1800
+            float intensity = 1200
 
             def RealityKitStruct "Shadow"
             {
@@ -546,7 +546,7 @@ def Xform "Root"
         def RealityKitComponent "DirectionalLight"
         {
             token info:id = "RealityKit.DirectionalLight"
-            float intensity = 3300
+            float intensity = 3000
 
             def RealityKitStruct "Shadow"
             {
