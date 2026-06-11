@@ -22,10 +22,8 @@ struct FloatingIslandAttachmentView: View {
             islandController.configureRoot(at: appModel.islandPosition)
             content.add(islandController.rootEntity)
 
-            if let mixedIsland = await loadIslandModel(named: SceneConfig.mixedIslandModelName),
-               let fullIsland = await loadIslandModel(named: SceneConfig.fullIslandModelName) {
-                islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland)
-                startIslandBobbing(on: islandController.visualRoot)
+            if !islandController.hasIslandModels {
+                await loadAndAttachIslandModels()
             }
             
             islandController.updateMode(isShowingFull: appModel.isShowingFull)
@@ -72,6 +70,18 @@ struct FloatingIslandAttachmentView: View {
                     dragStartIslandPos = nil
                 }
         )
+    }
+
+    private func loadAndAttachIslandModels() async {
+        guard let mixedIsland = await loadIslandModel(named: SceneConfig.mixedIslandModelName),
+              let fullIsland = await loadIslandModel(named: SceneConfig.fullIslandModelName) else {
+            print("공중섬 모델 구성을 완료하지 못했습니다.")
+            return
+        }
+
+        if islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland) {
+            startIslandBobbing(on: islandController.visualRoot)
+        }
     }
 
     private func loadIslandModel(named name: String) async -> Entity? {

@@ -10,6 +10,10 @@ final class FloatingIslandController {
     private var fullIslandModel: Entity?
     private var controlPanel: Entity?
 
+    var hasIslandModels: Bool {
+        mixedIslandModel != nil && fullIslandModel != nil
+    }
+
     init() {
         rootEntity.name = SceneConfig.islandRootEntityName
         visualRoot.name = SceneConfig.islandVisualRootName
@@ -36,12 +40,17 @@ final class FloatingIslandController {
         rootEntity.components.set(billboard)
     }
 
-    func attachIslandModels(mixed: Entity, full: Entity) {
+    @discardableResult
+    func attachIslandModels(mixed: Entity, full: Entity) -> Bool {
+        guard !hasIslandModels else { return false }
+
         mixedIslandModel = mixed
         fullIslandModel = full
 
         visualRoot.addChild(mixed)
         visualRoot.addChild(full)
+
+        return true
     }
 
     func configureControlPanel(

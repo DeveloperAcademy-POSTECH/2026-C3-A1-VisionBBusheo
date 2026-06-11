@@ -83,6 +83,7 @@ RealityViewContent
 - 완료: `configureMixedRoot`, `updateMixedRootPosition`, `mixedPanelPosition` 등 mixed 전용으로 보이던 공통 API 이름을 `configureRoot`, `updateRootPosition`, `panelPosition`으로 정리함.
 - 완료: `SceneConfig.shouldUseUnifiedFloatingIslandModels` 플래그와 `mixed.usda` fallback 로드 경로를 제거함.
 - 완료: `PanelAttachmentView`를 `FloatingIslandAttachmentView`로 이름 변경함.
+- 완료: 공중섬 모델과 bobbing animation이 중복 attach/play 되지 않도록 방어를 추가함.
 - 다음: unified 경로가 기기에서 안정적으로 보이는지 확인한다.
 - 다음: 공통 `FloatingIslandRoot`가 가져야 할 엔티티 소유권과 상태 생명주기를 설계한다.
 
