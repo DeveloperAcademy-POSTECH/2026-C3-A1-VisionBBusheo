@@ -13,6 +13,8 @@ final class FloatingIslandController {
     let dragHandle = Entity()
     let fullDragHandle = Entity()
 
+    private var mixedScene: Entity?
+    private var controlPanel: Entity?
     private var fullSign: Entity?
     private var rootAttachmentOwner: RootAttachmentOwner = .none
 
@@ -57,11 +59,43 @@ final class FloatingIslandController {
     }
 
     func attachMixedScene(_ scene: Entity) {
+        mixedScene = scene
         visualRoot.addChild(scene)
+    }
+
+    func configureControlPanel(
+        _ panel: Entity,
+        isShowingFull: Bool,
+        fullPanelPosition: SIMD3<Float>?
+    ) {
+        controlPanel = panel
+        updateMode(isShowingFull: isShowingFull, fullPanelPosition: fullPanelPosition)
     }
 
     func updateMixedRootPosition(_ position: SIMD3<Float>) {
         rootEntity.position = position
+    }
+
+    func updateMode(isShowingFull: Bool, fullPanelPosition: SIMD3<Float>?) {
+        mixedScene?.isEnabled = !isShowingFull
+        updateControlPanelPosition(
+            isShowingFull: isShowingFull,
+            fullPanelPosition: fullPanelPosition
+        )
+    }
+
+    func updateControlPanelPosition(
+        isShowingFull: Bool,
+        fullPanelPosition: SIMD3<Float>?
+    ) {
+        guard let controlPanel else { return }
+
+        if isShowingFull {
+            guard let fullPanelPosition else { return }
+            controlPanel.position = fullPanelPosition
+        } else {
+            controlPanel.position = mixedPanelPosition()
+        }
     }
 
     func mixedPanelPosition() -> SIMD3<Float> {

@@ -12,12 +12,7 @@ struct PanelAttachmentView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator
     let islandController: FloatingIslandController
-    @State private var islandScene: Entity?
     @State private var dragStartIslandPos: SIMD3<Float>?
-    
-    
-    /// isShowingFull에 따라 버튼의 위치를 다르게 띄우기 위해서
-    @State private var controlPanelEntity: Entity?
     
     var body: some View {
         RealityView { content, attachments in
@@ -35,23 +30,21 @@ struct PanelAttachmentView: View {
             islandController.attachMixedScene(immersiveScene)
             startIslandBobbing(on: immersiveScene)
             
-            islandScene = immersiveScene // 빈 entity가 아니라 실제 보이는 모델을 저장하고
-            
-            immersiveScene.isEnabled = !appModel.isShowingFull // immersiveScene을 직접 숨김
+            islandController.updateMode(
+                isShowingFull: appModel.isShowingFull,
+                fullPanelPosition: appModel.fullPanelPosition
+            )
     
             // MARK: - 버튼 패널
             // TODO(IslandRefactor): 패널은 공중섬 옆에 항상 붙어야 하는 공통 UI다.
             // 현재 mixed에서는 islandRoot 위치를 기준으로 배치하고, full에서는 appModel.fullPanelPosition을 사용한다.
             // 공통 IslandRoot/PanelAnchor가 생기면 panel.position 계산을 하나로 합친다.
             if let controlPanel = attachments.entity(for: "control") {
-                controlPanelEntity = controlPanel
-                if appModel.isShowingFull {
-                    if let pos = appModel.fullPanelPosition {
-                        controlPanel.position = pos
-                    }
-                } else {
-                    controlPanel.position = islandController.mixedPanelPosition()
-                }
+                islandController.configureControlPanel(
+                    controlPanel,
+                    isShowingFull: appModel.isShowingFull,
+                    fullPanelPosition: appModel.fullPanelPosition
+                )
                 content.add(controlPanel)
             }
         }
@@ -62,19 +55,16 @@ struct PanelAttachmentView: View {
             }
         } // attachments
         .onChange(of: appModel.isShowingFull) { _, isFull in
-            islandScene?.isEnabled = !isFull
-            if isFull {
-                if let pos = appModel.fullPanelPosition {
-                    controlPanelEntity?.position = pos
-                }
-            } else {
-                controlPanelEntity?.position = islandController.mixedPanelPosition()
-            }
+            islandController.updateMode(
+                isShowingFull: isFull,
+                fullPanelPosition: appModel.fullPanelPosition
+            )
         }
         .onChange(of: appModel.fullPanelPosition) { _, newPos in
-            guard appModel.isShowingFull else { return }
-            guard let pos = newPos else { return }
-            controlPanelEntity?.position = pos
+            islandController.updateControlPanelPosition(
+                isShowingFull: appModel.isShowingFull,
+                fullPanelPosition: newPos
+            )
         }
         .gesture(
             DragGesture()
@@ -94,7 +84,10 @@ struct PanelAttachmentView: View {
                         (dragStartIslandPos ?? islandController.rootEntity.position) + offset
                     )
                     appModel.updateMixedIslandPosition(islandController.rootEntity.position)
-                    controlPanelEntity?.position = islandController.mixedPanelPosition()
+                    islandController.updateControlPanelPosition(
+                        isShowingFull: appModel.isShowingFull,
+                        fullPanelPosition: appModel.fullPanelPosition
+                    )
                 }
                 .onEnded { _ in
                     dragStartIslandPos = nil
