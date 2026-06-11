@@ -13,11 +13,13 @@ struct ImmersiveView: View {
     @State private var sceneCoordinator = RealitySceneCoordinator()
     @State private var fullHouse: Entity?
     @State private var signEntity: Entity?
+    @State private var signRoot: Entity?
 
     @State private var permissionNoticeEntity: Entity?
     @State private var hasEnteredImmersiveView = false
 
     @State private var dragStartSignPos: SIMD3<Float>?
+    @State private var dragStartRootPos: SIMD3<Float>?
     
     private let permissionNoticeAttachmentID = "permissionNoticeAttachment"
     
@@ -32,14 +34,28 @@ struct ImmersiveView: View {
                         
 
                         if let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName) {
-                            signEntity = sign
+                            let root = Entity()
+                            root.name = "signRoot"
+                            root.position = sign.position
+                            
+                            var billboard = BillboardComponent()
+                            billboard.blendFactor = 0.5
+                            root.components.set(billboard)
+                            
+                            house.addChild(root)
+                            root.addChild(sign)
+                            sign.position = .zero
                             
                             // 호버 이펙트 추가
                             sign.components.set(InputTargetComponent())
                             sign.components.set(HoverEffectComponent())
-                            // 이정표 모델의 visualBounds를 기반으로 콜리전 생성
                             let bounds = sign.visualBounds(relativeTo: sign)
                             sign.components.set(CollisionComponent(shapes: [.generateBox(size: bounds.extents).offsetBy(translation: bounds.center)]))
+                            
+                            signEntity = sign
+                            signRoot = root
+                            
+                            startSignBobbing(on: sign)
                         }
                     }
                     
@@ -67,8 +83,8 @@ struct ImmersiveView: View {
                             sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
                             
                             /// 이정표 월드 좌표에 맞춰 패널 초기 위치 설정
-                            if appModel.fullPanelPosition == nil, let sign = signEntity {
-                                let worldPos = sign.position(relativeTo: nil)
+                            if appModel.fullPanelPosition == nil, let root = signRoot {
+                                let worldPos = root.position(relativeTo: nil)
                                 appModel.fullPanelPosition = worldPos + SIMD3<Float>(0.6, 0, 0)
                             }
                         }
@@ -111,10 +127,11 @@ struct ImmersiveView: View {
                 .onChanged { value in
                     guard appModel.isShowingFull else { return }
                     guard let sign = signEntity, value.entity == sign else { return }
+                    guard let root = signRoot else { return }
                     
                     // 드래그 시작 시 위치 저장 (최초 1회)
-                    if dragStartSignPos == nil {
-                        dragStartSignPos = sign.position
+                    if dragStartRootPos == nil {
+                        dragStartRootPos = root.position
                     }
 
                     let translation = value.convert(value.translation3D, from: .local, to: .scene)
@@ -124,16 +141,15 @@ struct ImmersiveView: View {
                         Float(translation.z)
                     )
 
-                    // 이정표 이동
-                    let parentScale = sign.parent?.scale(relativeTo: nil) ?? SIMD3<Float>(1, 1, 1)
-                    sign.position = (dragStartSignPos ?? sign.position) + offset / parentScale
+                    // 이정표 이동 (루트 이동)
+                    let parentScale = root.parent?.scale(relativeTo: nil) ?? SIMD3<Float>(1, 1, 1)
+                    root.position = (dragStartRootPos ?? root.position) + offset / parentScale
 
                     // 버튼도 따라가게 (이정표 월드 좌표 기준 우측 0.6m)
-                    appModel.fullPanelPosition = sign.position(relativeTo: nil) + SIMD3<Float>(0.6, 0, 0)
+                    appModel.fullPanelPosition = root.position(relativeTo: nil) + SIMD3<Float>(0.6, 0, 0)
                 }
                 .onEnded { _ in
-
-                    dragStartSignPos = nil
+                    dragStartRootPos = nil
                 }
         )
         .onAppear {
@@ -145,7 +161,7 @@ struct ImmersiveView: View {
             guard hasEnteredImmersiveView else {  return  }
             
             // 드래그 관련 상태 초기화
-            dragStartSignPos = nil
+            dragStartRootPos = nil
             appModel.fullPanelPosition = nil   // 이전 드래그 위치 
 
             sceneCoordinator.playImmersionTransitionSound(isShowingFull: isShowingFull)
@@ -154,6 +170,42 @@ struct ImmersiveView: View {
         
     }
     
+    private func startSignBobbing(on sign: Entity) {
+        var bobbingAnimation = FromToByAnimation<Transform>(
+            name: "signBobbing",
+            from: .init(
+                scale: sign.scale,
+                rotation: sign.transform.rotation,
+                translation: [
+                    0,
+                    -SceneConfig.islandBobbingAmplitude,
+                    0
+                ]
+            ),
+            to: .init(
+                scale: sign.scale,
+                rotation: sign.transform.rotation,
+                translation: [
+                    0,
+                    SceneConfig.islandBobbingAmplitude,
+                    0
+                ]
+            ),
+            duration: SceneConfig.islandBobbingDuration,
+            timing: .easeInOut,
+            bindTarget: .transform
+        )
+
+        bobbingAnimation.repeatMode = .autoReverse
+
+        guard let resource = try? AnimationResource.generate(with: bobbingAnimation) else {
+            print("ImmersiveView: sign bobbing animation resource 생성 실패")
+            return
+        }
+
+        sign.playAnimation(resource.repeat())
+    }
+
     private func openAppSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else {
             return
