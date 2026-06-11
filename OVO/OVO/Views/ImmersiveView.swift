@@ -60,6 +60,9 @@ struct ImmersiveView: View {
                             sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
                             
                             /// 이정표 월드 좌표에 드래그 핸들 생성 (한 번만)
+                            // TODO(IslandRefactor): full_sign은 full 환경의 공중섬 역할이지만,
+                            // 현재는 mixed 공중섬(islandRootEntity)과 별도 드래그/패널 위치 로직을 사용한다.
+                            // 추후 공통 FloatingIslandRoot를 만들면 이 핸들은 mixed/full 공통 IslandDragHandle로 합친다.
                             if signDragHandle == nil, let sign = signEntity {
                                 let worldPos = sign.position(relativeTo: nil)
                                 
@@ -91,6 +94,8 @@ struct ImmersiveView: View {
                     }
                     
                     /// PanelAttachmentView에서 섬을 불러오니까 이 안에선 당연히 못찾음
+                    // TODO(IslandRefactor): mixed_house와 full_sign이 같은 공중섬 시스템이 되면
+                    // ImmersiveView에서 다른 RealityView의 mixed 씬을 찾으려는 흐름 자체를 제거한다.
                     if let island = content.entities.first(where: { $0.name == SceneConfig.immersiveSceneName }) { // mixed에 띄워진 mixed.usda
                         island.isEnabled = !appModel.isShowingFull   // full 진입 시 섬 숨김
                     }

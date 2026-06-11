@@ -24,7 +24,12 @@ struct PanelAttachmentView: View {
         RealityView { content, attachments in
             guard let immersiveScene = await sceneCoordinator.loadImmersiveScene() else { return }
             
-            // mixed
+            // mixed 공중섬 구성.
+            // TODO(IslandRefactor): mixed_house와 full_sign은 기능적으로 같은 공중섬 역할이다.
+            // 현재는 mixed_house가 mixed 씬 루트 아래에 있고, full_sign은 full 씬 루트 아래에 있어
+            // 드래그, 패널 위치, 표시 전환 로직이 mixed/full로 나뉘어 있다.
+            // 다음 리팩토링에서는 FloatingIslandController 같은 공통 계층으로 위치/드래그/패널을 통합하고,
+            // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체하는 구조를 목표로 한다.
             let islandRootEntity = Entity()
 //            islandRootEntity.name = SceneConfig.islandRootEntityName
             islandRootEntity.position = appModel.islandPosition
@@ -55,6 +60,9 @@ struct PanelAttachmentView: View {
             
     
             // MARK: - 버튼 패널
+            // TODO(IslandRefactor): 패널은 공중섬 옆에 항상 붙어야 하는 공통 UI다.
+            // 현재 mixed에서는 islandRoot 위치를 기준으로 배치하고, full에서는 appModel.fullPanelPosition을 사용한다.
+            // 공통 IslandRoot/PanelAnchor가 생기면 panel.position 계산을 하나로 합친다.
             if let controlPanel = attachments.entity(for: "control") {
                 controlPanelEntity = controlPanel
                 if appModel.isShowingFull {
