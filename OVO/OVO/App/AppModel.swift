@@ -13,8 +13,17 @@ class AppModel {
     var isShowingFull: Bool = false
 
     var immersionStyle: ImmersionStyle {
-        isShowingFull ? .full : .mixed
+        isShowingFull ? .full : .mixed // 원래는 .full
     }
+    
+    var fullPanelPosition: SIMD3<Float>? = nil
+    var islandPosition: SIMD3<Float> = SceneConfig.islandPosition
+    
+//    var immersionStyle: ImmersionStyle {
+//        isShowingFull
+//            ? .progressive(0.1...1.0, initialAmount: 0.5)   // 범위와 초기값 지정
+//            : .mixed
+//    }
     
     // MARK: - Feature Flags
     /// 주변 공간 인식 기능을 사용하게 될 경우  true로 전환 필요.

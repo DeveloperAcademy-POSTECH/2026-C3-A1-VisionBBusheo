@@ -28,7 +28,7 @@ struct OVOApp: App {
                     }
                 }
         }
-        .immersionStyle(selection: styleBinding, in: .mixed, .full)
+        .immersionStyle(selection: styleBinding, in: .mixed, .full) // 원래는 full
      }
     
     private var styleBinding: Binding<ImmersionStyle> {

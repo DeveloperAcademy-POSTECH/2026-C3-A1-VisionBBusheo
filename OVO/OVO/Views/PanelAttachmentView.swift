@@ -12,12 +12,13 @@ struct PanelAttachmentView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator
     @State private var islandScene: Entity?
+    @State private var islandRoot: Entity? // 드래그 시 이동 대상
+    @State private var dragStartIslandPos: SIMD3<Float>?
+    
     
     /// isShowingFull에 따라 버튼의 위치를 다르게 띄우기 위해서
     @State private var controlPanelEntity: Entity?
-    private let mixedPanelPos = SceneConfig.islandPosition + SIMD3<Float>(0.6, 0, 0)
-    private let fullPanelPos = SIMD3<Float>(1.52, 0.70, -3.20)
-
+    private let panelOffset = SIMD3<Float>(0.6, 0, 0)
     
     var body: some View {
         RealityView { content, attachments in
@@ -25,8 +26,8 @@ struct PanelAttachmentView: View {
             
             // mixed
             let islandRootEntity = Entity()
-            islandRootEntity.name = SceneConfig.islandRootEntityName
-            islandRootEntity.position = SceneConfig.islandPosition
+//            islandRootEntity.name = SceneConfig.islandRootEntityName
+            islandRootEntity.position = appModel.islandPosition
 
             var billboard = BillboardComponent()
             billboard.blendFactor = 0.5
@@ -37,15 +38,32 @@ struct PanelAttachmentView: View {
             startIslandBobbing(on: immersiveScene)
             
             islandScene = immersiveScene // 빈 entity가 아니라 실제 보이는 모델을 저장하고
+            islandRoot = islandRootEntity
+            
             immersiveScene.isEnabled = !appModel.isShowingFull // immersiveScene을 직접 숨김
             
             
+            // MARK: - 섬 아래쪽에 드래그 손잡이 추가
+            let handle = Entity()
+                handle.name = "islandDragHandle"
+                handle.position = SIMD3<Float>(0, -0.05, 0.15)   // 섬 중심 아래보다 살짝 앞쪽
+                handle.components.set(InputTargetComponent())
+                handle.components.set(CollisionComponent(
+                    shapes: [.generateBox(size: SIMD3<Float>(0.3, 0.15, 0.2))]  // 납작한 박스 영역
+                ))
+                islandRootEntity.addChild(handle)
+            
+    
+            // MARK: - 버튼 패널
             if let controlPanel = attachments.entity(for: "control") {
                 controlPanelEntity = controlPanel
-                
-                let panelWorldPos = SceneConfig.islandPosition + SIMD3<Float>(0.6, 0, 0)
-                controlPanel.position = panelWorldPos // 적절한 World 좌표
-                controlPanel.position = appModel.isShowingFull ? fullPanelPos : mixedPanelPos
+                if appModel.isShowingFull {
+                    if let pos = appModel.fullPanelPosition {
+                        controlPanel.position = pos
+                    }
+                } else {
+                    controlPanel.position = appModel.islandPosition + panelOffset
+                }
                 content.add(controlPanel)
             }
         }
@@ -55,12 +73,46 @@ struct PanelAttachmentView: View {
                     .environment(appModel)
             }
         } // attachments
-        
         .onChange(of: appModel.isShowingFull) { _, isFull in
-            // 실제 섬 모델에 직접 isEnabled 적용
             islandScene?.isEnabled = !isFull
-            controlPanelEntity?.position = isFull ? fullPanelPos : mixedPanelPos
+            if isFull {
+                if let pos = appModel.fullPanelPosition {
+                    controlPanelEntity?.position = pos
+                }
+            } else {
+                if let root = islandRoot {
+                    controlPanelEntity?.position = root.position + panelOffset
+                }
+            }
         }
+        .onChange(of: appModel.fullPanelPosition) { _, newPos in
+            guard appModel.isShowingFull else { return }
+            guard let pos = newPos else { return }
+            controlPanelEntity?.position = pos
+        }
+        .gesture(
+            DragGesture()
+                .targetedToEntity(where: .has(InputTargetComponent.self))
+                .onChanged { value in
+                    guard !appModel.isShowingFull else { return }               // mixed에서만
+                    guard value.entity.name == "islandDragHandle" else { return }   // 손잡이만
+                    guard let root = islandRoot else { return }
+                    
+                    if dragStartIslandPos == nil {
+                        dragStartIslandPos = root.position
+                    }
+
+                    let translation = value.convert(value.translation3D, from: .local, to: .scene)
+                    let offset = SIMD3<Float>(Float(translation.x), Float(translation.y), Float(translation.z))
+                    
+                    root.position = (dragStartIslandPos ?? root.position) + offset
+                    appModel.islandPosition = root.position
+                    controlPanelEntity?.position = root.position + panelOffset
+                }
+                .onEnded { _ in
+                    dragStartIslandPos = nil
+                }
+        )
     }
 
     private func startIslandBobbing(on island: Entity) {
