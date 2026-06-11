@@ -36,11 +36,6 @@ final class FloatingIslandController {
         rootEntity.components.set(billboard)
     }
 
-    func attachMixedScene(_ scene: Entity) {
-        mixedIslandModel = scene
-        visualRoot.addChild(scene)
-    }
-
     func attachIslandModels(mixed: Entity, full: Entity) {
         mixedIslandModel = mixed
         fullIslandModel = full

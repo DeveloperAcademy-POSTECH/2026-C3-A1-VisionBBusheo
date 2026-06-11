@@ -4,7 +4,6 @@
 import Foundation
 
 enum SceneConfig {
-    static let immersiveSceneName = "mixed" // Immersive
     static let characterEntityName = "ovo" // character
     static let fullyImmersiveSignName = "full_sign"
     
@@ -40,7 +39,6 @@ enum SceneConfig {
     // 공중섬 설정
     static let fullSceneName = "full"
     static let fullScenePosition: SIMD3<Float> = [0, 0, -1.0]
-    static let shouldUseUnifiedFloatingIslandModels = true
     static let mixedIslandModelName = "mixed_house"
     static let fullIslandModelName = "full_sign"
     static let islandRootEntityName = "IslandRootEntity"

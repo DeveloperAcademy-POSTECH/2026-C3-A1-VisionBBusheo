@@ -143,20 +143,6 @@ final class RealitySceneCoordinator {
         eventSubscriptions.append(subscription)
     }
     
-    
-    // mixed.usda 불러오는 부분
-    func loadImmersiveScene() async -> Entity? {
-        guard let scene = try? await Entity(
-            named: SceneConfig.immersiveSceneName,
-            in: realityKitContentBundle
-        ) else {
-            print("\(SceneConfig.immersiveSceneName) 씬을 불러오지 못했습니다.")
-            return nil
-        }
-        
-        return scene
-    }
-    
     // ovo.usdc 불러오는 부분
     func loadCharacterEntity() async -> Entity? {
         do {

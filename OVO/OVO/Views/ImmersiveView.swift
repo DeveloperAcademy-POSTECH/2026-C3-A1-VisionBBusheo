@@ -78,8 +78,7 @@ struct ImmersiveView: View {
                         .glassBackgroundEffect()
                     }
             }
-            // 여기서 섬 불러옴 loadImmersiveScene() -> SceneConfig.immersiveSceneNamed으로 찾음
-            PanelAttachmentView(
+            FloatingIslandAttachmentView(
                 sceneCoordinator: sceneCoordinator,
                 islandController: islandController
             )

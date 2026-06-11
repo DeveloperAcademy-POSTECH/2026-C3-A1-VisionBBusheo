@@ -4,7 +4,7 @@
 
 현재 앱에는 mixed 환경의 `mixed_house`와 full 환경의 `full_sign`이 별도 모델 에셋으로 존재한다. 두 엔티티는 기능적으로 같은 공중섬 역할이므로, 공통 `IslandRootEntity` 아래에서 active model만 교체한다.
 
-공중섬 위치, 모델 교체, 패널 위치, 드래그 핸들은 `FloatingIslandController`가 담당한다. `ImmersiveView`는 full 배경 씬을 추가/제거하고, `PanelAttachmentView`는 공통 공중섬 root와 control panel attachment를 관리한다.
+공중섬 위치, 모델 교체, 패널 위치, 드래그 핸들은 `FloatingIslandController`가 담당한다. `ImmersiveView`는 full 배경 씬을 추가/제거하고, `FloatingIslandAttachmentView`는 공통 공중섬 root와 control panel attachment를 관리한다.
 
 ## Current Structure
 
@@ -13,7 +13,7 @@ ImmersiveView
 ├─ RealityView
 │  └─ full
 │     └─ full_sign 비활성화
-└─ PanelAttachmentView
+└─ FloatingIslandAttachmentView
    └─ RealityView
       ├─ islandRootEntity
       │  ├─ IslandVisualRoot
@@ -26,7 +26,7 @@ ImmersiveView
 
 ## Current Behavior
 
-- `mixed_house`와 `full_sign`은 `PanelAttachmentView`에서 별도 모델 에셋으로 로드한 뒤 `IslandVisualRoot` 아래에 붙는다.
+- `mixed_house`와 `full_sign`은 `FloatingIslandAttachmentView`에서 별도 모델 에셋으로 로드한 뒤 `IslandVisualRoot` 아래에 붙는다.
 - `full` 씬 안에 포함된 기존 `full_sign`은 중복 표시를 막기 위해 비활성화한다.
 - mixed 모드에서는 `mixed_house`가 보이고, full 모드에서는 `full_sign`이 보인다.
 - full 모드에서는 `full` 씬을 `content.add(house)`로 추가하고, mixed로 돌아오면 `removeFromParent()` 한다.
@@ -39,8 +39,8 @@ ImmersiveView
 ## Why This Is Not Ideal
 
 - full 배경 씬 안에는 아직 원본 `full_sign`이 포함되어 있어서, 코드에서 비활성화해야 한다.
-- `PanelAttachmentView`라는 이름은 이제 control panel뿐 아니라 공통 공중섬 root도 관리하므로 역할이 약간 넓다.
-- `SceneConfig.shouldUseUnifiedFloatingIslandModels` 플래그는 안정화 후 제거할 수 있다.
+- `FloatingIslandAttachmentView`가 control panel attachment와 공통 공중섬 root를 함께 관리한다.
+- 공중섬 모델 로드는 `mixed_house.usdc`, `full_sign.usdc`를 직접 로드하는 단일 경로로 고정되어 있다.
 
 ## Target Structure
 
@@ -81,12 +81,13 @@ RealityViewContent
 - 완료: unified 공중섬 경로에서는 full 씬에 포함된 기존 `full_sign`을 비활성화하고, full 전용 drag handle 생성을 중단함.
 - 완료: 레거시 full 전용 drag handle과 `fullPanelPosition` 상태를 제거함.
 - 완료: `configureMixedRoot`, `updateMixedRootPosition`, `mixedPanelPosition` 등 mixed 전용으로 보이던 공통 API 이름을 `configureRoot`, `updateRootPosition`, `panelPosition`으로 정리함.
-- 다음: 공중섬 root와 panel attachment가 같은 `RealityView`에서 관리되는 현재 구조를 기준으로 이름과 주석을 정리한다.
+- 완료: `SceneConfig.shouldUseUnifiedFloatingIslandModels` 플래그와 `mixed.usda` fallback 로드 경로를 제거함.
+- 완료: `PanelAttachmentView`를 `FloatingIslandAttachmentView`로 이름 변경함.
 - 다음: unified 경로가 기기에서 안정적으로 보이는지 확인한다.
 - 다음: 공통 `FloatingIslandRoot`가 가져야 할 엔티티 소유권과 상태 생명주기를 설계한다.
 
 ## Migration Notes
 
 - full 씬 안의 원본 `full_sign`은 아직 에셋에 남아 있으므로, 런타임에서 비활성화한다.
-- 기기에서 위치/스케일/회전이 안정적으로 보이면 `SceneConfig.shouldUseUnifiedFloatingIslandModels` 플래그를 제거한다.
-- 필요하면 `PanelAttachmentView` 이름을 공중섬 root와 패널 attachment를 함께 관리하는 이름으로 바꾼다.
+- 기기에서 위치/스케일/회전이 안정적으로 보이는지 확인한다.
+- `FloatingIslandAttachmentView`는 공중섬 root와 패널 attachment를 같은 `RealityView`에서 관리한다.

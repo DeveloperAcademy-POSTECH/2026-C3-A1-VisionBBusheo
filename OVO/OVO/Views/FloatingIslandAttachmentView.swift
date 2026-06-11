@@ -1,5 +1,5 @@
 //
-//  PanelAttachmentView.swift
+//  FloatingIslandAttachmentView.swift
 //  OVO
 //
 //  Created by Saerom on 5/29/26.
@@ -9,7 +9,7 @@ import SwiftUI
 import RealityKit
 import RealityKitContent
 
-struct PanelAttachmentView: View {
+struct FloatingIslandAttachmentView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator
     let islandController: FloatingIslandController
@@ -17,27 +17,20 @@ struct PanelAttachmentView: View {
     
     var body: some View {
         RealityView { content, attachments in
-            // mixed 공중섬 구성.
-            // TODO(IslandRefactor): mixed_house와 full_sign은 기능적으로 같은 공중섬 역할이다.
-            // 현재는 별도 모델 에셋을 공통 IslandVisualRoot 아래에 올리고,
+            // mixed_house와 full_sign은 같은 공중섬 역할이므로 공통 IslandVisualRoot 아래에 올린다.
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체한다.
             islandController.configureRoot(at: appModel.islandPosition)
             content.add(islandController.rootEntity)
 
-            if SceneConfig.shouldUseUnifiedFloatingIslandModels,
-               let mixedIsland = await loadIslandModel(named: SceneConfig.mixedIslandModelName),
+            if let mixedIsland = await loadIslandModel(named: SceneConfig.mixedIslandModelName),
                let fullIsland = await loadIslandModel(named: SceneConfig.fullIslandModelName) {
                 islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland)
                 startIslandBobbing(on: islandController.visualRoot)
-            } else if let immersiveScene = await sceneCoordinator.loadImmersiveScene() {
-                islandController.attachMixedScene(immersiveScene)
-                startIslandBobbing(on: immersiveScene)
             }
             
             islandController.updateMode(isShowingFull: appModel.isShowingFull)
     
             // MARK: - 버튼 패널
-            // TODO(IslandRefactor): 패널은 공중섬 옆에 항상 붙어야 하는 공통 UI다.
             // unified 공중섬 구조에서는 mixed/full 모두 islandRoot 위치를 기준으로 배치한다.
             if let controlPanel = attachments.entity(for: "control") {
                 islandController.configureControlPanel(
@@ -130,7 +123,7 @@ struct PanelAttachmentView: View {
         bobbingAnimation.repeatMode = .autoReverse
 
         guard let resource = try? AnimationResource.generate(with: bobbingAnimation) else {
-            print("PanelAttachmentView: island bobbing animation resource 생성 실패")
+            print("FloatingIslandAttachmentView: island bobbing animation resource 생성 실패")
             return
         }
 
@@ -139,5 +132,5 @@ struct PanelAttachmentView: View {
 }
 
 //#Preview {
-//    PanelAttachmentView()
+//    FloatingIslandAttachmentView()
 //}
