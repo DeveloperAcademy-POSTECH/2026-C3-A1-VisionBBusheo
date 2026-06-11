@@ -26,8 +26,10 @@ struct PanelAttachmentView: View {
             
             // mixed
             let islandRootEntity = Entity()
-//            islandRootEntity.name = SceneConfig.islandRootEntityName
-            islandRootEntity.position = appModel.islandPosition
+            
+            // 항상 초기 위치에서 시작
+            islandRootEntity.position = SceneConfig.islandPosition
+            appModel.islandPosition = SceneConfig.islandPosition
 
             var billboard = BillboardComponent()
             billboard.blendFactor = 0.5
@@ -49,7 +51,7 @@ struct PanelAttachmentView: View {
                 handle.position = SIMD3<Float>(0, -0.05, 0.15)   // 섬 중심 아래보다 살짝 앞쪽
                 handle.components.set(InputTargetComponent())
                 handle.components.set(CollisionComponent(
-                    shapes: [.generateBox(size: SIMD3<Float>(0.3, 0.15, 0.2))]  // 납작한 박스 영역
+                    shapes: [.generateBox(size: SIMD3<Float>(0.3, 0.15, 0.2))]  // 납작한 박스 영역 아님 ㅋㅋ
                 ))
                 islandRootEntity.addChild(handle)
             

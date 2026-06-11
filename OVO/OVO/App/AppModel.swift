@@ -83,6 +83,8 @@ class AppModel {
 
     func leaveImmersiveExperience() {
         appPhase = .readyToEnterImmersive
+        islandPosition = SceneConfig.islandPosition   // 섬 위치 초기화
+        fullPanelPosition = nil
     }
     
     var hasSeenPermissionOnboarding: Bool {
