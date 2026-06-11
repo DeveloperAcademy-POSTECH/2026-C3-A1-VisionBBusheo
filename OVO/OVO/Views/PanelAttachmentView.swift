@@ -37,21 +37,20 @@ struct PanelAttachmentView: View {
             islandRootEntity.addChild(immersiveScene)
             startIslandBobbing(on: immersiveScene)
             
+            // 호버 이펙트 추가
+            immersiveScene.components.set(InputTargetComponent())
+            immersiveScene.components.set(HoverEffectComponent())
+            // 섬 모델의 visualBounds를 기반으로 콜리전 생성
+            let bounds = immersiveScene.visualBounds(relativeTo: immersiveScene)
+            immersiveScene.components.set(CollisionComponent(shapes: [.generateBox(size: bounds.extents).offsetBy(translation: bounds.center)]))
+            
             islandScene = immersiveScene // 빈 entity가 아니라 실제 보이는 모델을 저장하고
             islandRoot = islandRootEntity
             
             immersiveScene.isEnabled = !appModel.isShowingFull // immersiveScene을 직접 숨김
             
             
-            // MARK: - 섬 아래쪽에 드래그 손잡이 추가
-            let handle = Entity()
-                handle.name = "islandDragHandle"
-                handle.position = SIMD3<Float>(0, -0.05, 0.15)   // 섬 중심 아래보다 살짝 앞쪽
-                handle.components.set(InputTargetComponent())
-                handle.components.set(CollisionComponent(
-                    shapes: [.generateBox(size: SIMD3<Float>(0.3, 0.15, 0.2))]  // 납작한 박스 영역
-                ))
-                islandRootEntity.addChild(handle)
+
             
     
             // MARK: - 버튼 패널
@@ -95,7 +94,7 @@ struct PanelAttachmentView: View {
                 .targetedToEntity(where: .has(InputTargetComponent.self))
                 .onChanged { value in
                     guard !appModel.isShowingFull else { return }               // mixed에서만
-                    guard value.entity.name == "islandDragHandle" else { return }   // 손잡이만
+                    guard let island = islandScene, value.entity == island else { return }
                     guard let root = islandRoot else { return }
                     
                     if dragStartIslandPos == nil {
