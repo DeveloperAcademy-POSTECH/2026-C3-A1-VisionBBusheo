@@ -48,6 +48,8 @@ enum SceneConfig {
     static let islandModelScale: SIMD3<Float> = [0.01, 0.01, 0.01]
     static let fullIslandModelYaw: Float = -0.4548707
     static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
+    static let islandMinimumHeight: Float = 0.6
+    static let islandMaximumHeight: Float = 3.0
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 

@@ -24,7 +24,7 @@ final class FloatingIslandController {
     }
 
     func configureRoot(at position: SIMD3<Float>) {
-        rootEntity.position = position
+        rootEntity.position = clampedRootPosition(position)
 
         var billboard = BillboardComponent()
         billboard.blendFactor = 0.5
@@ -56,7 +56,7 @@ final class FloatingIslandController {
     }
 
     func updateRootPosition(_ position: SIMD3<Float>) {
-        rootEntity.position = position
+        rootEntity.position = clampedRootPosition(position)
     }
 
     func updateMode(isShowingFull: Bool) {
@@ -81,6 +81,17 @@ final class FloatingIslandController {
 
     func configureFullSign(_ sign: Entity) {
         sign.isEnabled = false
+    }
+
+    private func clampedRootPosition(_ position: SIMD3<Float>) -> SIMD3<Float> {
+        SIMD3<Float>(
+            position.x,
+            min(
+                max(position.y, SceneConfig.islandMinimumHeight),
+                SceneConfig.islandMaximumHeight
+            ),
+            position.z
+        )
     }
 
     private func configureHoverInteraction(for entity: Entity) {
