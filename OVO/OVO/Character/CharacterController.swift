@@ -74,7 +74,7 @@ final class CharacterController {
         switch trigger {
         case .touchedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
-                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
+//                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
                 return
             }
 
@@ -85,7 +85,7 @@ final class CharacterController {
 
         case .releasedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
-                print("제스처 중인 손의 터치 종료 무시: \(hand.displayName)")
+//                print("제스처 중인 손의 터치 종료 무시: \(hand.displayName)")
                 return
             }
 
@@ -235,7 +235,7 @@ final class CharacterController {
 
         let oldState = currentState
         currentState = newState
-        print("[캐릭터 상태]: \(oldState.debugName) -> \(newState.debugName)")
+//        print("[캐릭터 상태]: \(oldState.debugName) -> \(newState.debugName)")
         printStateSnapshot()
 
         switch newState {
@@ -254,7 +254,7 @@ final class CharacterController {
 
         case .movingToHand:
             cancelPassiveAction()
-            print("캐릭터 손 위 이동 상태 진입")
+//            print("캐릭터 손 위 이동 상태 진입")
         }
     }
 
@@ -291,7 +291,7 @@ final class CharacterController {
                 return
             }
 
-            print("[캐릭터 행동]: 1분 동안 상호작용 없음, 처음 스폰 위치로 복귀 시작")
+//            print("[캐릭터 행동]: 1분 동안 상호작용 없음, 처음 스폰 위치로 복귀 시작")
             allowPassiveAction()
             playGlideAnimation(
                 to: initialSpawnPosition ?? SceneConfig.characterPosition,
@@ -324,7 +324,7 @@ final class CharacterController {
                 return
             }
 
-            print("[캐릭터 행동]: \(hand.displayName) 손바닥 제스처 취소 유지, 현재 위치에서 따라가기 중단")
+//            print("[캐릭터 행동]: \(hand.displayName) 손바닥 제스처 취소 유지, 현재 위치에서 따라가기 중단")
             stopFollowingHand()
         }
     }
@@ -373,7 +373,7 @@ final class CharacterController {
             let delay = Double.random(
                 in: AnimationConfig.passiveActionMinDelay...AnimationConfig.passiveActionMaxDelay
             )
-            print("[캐릭터 상태]: 소극 액션 예약됨 - \(String(format: "%.1f", delay))초 뒤")
+//            print("[캐릭터 상태]: 소극 액션 예약됨 - \(String(format: "%.1f", delay))초 뒤")
             let nanoseconds = UInt64(delay * 1_000_000_000)
 
             do {
@@ -396,14 +396,14 @@ final class CharacterController {
                 return
             }
 
-            print("[캐릭터 행동]: 무상호작용 중 소극 액션 재생")
+//            print("[캐릭터 행동]: 무상호작용 중 소극 액션 재생")
             self.playRandomPassiveYaruAction()
         }
     }
 
     private func cancelPassiveAction() {
         if passiveActionTask != nil {
-            print("[캐릭터 상태]: 예약된 소극 액션 취소")
+//            print("[캐릭터 상태]: 예약된 소극 액션 취소")
         }
 
         passiveActionTask?.cancel()
@@ -415,7 +415,7 @@ final class CharacterController {
         isPassiveActionAllowed = true
 
         if changed {
-            print("[캐릭터 플래그]: 소극액션허용 꺼짐 -> 켜짐")
+//            print("[캐릭터 플래그]: 소극액션허용 꺼짐 -> 켜짐")
             printStateSnapshot()
         }
 
@@ -427,7 +427,7 @@ final class CharacterController {
         isPassiveActionAllowed = false
 
         if changed {
-            print("[캐릭터 플래그]: 소극액션허용 켜짐 -> 꺼짐")
+//            print("[캐릭터 플래그]: 소극액션허용 켜짐 -> 꺼짐")
             printStateSnapshot()
         }
 
@@ -439,7 +439,7 @@ final class CharacterController {
         isInteracting = true
 
         if changed {
-            print("[캐릭터 플래그]: 상호작용중 꺼짐 -> 켜짐")
+//            print("[캐릭터 플래그]: 상호작용중 꺼짐 -> 켜짐")
             printStateSnapshot()
         }
 
@@ -455,15 +455,15 @@ final class CharacterController {
         isInteracting = false
 
         if changed {
-            print("[캐릭터 플래그]: 상호작용중 켜짐 -> 꺼짐")
+//            print("[캐릭터 플래그]: 상호작용중 켜짐 -> 꺼짐")
             printStateSnapshot()
         }
     }
 
     private func printStateSnapshot() {
-        print(
-            "[캐릭터 상태]: 현재=\(currentState.debugName), 소극액션허용=\(isPassiveActionAllowed.koreanText), 상호작용중=\(isInteracting.koreanText), 터치중인손수=\(activeTouchCount)"
-        )
+//        print(
+//            "[캐릭터 상태]: 현재=\(currentState.debugName), 소극액션허용=\(isPassiveActionAllowed.koreanText), 상호작용중=\(isInteracting.koreanText), 터치중인손수=\(activeTouchCount)"
+//        )
     }
 }
 
