@@ -51,7 +51,7 @@ struct FloatingIslandAttachmentView: View {
             DragGesture()
                 .targetedToEntity(where: .has(InputTargetComponent.self))
                 .onChanged { value in
-                    guard value.entity.name == SceneConfig.islandDragHandleName else { return }   // 손잡이만
+                    guard islandController.isDragTarget(value.entity) else { return }
                     
                     if dragStartIslandPos == nil {
                         dragStartIslandPos = islandController.rootEntity.position

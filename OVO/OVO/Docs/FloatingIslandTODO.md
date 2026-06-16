@@ -4,7 +4,7 @@
 
 현재 앱에는 mixed 환경의 `mixed_house`와 full 환경의 `full_sign`이 별도 모델 에셋으로 존재한다. 두 엔티티는 기능적으로 같은 공중섬 역할이므로, 공통 `IslandRootEntity` 아래에서 active model만 교체한다.
 
-공중섬 위치, 모델 교체, 패널 위치, 드래그 핸들은 `FloatingIslandController`가 담당한다. `ImmersiveView`는 full 배경 씬을 추가/제거하고, `FloatingIslandAttachmentView`는 공통 공중섬 root와 control panel attachment를 관리한다.
+공중섬 위치, 모델 교체, 패널 위치, 섬 모델 직접 드래그는 `FloatingIslandController`가 담당한다. `ImmersiveView`는 full 배경 씬을 추가/제거하고, `FloatingIslandAttachmentView`는 공통 공중섬 root와 control panel attachment를 관리한다.
 
 ## Current Structure
 
@@ -19,8 +19,7 @@ ImmersiveView
       │  ├─ IslandVisualRoot
       │  │  ├─ mixed_house
       │  │  └─ full_sign
-      │  ├─ IslandPanelAnchor
-      │  └─ islandDragHandle
+      │  └─ IslandPanelAnchor
       └─ controlPanel attachment
 ```
 
@@ -31,9 +30,9 @@ ImmersiveView
 - mixed 모드에서는 `mixed_house`가 보이고, full 모드에서는 `full_sign`이 보인다.
 - full 모드에서는 `full` 씬을 `content.add(house)`로 추가하고, mixed로 돌아오면 `removeFromParent()` 한다.
 - 패널은 mixed/full 모두 `islandRootEntity.position + panelOffset`을 기준으로 이동한다.
-- 공중섬 드래그는 mixed/full 모두 같은 `islandDragHandle`로 처리한다.
+- 공중섬 드래그는 mixed/full 섬 모델 자체의 input/collision으로 처리한다.
 - 패널 위치 계산은 `FloatingIslandPlacement`가 담당한다.
-- mixed 공중섬의 `IslandRootEntity`, `IslandVisualRoot`, `IslandPanelAnchor`, `islandDragHandle` 생성은 `FloatingIslandController`가 담당한다.
+- mixed 공중섬의 `IslandRootEntity`, `IslandVisualRoot`, `IslandPanelAnchor` 생성은 `FloatingIslandController`가 담당한다.
 - mixed/full 전환 시 active model 표시 여부와 control panel 위치 갱신은 `FloatingIslandController.updateMode`가 담당한다.
 
 ## Remaining Notes
@@ -51,7 +50,6 @@ RealityViewContent
 │  │  └─ active island model
 │  │     ├─ mixed_house
 │  │     └─ full_sign
-│  ├─ IslandDragHandle
 │  └─ PanelAnchor
 └─ controlPanel attachment
 ```
@@ -67,8 +65,8 @@ RealityViewContent
 ## Progress
 
 - 완료: 공중섬 관련 하드코딩 값을 `SceneConfig`로 이동.
-- 완료: mixed/full 패널 및 핸들 위치 계산을 `FloatingIslandPlacement`로 분리.
-- 완료: `FloatingIslandController`를 추가해 공중섬 root, visual root, panel anchor, drag handle 소유권을 분리함.
+- 완료: mixed/full 패널 위치 계산을 `FloatingIslandPlacement`로 분리.
+- 완료: `FloatingIslandController`를 추가해 공중섬 root, visual root, panel anchor 소유권을 분리함.
 - 완료: `mixed_house.usdc`, `full_sign.usdc`를 별도 모델로 로드해 공통 `IslandVisualRoot` 아래에서 교체하는 경로 추가.
 - 완료: full 씬에 포함된 기존 `full_sign`을 비활성화하고, full 전용 drag handle 생성을 중단함.
 - 완료: 레거시 full 전용 drag handle과 `fullPanelPosition` 상태를 제거함.
@@ -76,6 +74,7 @@ RealityViewContent
 - 완료: `SceneConfig.shouldUseUnifiedFloatingIslandModels` 플래그와 `mixed.usda` fallback 로드 경로를 제거함.
 - 완료: `PanelAttachmentView`를 `FloatingIslandAttachmentView`로 이름 변경함.
 - 완료: 공중섬 모델과 bobbing animation이 중복 attach/play 되지 않도록 방어를 추가함.
+- 완료: 별도 drag handle 엔티티를 제거하고 mixed/full 섬 모델을 직접 드래그 타겟으로 사용함.
 
 ## Verification Needed
 
