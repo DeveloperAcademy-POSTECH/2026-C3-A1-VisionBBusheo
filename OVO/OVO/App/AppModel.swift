@@ -16,8 +16,11 @@ class AppModel {
         isShowingFull ? .full : .mixed // 원래는 .full
     }
     
-    var fullPanelPosition: SIMD3<Float>? = nil
     var islandPosition: SIMD3<Float> = SceneConfig.islandPosition
+
+    func updateIslandPosition(_ position: SIMD3<Float>) {
+        islandPosition = position
+    }
     
 //    var immersionStyle: ImmersionStyle {
 //        isShowingFull
@@ -84,7 +87,6 @@ class AppModel {
     func leaveImmersiveExperience() {
         appPhase = .readyToEnterImmersive
         islandPosition = SceneConfig.islandPosition   // 섬 위치 초기화
-        fullPanelPosition = nil
     }
     
     var hasSeenPermissionOnboarding: Bool {

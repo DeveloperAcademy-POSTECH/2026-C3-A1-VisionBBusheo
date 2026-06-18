@@ -4,7 +4,6 @@
 import Foundation
 
 enum SceneConfig {
-    static let immersiveSceneName = "mixed" // Immersive
     static let characterEntityName = "ovo" // character
     static let fullyImmersiveSignName = "full_sign"
     
@@ -36,8 +35,21 @@ enum SceneConfig {
     static let motionRootName = "MotionRoot"
     static let bobbingPivotName = "BobbingPivot"
     static let yaruRootName = "YaruRoot"
+
+    // 공중섬 설정
+    static let fullSceneName = "full"
+    static let fullScenePosition: SIMD3<Float> = [0, 0, -1.0]
+    static let mixedIslandModelName = "mixed_house"
+    static let fullIslandModelName = "full_sign"
     static let islandRootEntityName = "IslandRootEntity"
+    static let islandVisualRootName = "IslandVisualRoot"
+    static let islandPanelAnchorName = "IslandPanelAnchor"
     static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5] // 수정 필요
+    static let islandModelScale: SIMD3<Float> = [0.01, 0.01, 0.01]
+    static let fullIslandModelYaw: Float = -0.4548707
+    static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
+    static let islandMinimumHeight: Float = 0.6
+    static let islandMaximumHeight: Float = 3.0
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 
