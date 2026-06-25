@@ -56,6 +56,12 @@ struct DebugConsoleView: View {
                     } label: {
                         Label("1회 재생", systemImage: "play.fill")
                     }
+
+                    Button {
+                        sceneCoordinator?.playPetAnimation()
+                    } label: {
+                        Label("Pet", systemImage: "hand.point.up.left.fill")
+                    }
                 }
                 .disabled(sceneCoordinator == nil)
 

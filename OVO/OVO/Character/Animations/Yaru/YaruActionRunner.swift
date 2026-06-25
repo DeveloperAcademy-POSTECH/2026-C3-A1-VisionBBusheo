@@ -14,6 +14,8 @@ enum YaruPendingCommand {
 
 extension CharacterController {
     func playYaruAction(_ action: YaruAction, isUserInteraction: Bool = true) {
+        interruptPetAnimation()
+
         if queueYaruCommand(.action(action, isUserInteraction: isUserInteraction)) {
             return
         }

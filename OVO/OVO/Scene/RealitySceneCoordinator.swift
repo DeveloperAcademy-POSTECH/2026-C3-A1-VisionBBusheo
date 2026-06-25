@@ -225,6 +225,10 @@ final class RealitySceneCoordinator {
         characterController.resetPosition()
     }
 
+    func playPetAnimation() {
+        characterController.playPetAnimation()
+    }
+
     
     // MARK: - Sound
     func setSoundEffectVolume(_ volume: Double) {

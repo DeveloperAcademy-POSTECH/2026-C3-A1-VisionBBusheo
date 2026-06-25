@@ -12,6 +12,17 @@ enum AnimationConfig {
 
     static let glideSpeed: Float = 0.35
     static let glideTurnDuration: TimeInterval = 0.35
+    static let petBodyEntityName = "body"
+    static let petEyesEntityName = "eyes"
+    static let petSquashDuration: TimeInterval = 0.14
+    static let petReleaseDuration: TimeInterval = 0.16
+    static let petSettleDuration: TimeInterval = 0.14
+    static let petBodyPressedScale = SIMD3<Float>(1.05, 0.9, 1.05)
+    static let petBodyReleaseScale = SIMD3<Float>(0.985, 1.03, 0.985)
+    static let petEyesPressedScale = SIMD3<Float>(1.0, 0.18, 1.0)
+    static let petEyesReleaseScale = SIMD3<Float>(1.0, 1.06, 1.0)
+    static let petYaruPressedScale = SIMD3<Float>(1.02, 0.97, 1.02)
+    static let petYaruPressedOffsetY: Float = -0.005
 
     static let appearRiseHeight: Float = 0.2
     static let appearGrowDuration: TimeInterval = 0.35
