@@ -23,7 +23,7 @@
 <details>
 <summary>해당 코드가 있는 파일명</summary>
 
-```typeScript
+```swift
 // 여기에 코드를 적어주세요!
 ```
 </details>
