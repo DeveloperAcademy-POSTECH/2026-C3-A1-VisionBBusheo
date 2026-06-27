@@ -98,6 +98,17 @@ final class CharacterController {
             activeTouchCount = max(activeTouchCount - 1, 0)
             recordInteractionAndScheduleReturn()
             releaseTouchAnimation()
+            
+        case .pettedByHand(let hand, let intensity):
+            guard !isTouchDisabled(for: hand) else {
+                return
+            }
+
+            recordInteractionAndScheduleReturn()
+
+            print("[Petting] \(hand.displayName) 쓰다듬기 감지 / intensity:", intensity)
+
+            // TODO: 쓰다듬기 애니메이션 연결
 
         case .openPalmUpPresented(let hand, let palmPosition):
             let isResumingHandFollow = carryingHand == hand

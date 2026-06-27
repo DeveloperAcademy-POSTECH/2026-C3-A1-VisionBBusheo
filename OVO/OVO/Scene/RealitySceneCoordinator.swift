@@ -186,6 +186,19 @@ final class RealitySceneCoordinator {
             }
             
             characterController.handle(.releasedByHand(hand))
+            
+        case .pettingDetected(let hand, let intensity):
+            guard !characterController.isTouchDisabled(for: hand) else {
+                print("제스처를 취한 손의 pettingDetected 무시:", hand.displayName)
+                return
+            }
+
+            characterController.handle(
+                .pettedByHand(
+                    hand: hand,
+                    intensity: intensity
+                )
+            )
 
         // 커스텀 제스처의 경우 손바닥 위치 제공
         case .openPalmUpDetected(let hand, let palmPosition):

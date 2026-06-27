@@ -9,7 +9,7 @@
 <!-- 작업한 내용을 두괄식으로 작성해주세요 -->
 - 세부적으로 적어주세요
 
-|    구현 내용    |   mobile   |   desktop   |
+|    구현 내용    |   figma   |   capture   |
 | :-------------: | :----------: | :----------: |
 | A 기능 | <img src = "" width ="250"> | <img src = "" width ="250"> |
 | B 기능 | <img src = "" width ="250"> | <img src = "" width ="250"> |
@@ -23,7 +23,7 @@
 <details>
 <summary>해당 코드가 있는 파일명</summary>
 
-```typeScript
+```swift
 // 여기에 코드를 적어주세요!
 ```
 </details>
@@ -34,7 +34,7 @@
 ## 👀 Notes
 <!-- 있으면 작성하고 없으면 제목까지 완전히 지워주세요! -->
 
-## ✔️ Cheack Lists
+## ✔️ Check Lists
 - [ ] 로컬에서 실행 확인
 - [ ] 디버깅 완료
 - [ ] 화면 구현 확인
