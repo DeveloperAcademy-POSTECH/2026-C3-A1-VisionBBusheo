@@ -15,8 +15,8 @@ enum SceneConfig {
     static let targetHeightOffsetRatio: Float = 0.0
 
     // 거리 기반 접촉 판정 기준
-    static let touchStartThreshold: Float = 0.06
-    static let touchEndThreshold: Float = 0.07
+    static let touchStartThreshold: Float = 0.05
+    static let touchEndThreshold: Float = 0.06
 
     // 디버그 마커 크기
     static let touchDebugMarkerRadius: Float = 0.04
@@ -111,6 +111,41 @@ enum SceneConfig {
     // 테스트 중 palmUpDot이 손바닥 위에서 -값으로 나오면 해당 손 값을 반대로 바꾸면 됨
     static let flipPalmNormalForLeftHand = false
     static let flipPalmNormalForRightHand = true
+    
+    // MARK: - Petting Gesture
+    
+    // 터치보다 넓은 쓰다듬기 감지 범위
+    static let pettingStartThreshold: Float = 0.06
+    static let pettingEndThreshold: Float = 0.10
+
+    // 한 프레임에서 이 정도 이상 움직였을 때만 움직임으로 인정
+    static let pettingMinimumFrameMovementDelta: Float = 0.00025
+
+    // 누적 이동 거리가 이 값 이상이어야 쓰다듬기 후보
+    static let pettingMinimumTotalMovement: Float = 0.025
+
+    static let pettingDirectionChangeThreshold = 1
+
+    // 좌우/위아래 중 더 우세한 방향을 쓰다듬기 방향으로 보기
+    static let pettingAxisDominanceRatio: Float = 1.0
+
+    // 쓰다듬기 이벤트 쿨다운
+    static let pettingEventCooldown: TimeInterval = 0.5
+    
+    // 쓰다듬기 감지 후 터치 억제 시간
+    static let pettingTouchSuppressionDuration: TimeInterval = 0.45
+    
+    // 가까이 들어와도 바로 터치하지 않고 기다리는 시간
+    static let touchCandidateDelay: TimeInterval = 0.08
+    
+    // 아주 가까우면 기다리지 않고 바로 터치
+    static let immediateTouchStartThreshold: Float = 0.045
+
+    // 쓰다듬기성 움직임이 최근에 있으면 터치로 넘기지 않음
+    static let pettingRecentMovementDuration: TimeInterval = 0.12
+
+    // intensity 계산 기준. 누적 이동량이 0.10m 이상이면 intensity 1.0
+    static let pettingIntensityReferenceMovement: Float = 0.10
     
     // Sound Source
     static let backGroundSound = "loop_sound.wav"
