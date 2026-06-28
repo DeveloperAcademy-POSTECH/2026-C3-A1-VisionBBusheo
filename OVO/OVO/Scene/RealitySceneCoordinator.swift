@@ -199,6 +199,11 @@ final class RealitySceneCoordinator {
                     intensity: intensity
                 )
             )
+            
+        case .pettingEnded(let hand):
+            characterController.handle(
+                .pettingEnded(hand: hand)
+            )
 
         // 커스텀 제스처의 경우 손바닥 위치 제공
         case .openPalmUpDetected(let hand, let palmPosition):
