@@ -128,6 +128,9 @@ enum SceneConfig {
 
     // 좌우/위아래 중 더 우세한 방향을 쓰다듬기 방향으로 보기
     static let pettingAxisDominanceRatio: Float = 1.0
+    
+    // 쓰다듬기 움직임이 이 시간 이상 없으면 쓰다듬기 종료로 판단
+    static let pettingEndGraceDuration: TimeInterval = 0.6
 
     // 쓰다듬기 이벤트 쿨다운
     static let pettingEventCooldown: TimeInterval = 0.5
