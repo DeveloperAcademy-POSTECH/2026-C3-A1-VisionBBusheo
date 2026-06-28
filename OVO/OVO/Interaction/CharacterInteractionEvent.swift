@@ -6,6 +6,7 @@ enum CharacterInteractionEvent {
     case touchBegan(hand: HandSide)
     case touchEnded(hand: HandSide)
     case pettingDetected(hand: HandSide, intensity: Float)
+    case pettingEnded(hand: HandSide)
     // gesture 계열 이벤트
     case openPalmUpDetected(hand: HandSide, palmPosition: SIMD3<Float>)
     case openPalmUpUpdated(hand: HandSide, palmPosition: SIMD3<Float>)
