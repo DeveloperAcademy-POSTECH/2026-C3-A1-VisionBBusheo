@@ -25,7 +25,7 @@ enum SceneConfig {
     static let shouldShowDebugMarkers = false
     static let shouldShowFingerTipMarkers = false
     static let shouldPrintBoundsInfo = true
-    static let shouldShowDebugConsole = true // 이거 끄면 디버그 콘솔 안보임
+    static let shouldShowDebugConsole = false // 이거 끄면 디버그 콘솔 안보임
     static let shouldShowOpenSourceLicense = false
     static let shouldShowPrivacyPolicy = false
     
