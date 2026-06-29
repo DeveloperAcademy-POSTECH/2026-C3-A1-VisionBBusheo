@@ -10,18 +10,30 @@ struct PetAnimationPose {
 
 extension CharacterController {
     func playPetAnimation() {
+        startPettingAnimation(for: .right, isDebugPreview: true)
+    }
+
+    func startPettingAnimation(
+        for hand: HandSide,
+        isDebugPreview: Bool = false
+    ) {
         guard let yaruRoot else {
             print("PetAnimation: yaruRoot가 연결되지 않았습니다.")
             return
         }
 
+        setPettingActive(true, for: hand)
         recordInteractionAndScheduleReturn()
         beginInteraction()
+
+        if petTask != nil {
+            return
+        }
 
         interruptAppear()
         stopTouchAnimationImmediately()
         interruptGlide()
-        interruptPetAnimation()
+        interruptPetAnimation(resetFlags: false)
         stopBobbingForInterrupt()
         enableCharacterBillboard()
         transition(to: .petting, force: true)
@@ -59,14 +71,22 @@ extension CharacterController {
                 return
             }
 
-            await animatePetShake(
-                pose: pose,
-                body: body,
-                eyes: eyes
-            )
-
-            guard !Task.isCancelled else {
-                return
+            if isDebugPreview {
+                await animatePetShakeLoop(
+                    pose: pose,
+                    body: body,
+                    eyes: eyes,
+                    opensEyesFromPressed: true,
+                    maxDuration: AnimationConfig.petShakeDuration
+                )
+            } else {
+                await animatePetShakeLoop(
+                    pose: pose,
+                    body: body,
+                    eyes: eyes,
+                    opensEyesFromPressed: true,
+                    maxDuration: nil
+                )
             }
 
             await animatePetPhase(
@@ -84,15 +104,30 @@ extension CharacterController {
                 return
             }
 
+            setPettingActive(false, for: hand)
             restorePetPose()
             petTask = nil
             transition(to: .idle, force: true)
         }
     }
 
+    func stopPettingAnimation(for hand: HandSide) {
+        setPettingActive(false, for: hand)
+    }
+
     func interruptPetAnimation() {
+        interruptPetAnimation(resetFlags: true)
+    }
+
+    private func interruptPetAnimation(resetFlags: Bool) {
         petTask?.cancel()
         petTask = nil
+
+        if resetFlags {
+            isLeftHandPettingActive = false
+            isRightHandPettingActive = false
+        }
+
         restorePetPose()
     }
 
@@ -175,19 +210,36 @@ extension CharacterController {
         }
     }
 
-    private func animatePetShake(
+    private func animatePetShakeLoop(
         pose: PetAnimationPose,
         body: Entity?,
-        eyes: Entity?
+        eyes: Entity?,
+        opensEyesFromPressed: Bool,
+        maxDuration: TimeInterval?
     ) async {
-        await animatePet(duration: AnimationConfig.petShakeDuration) { progress in
+        let frameDuration: UInt64 = 16_666_667
+        let startTime = Date()
+        let eyeOpenDuration = AnimationConfig.petShakeDuration * 0.22
+
+        while !Task.isCancelled {
+            let elapsed = Date().timeIntervalSince(startTime)
+
+            if let maxDuration, elapsed >= maxDuration {
+                break
+            }
+
+            if maxDuration == nil && !hasActivePettingHands {
+                break
+            }
+
+            let normalizedProgress = Float(elapsed / AnimationConfig.petShakeDuration)
+            let shakeAngle = sin(
+                normalizedProgress * .pi * 2 * AnimationConfig.petShakeCycleCount
+            ) * AnimationConfig.petShakeYawAngle
+
             guard let yaruRoot = self.yaruRoot else {
                 return
             }
-
-            let shakeAngle = sin(
-                progress * .pi * 2 * AnimationConfig.petShakeCycleCount
-            ) * AnimationConfig.petShakeYawAngle
 
             var nextYaru = pose.yaruRootTransform
             nextYaru.scale = pose.yaruRootTransform.scale * AnimationConfig.petYaruPressedScale
@@ -208,13 +260,23 @@ extension CharacterController {
                 var nextEyes = baseEyesTransform
                 let pressedScale = baseEyesTransform.scale * AnimationConfig.petEyesPressedScale
                 let shakeScale = baseEyesTransform.scale * AnimationConfig.petEyesShakeScale
-                let eyeOpenProgress = min(progress / 0.22, 1)
-                nextEyes.scale = simd_mix(
-                    pressedScale,
-                    shakeScale,
-                    SIMD3<Float>(repeating: eyeOpenProgress)
-                )
+                if opensEyesFromPressed {
+                    let eyeOpenProgress = Float(min(elapsed / eyeOpenDuration, 1))
+                    nextEyes.scale = simd_mix(
+                        pressedScale,
+                        shakeScale,
+                        SIMD3<Float>(repeating: eyeOpenProgress)
+                    )
+                } else {
+                    nextEyes.scale = shakeScale
+                }
                 eyes.transform = nextEyes
+            }
+
+            do {
+                try await Task.sleep(nanoseconds: frameDuration)
+            } catch {
+                return
             }
         }
     }
@@ -235,6 +297,22 @@ extension CharacterController {
         }
 
         petPose = nil
+    }
+
+    private var hasActivePettingHands: Bool {
+        isLeftHandPettingActive || isRightHandPettingActive
+    }
+
+    private func setPettingActive(
+        _ isActive: Bool,
+        for hand: HandSide
+    ) {
+        switch hand {
+        case .left:
+            isLeftHandPettingActive = isActive
+        case .right:
+            isRightHandPettingActive = isActive
+        }
     }
 
     private func progressForPet(

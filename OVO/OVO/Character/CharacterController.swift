@@ -45,6 +45,8 @@ final class CharacterController {
     // 마지막으로 캐릭터를 재이동시킨 시간
     private var lastPalmRetargetTime: Date?
     private var hasPlayedHandFollowGlideSound = false
+    var isLeftHandPettingActive = false
+    var isRightHandPettingActive = false
 
 
     // MARK: - Public Methods
@@ -107,10 +109,11 @@ final class CharacterController {
             recordInteractionAndScheduleReturn()
 
             print("[Petting] \(hand.displayName) 쓰다듬기 감지 / intensity:", intensity)
-            playPetAnimation()
+            startPettingAnimation(for: hand)
 
         case .pettingEnded(let hand):
             print("[Petting] \(hand.displayName) 쓰다듬기 종료")
+            stopPettingAnimation(for: hand)
 
         case .openPalmUpPresented(let hand, let palmPosition):
             let isResumingHandFollow = carryingHand == hand
@@ -225,6 +228,8 @@ final class CharacterController {
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
         hasPlayedHandFollowGlideSound = false
+        isLeftHandPettingActive = false
+        isRightHandPettingActive = false
 
         interruptAppear()
         interruptGlide()

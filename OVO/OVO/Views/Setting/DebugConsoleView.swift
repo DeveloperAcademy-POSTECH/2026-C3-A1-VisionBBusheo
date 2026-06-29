@@ -7,6 +7,7 @@ struct DebugConsoleView: View {
     @State private var selectedYaruAction: DebugYaruAction = .spin
     @State private var isSequenceTouching = false
     @State private var isSelectedActionTouching = false
+    @State private var isPetting = false
 
     var body: some View {
         ScrollView {
@@ -58,9 +59,12 @@ struct DebugConsoleView: View {
                     }
 
                     Button {
-                        sceneCoordinator?.playPetAnimation()
+                        togglePet()
                     } label: {
-                        Label("Pet", systemImage: "hand.point.up.left.fill")
+                        Label(
+                            isPetting ? "손 떼기" : "Pet 하는 중",
+                            systemImage: isPetting ? "hand.raised.slash.fill" : "hand.point.up.left.fill"
+                        )
                     }
                 }
                 .disabled(sceneCoordinator == nil)
@@ -149,6 +153,7 @@ struct DebugConsoleView: View {
             sceneCoordinator.endTouchForDebug()
         } else {
             releaseSelectedActionTouchIfNeeded(using: sceneCoordinator)
+            releasePetIfNeeded(using: sceneCoordinator)
             sceneCoordinator.beginTouchForDebug()
         }
 
@@ -162,6 +167,7 @@ struct DebugConsoleView: View {
             sceneCoordinator.releaseTouchAnimationForDebug()
         } else {
             releaseSequenceTouchIfNeeded(using: sceneCoordinator)
+            releasePetIfNeeded(using: sceneCoordinator)
             sceneCoordinator.playTouchAnimationForDebug(selectedYaruAction.touchAction)
         }
 
@@ -176,6 +182,20 @@ struct DebugConsoleView: View {
         }
     }
 
+    private func togglePet() {
+        guard let sceneCoordinator else { return }
+
+        if isPetting {
+            sceneCoordinator.endPettingForDebug()
+        } else {
+            releaseSequenceTouchIfNeeded(using: sceneCoordinator)
+            releaseSelectedActionTouchIfNeeded(using: sceneCoordinator)
+            sceneCoordinator.beginPettingForDebug()
+        }
+
+        isPetting.toggle()
+    }
+
     private func releaseSequenceTouchIfNeeded(using sceneCoordinator: RealitySceneCoordinator) {
         guard isSequenceTouching else { return }
 
@@ -188,6 +208,13 @@ struct DebugConsoleView: View {
 
         sceneCoordinator.releaseTouchAnimationForDebug()
         isSelectedActionTouching = false
+    }
+
+    private func releasePetIfNeeded(using sceneCoordinator: RealitySceneCoordinator) {
+        guard isPetting else { return }
+
+        sceneCoordinator.endPettingForDebug()
+        isPetting = false
     }
 }
 
