@@ -14,6 +14,11 @@ enum YaruPendingCommand {
 
 extension CharacterController {
     func playYaruAction(_ action: YaruAction, isUserInteraction: Bool = true) {
+        guard !isPetReleasePlaying else {
+            print("[YaruAction]: 쓰다듬기 복귀 애니메이션 재생 중이라 \(action.name) 요청을 무시합니다.")
+            return
+        }
+
         interruptPetAnimation()
 
         if queueYaruCommand(.action(action, isUserInteraction: isUserInteraction)) {
@@ -116,7 +121,8 @@ extension CharacterController {
                 motionRootTransform: motionRoot.transform,
                 bobbingPivotTransform: bobbingPivot.transform,
                 yaruRootTransform: yaruRoot.transform,
-                characterTransform: character.transform
+                characterTransform: character.transform,
+                eyesTransform: self.eyesEntity?.transform
             )
             self.activeYaruActionPose = pose
 
@@ -166,6 +172,9 @@ extension CharacterController {
         bobbingPivot?.transform = pose.bobbingPivotTransform
         yaruRoot?.transform = pose.yaruRootTransform
         character?.transform = pose.characterTransform
+        if let eyesTransform = pose.eyesTransform {
+            eyesEntity?.transform = eyesTransform
+        }
     }
 
     func animateYaruAction(
@@ -229,6 +238,7 @@ struct YaruActionPose {
     let bobbingPivotTransform: Transform
     let yaruRootTransform: Transform
     let characterTransform: Transform
+    let eyesTransform: Transform?
 
     var yaruRootOrientation: simd_quatf {
         yaruRootTransform.rotation

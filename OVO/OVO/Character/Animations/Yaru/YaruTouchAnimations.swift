@@ -19,28 +19,37 @@ extension CharacterController {
 
             self.applyYaruAngryAppearance()
             let baseScale = character.scale
+            let baseEyesTransform = pose.eyesTransform
 
-            await self.animateYaruScale(
-                from: baseScale,
-                to: baseScale * 1.2,
-                duration: 0.14
-            )
+            await self.animateYaruAction(duration: 0.14) { progress in
+                character.scale = baseScale + (((baseScale * 1.2) - baseScale) * progress)
+                self.applyYaruEyesScale(
+                    from: baseEyesTransform,
+                    toScale: AnimationConfig.yaruEyesClosedScale,
+                    progress: progress
+                )
+            }
 
             guard !Task.isCancelled else { return }
 
             await self.animateYaruShake(
                 center: pose.yaruRootPosition,
                 baseOrientation: pose.yaruRootOrientation,
-                duration: 0.78
+                duration: 0.78,
+                eyesTransform: baseEyesTransform
             )
 
             guard !Task.isCancelled else { return }
 
-            await self.animateYaruScale(
-                from: character.scale,
-                to: pose.characterTransform.scale,
-                duration: 0.16
-            )
+            await self.animateYaruAction(duration: 0.16) { progress in
+                character.scale = (baseScale * 1.2) + ((pose.characterTransform.scale - (baseScale * 1.2)) * progress)
+                self.applyYaruEyesScale(
+                    from: baseEyesTransform,
+                    fromScale: AnimationConfig.yaruEyesClosedScale,
+                    toScale: SIMD3<Float>(1, 1, 1),
+                    progress: progress
+                )
+            }
 
             self.restoreYaruAngryAppearance()
         }
@@ -131,7 +140,8 @@ extension CharacterController {
     private func animateYaruShake(
         center: SIMD3<Float>,
         baseOrientation: simd_quatf,
-        duration: TimeInterval
+        duration: TimeInterval,
+        eyesTransform: Transform?
     ) async {
         await animateYaruAction(duration: duration) { progress in
             let phase = sin(progress * .pi * 8)
@@ -142,6 +152,11 @@ extension CharacterController {
             ]
             self.yaruRoot?.position = center + offset
             self.yaruRoot?.orientation = baseOrientation
+            self.applyYaruEyesScale(
+                from: eyesTransform,
+                toScale: AnimationConfig.yaruEyesClosedScale,
+                progress: 1
+            )
         }
     }
 
@@ -218,6 +233,20 @@ extension CharacterController {
         return name.contains("eye")
             || name.contains("pupil")
             || name.contains("iris")
+    }
+
+    func applyYaruEyesScale(
+        from baseTransform: Transform?,
+        fromScale startScale: SIMD3<Float> = SIMD3<Float>(1, 1, 1),
+        toScale endScale: SIMD3<Float>,
+        progress: Float
+    ) {
+        guard let eyesEntity, let baseTransform else { return }
+
+        var nextEyes = baseTransform
+        let blendedScale = startScale + ((endScale - startScale) * progress)
+        nextEyes.scale = baseTransform.scale * blendedScale
+        eyesEntity.transform = nextEyes
     }
 
     private func shouldPreserveYaruMaterial(_ material: any RealityKit.Material) -> Bool {

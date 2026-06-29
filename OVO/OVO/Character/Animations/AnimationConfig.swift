@@ -86,6 +86,7 @@ enum AnimationConfig {
     static let yaruHeadSpinYawDuration: TimeInterval = 1.45
     static let yaruHeadSpinTurnCount: Float = 3
     static let yaruHeadSpinJumpHeight: Float = 0.025
+    static let yaruEyesClosedScale = SIMD3<Float>(1.2, 0.3, 1.2)
     static let yaruComboJumpHeight: Float = 0.07
     static let yaruComboDuration: TimeInterval = 0.85
     static let yaruTiltAngle: Float = 8 * Float.pi / 180

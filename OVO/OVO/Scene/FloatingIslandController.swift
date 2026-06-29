@@ -85,12 +85,18 @@ final class FloatingIslandController {
 
     private func clampedRootPosition(_ position: SIMD3<Float>) -> SIMD3<Float> {
         SIMD3<Float>(
-            position.x,
+            min(
+                max(position.x, -SceneConfig.islandHorizontalLimitX),
+                SceneConfig.islandHorizontalLimitX
+            ),
             min(
                 max(position.y, SceneConfig.islandMinimumHeight),
                 SceneConfig.islandMaximumHeight
             ),
-            position.z
+            min(
+                max(position.z, -SceneConfig.islandHorizontalLimitZ),
+                SceneConfig.islandHorizontalLimitZ
+            )
         )
     }
 

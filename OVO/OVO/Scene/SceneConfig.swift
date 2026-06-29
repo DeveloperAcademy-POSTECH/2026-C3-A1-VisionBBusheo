@@ -26,8 +26,8 @@ enum SceneConfig {
     static let shouldShowFingerTipMarkers = false
     static let shouldPrintBoundsInfo = true
     static let shouldShowDebugConsole = false // 이거 끄면 디버그 콘솔 안보임
-    static let shouldShowOpenSourceLicense = false
-    static let shouldShowPrivacyPolicy = false
+    static let shouldShowOpenSourceLicense = true
+    static let shouldShowPrivacyPolicy = true
     
     // 애니메이션 / 이동 설정
     static let ovoRootEntityName = "OVORootEntity"
@@ -50,6 +50,8 @@ enum SceneConfig {
     static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
     static let islandMinimumHeight: Float = 0.6
     static let islandMaximumHeight: Float = 3.0
+    static let islandHorizontalLimitX: Float = 3.0
+    static let islandHorizontalLimitZ: Float = 3.0
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 

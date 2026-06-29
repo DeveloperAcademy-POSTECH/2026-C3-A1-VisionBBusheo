@@ -8,6 +8,7 @@ extension CharacterController {
             .headSpin(direction: direction)
         ) { pose in
             let frontPitch = simd_quatf(angle: -.pi, axis: [1, 0, 0])
+            let baseEyesTransform = pose.eyesTransform
 
             await self.animateYaruAction(
                 duration: AnimationConfig.yaruHeadSpinPitchDuration
@@ -18,6 +19,11 @@ extension CharacterController {
                     progress
                 )
                 self.yaruRoot?.orientation = pose.yaruRootOrientation * pitch
+                self.applyYaruEyesScale(
+                    from: baseEyesTransform,
+                    toScale: AnimationConfig.yaruEyesClosedScale,
+                    progress: progress
+                )
             }
 
             guard !Task.isCancelled else { return }
@@ -34,6 +40,11 @@ extension CharacterController {
                     axis: [0, 1, 0]
                 )
                 self.yaruRoot?.orientation = pose.yaruRootOrientation * yaw * frontPitch
+                self.applyYaruEyesScale(
+                    from: baseEyesTransform,
+                    toScale: AnimationConfig.yaruEyesClosedScale,
+                    progress: 1
+                )
             }
 
             guard !Task.isCancelled else { return }
@@ -56,6 +67,12 @@ extension CharacterController {
                         ),
                         0
                     ]
+                self.applyYaruEyesScale(
+                    from: baseEyesTransform,
+                    fromScale: AnimationConfig.yaruEyesClosedScale,
+                    toScale: SIMD3<Float>(1, 1, 1),
+                    progress: progress
+                )
             }
         }
     }
