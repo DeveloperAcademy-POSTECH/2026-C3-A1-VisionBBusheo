@@ -22,6 +22,7 @@ final class CharacterController {
     var handFollowCancelTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
+    var activeYaruActionPose: YaruActionPose?
     var petPose: PetAnimationPose?
     var bodyEntity: Entity?
     var eyesEntity: Entity?

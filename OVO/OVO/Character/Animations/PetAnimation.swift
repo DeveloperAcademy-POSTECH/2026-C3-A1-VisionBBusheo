@@ -31,6 +31,7 @@ extension CharacterController {
         }
 
         interruptAppear()
+        interruptYaruAction()
         stopTouchAnimationImmediately()
         interruptGlide()
         interruptPetAnimation(resetFlags: false)
