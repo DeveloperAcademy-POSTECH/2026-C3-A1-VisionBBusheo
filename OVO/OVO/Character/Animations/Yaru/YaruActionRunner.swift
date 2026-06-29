@@ -121,7 +121,8 @@ extension CharacterController {
                 motionRootTransform: motionRoot.transform,
                 bobbingPivotTransform: bobbingPivot.transform,
                 yaruRootTransform: yaruRoot.transform,
-                characterTransform: character.transform
+                characterTransform: character.transform,
+                eyesTransform: self.eyesEntity?.transform
             )
             self.activeYaruActionPose = pose
 
@@ -171,6 +172,9 @@ extension CharacterController {
         bobbingPivot?.transform = pose.bobbingPivotTransform
         yaruRoot?.transform = pose.yaruRootTransform
         character?.transform = pose.characterTransform
+        if let eyesTransform = pose.eyesTransform {
+            eyesEntity?.transform = eyesTransform
+        }
     }
 
     func animateYaruAction(
@@ -234,6 +238,7 @@ struct YaruActionPose {
     let bobbingPivotTransform: Transform
     let yaruRootTransform: Transform
     let characterTransform: Transform
+    let eyesTransform: Transform?
 
     var yaruRootOrientation: simd_quatf {
         yaruRootTransform.rotation
