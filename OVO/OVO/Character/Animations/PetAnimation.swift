@@ -100,15 +100,11 @@ extension CharacterController {
                 )
             }
 
-            await animatePetPhase(
-                duration: AnimationConfig.petReleaseDuration,
-                fromPose: pose,
+            await animatePetRelease(
+                level: petLevel,
+                pose: pose,
                 body: body,
-                eyes: eyes,
-                bodyScale: SIMD3<Float>(repeating: 1),
-                eyesScale: SIMD3<Float>(repeating: 1),
-                yaruScale: SIMD3<Float>(repeating: 1),
-                yaruOffsetY: 0
+                eyes: eyes
             )
 
             guard !Task.isCancelled else {
@@ -305,6 +301,136 @@ extension CharacterController {
                 try await Task.sleep(nanoseconds: frameDuration)
             } catch {
                 return
+            }
+        }
+    }
+
+    private func animatePetRelease(
+        level: Int,
+        pose: PetAnimationPose,
+        body: Entity?,
+        eyes: Entity?
+    ) async {
+        switch level {
+        case 4...:
+            playYaruActionSound(
+                from: AnimationConfig.petLevel4ReleaseSoundNames,
+                label: "pet-release-lv4"
+            )
+            await animatePetReleaseMotion(
+                pose: pose,
+                body: body,
+                eyes: eyes,
+                duration: AnimationConfig.petLevel4ReleaseDuration,
+                jumpHeight: AnimationConfig.petLevel4ReleaseJumpHeight,
+                extraRotation: { progress in
+                    simd_quatf(
+                        angle: -progress * .pi * 2 * AnimationConfig.petLevel4ReleaseBackflipTurns,
+                        axis: [1, 0, 0]
+                    )
+                }
+            )
+        case 3:
+            playYaruActionSound(
+                from: AnimationConfig.petLevel3ReleaseSoundNames,
+                label: "pet-release-lv3"
+            )
+            await animatePetReleaseMotion(
+                pose: pose,
+                body: body,
+                eyes: eyes,
+                duration: AnimationConfig.petLevel3ReleaseDuration,
+                jumpHeight: AnimationConfig.petLevel3ReleaseJumpHeight,
+                extraRotation: { progress in
+                    simd_quatf(
+                        angle: progress * .pi * 2 * AnimationConfig.petLevel3ReleaseSpinTurns,
+                        axis: [0, 1, 0]
+                    )
+                }
+            )
+        case 2:
+            playYaruActionSound(
+                from: AnimationConfig.petLevel2ReleaseSoundNames,
+                label: "pet-release-lv2"
+            )
+            await animatePetReleaseMotion(
+                pose: pose,
+                body: body,
+                eyes: eyes,
+                duration: AnimationConfig.petLevel2ReleaseDuration,
+                jumpHeight: AnimationConfig.petLevel2ReleaseJumpHeight,
+                extraRotation: { _ in simd_quatf(angle: 0, axis: [0, 1, 0]) }
+            )
+        default:
+            await animatePetPhase(
+                duration: AnimationConfig.petLevel1ReleaseDuration,
+                fromPose: pose,
+                body: body,
+                eyes: eyes,
+                bodyScale: SIMD3<Float>(repeating: 1),
+                eyesScale: SIMD3<Float>(repeating: 1),
+                yaruScale: SIMD3<Float>(repeating: 1),
+                yaruOffsetY: 0
+            )
+        }
+    }
+
+    private func animatePetReleaseMotion(
+        pose: PetAnimationPose,
+        body: Entity?,
+        eyes: Entity?,
+        duration: TimeInterval,
+        jumpHeight: Float,
+        extraRotation: @escaping (Float) -> simd_quatf
+    ) async {
+        let startYaruTransform = yaruRoot?.transform ?? pose.yaruRootTransform
+        let startBodyTransform = body?.transform ?? pose.bodyTransform
+        let startEyesTransform = eyes?.transform ?? pose.eyesTransform
+
+        await animatePet(duration: duration) { progress in
+            guard let yaruRoot = self.yaruRoot else {
+                return
+            }
+
+            let jumpProgress = sin(progress * .pi)
+            let baseRotation = simd_slerp(
+                startYaruTransform.rotation,
+                pose.yaruRootTransform.rotation,
+                progress
+            )
+
+            var nextYaru = startYaruTransform
+            nextYaru.scale = simd_mix(
+                startYaruTransform.scale,
+                pose.yaruRootTransform.scale,
+                SIMD3<Float>(repeating: progress)
+            )
+            nextYaru.translation = simd_mix(
+                startYaruTransform.translation,
+                pose.yaruRootTransform.translation,
+                SIMD3<Float>(repeating: progress)
+            ) + [0, jumpProgress * jumpHeight, 0]
+            nextYaru.rotation = baseRotation * extraRotation(progress)
+            yaruRoot.transform = nextYaru
+
+            if let body, let startBodyTransform, let baseBodyTransform = pose.bodyTransform {
+                var nextBody = startBodyTransform
+                nextBody.scale = simd_mix(
+                    startBodyTransform.scale,
+                    baseBodyTransform.scale,
+                    SIMD3<Float>(repeating: progress)
+                )
+                body.transform = nextBody
+            }
+
+            if let eyes, let startEyesTransform, let baseEyesTransform = pose.eyesTransform {
+                var nextEyes = startEyesTransform
+                nextEyes.scale = simd_mix(
+                    startEyesTransform.scale,
+                    baseEyesTransform.scale,
+                    SIMD3<Float>(repeating: progress)
+                )
+                eyes.transform = nextEyes
             }
         }
     }

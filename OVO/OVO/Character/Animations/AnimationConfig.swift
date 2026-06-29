@@ -37,6 +37,15 @@ enum AnimationConfig {
     static let petLevel2ReleaseSoundNames = ["ovo_sound8.wav"]
     static let petLevel3ReleaseSoundNames = ["ovo_sound8.wav"]
     static let petLevel4ReleaseSoundNames = ["ovo_sound8.wav"]
+    static let petLevel1ReleaseDuration: TimeInterval = 0.18
+    static let petLevel2ReleaseDuration: TimeInterval = 0.34
+    static let petLevel3ReleaseDuration: TimeInterval = 0.52
+    static let petLevel4ReleaseDuration: TimeInterval = 0.62
+    static let petLevel2ReleaseJumpHeight: Float = 0.035
+    static let petLevel3ReleaseJumpHeight: Float = 0.08
+    static let petLevel4ReleaseJumpHeight: Float = 0.09
+    static let petLevel3ReleaseSpinTurns: Float = 1
+    static let petLevel4ReleaseBackflipTurns: Float = 1
 
     static let appearRiseHeight: Float = 0.2
     static let appearGrowDuration: TimeInterval = 0.35
