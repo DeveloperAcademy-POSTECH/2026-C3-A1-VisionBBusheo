@@ -477,7 +477,7 @@ extension CharacterController {
         eyes: Entity?
     ) async {
         playYaruActionSound(
-            from: AnimationConfig.petLevelUpSoundNames,
+            from: petLevelUpSoundNames(for: petLevel),
             label: "pet-level-\(petLevel)"
         )
 
@@ -513,6 +513,17 @@ extension CharacterController {
         }
 
         restorePetTint()
+    }
+
+    private func petLevelUpSoundNames(for level: Int) -> [String] {
+        switch level {
+        case 4...:
+            AnimationConfig.petLevel4UpSoundNames
+        case 3:
+            AnimationConfig.petLevel3UpSoundNames
+        default:
+            AnimationConfig.petLevel2UpSoundNames
+        }
     }
 
     private func petLevelUpWave(_ progress: Float) -> Float {
@@ -580,24 +591,49 @@ extension CharacterController {
         tintColor: UIColor,
         strength: Float
     ) -> any RealityKit.Material {
-        let alpha = max(0, min(CGFloat(strength), 1))
+        let clampedStrength = max(0, min(CGFloat(strength), 1))
+        let blendedTint = petBlendedTintColor(
+            tintColor: tintColor,
+            strength: clampedStrength
+        )
 
         if var simpleMaterial = material as? SimpleMaterial {
-            simpleMaterial.color = .init(tint: tintColor.withAlphaComponent(alpha))
+            simpleMaterial.color = .init(tint: blendedTint)
             return simpleMaterial
         }
 
         if var physicallyBasedMaterial = material as? PhysicallyBasedMaterial {
-            physicallyBasedMaterial.baseColor = .init(tint: tintColor.withAlphaComponent(alpha))
+            physicallyBasedMaterial.baseColor = .init(tint: blendedTint)
             return physicallyBasedMaterial
         }
 
         if var unlitMaterial = material as? UnlitMaterial {
-            unlitMaterial.color = .init(tint: tintColor.withAlphaComponent(alpha))
+            unlitMaterial.color = .init(tint: blendedTint)
             return unlitMaterial
         }
 
         return material
+    }
+
+    private func petBlendedTintColor(
+        tintColor: UIColor,
+        strength: CGFloat
+    ) -> UIColor {
+        var red: CGFloat = 1
+        var green: CGFloat = 1
+        var blue: CGFloat = 1
+        var alpha: CGFloat = 1
+
+        guard tintColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
+            return UIColor(white: 1, alpha: 1)
+        }
+
+        return UIColor(
+            red: 1 - ((1 - red) * strength),
+            green: 1 - ((1 - green) * strength),
+            blue: 1 - ((1 - blue) * strength),
+            alpha: 1
+        )
     }
 
     private func petModelEntities(under entity: Entity?) -> [ModelEntity] {
@@ -617,10 +653,28 @@ extension CharacterController {
     }
 
     private func isPetEyeEntity(_ entity: Entity) -> Bool {
+        if let eyesEntity, entity === eyesEntity || hasAncestor(entity, matching: eyesEntity) {
+            return true
+        }
+
         let name = entity.name.lowercased()
         return name.contains("eye")
+            || name.contains("eyes")
             || name.contains("pupil")
             || name.contains("iris")
+    }
+
+    private func hasAncestor(_ entity: Entity, matching ancestor: Entity) -> Bool {
+        var current = entity.parent
+
+        while let node = current {
+            if node === ancestor {
+                return true
+            }
+            current = node.parent
+        }
+
+        return false
     }
 
     private func progressForPet(
