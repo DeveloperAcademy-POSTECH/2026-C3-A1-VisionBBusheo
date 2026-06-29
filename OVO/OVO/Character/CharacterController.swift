@@ -26,6 +26,7 @@ final class CharacterController {
     var petPose: PetAnimationPose?
     var bodyEntity: Entity?
     var eyesEntity: Entity?
+    var petLevel: Int = 1
     var glideRunID = 0
     var soundEffectVolume: Double = 80
     var isAltTouchSoundEnabled = false

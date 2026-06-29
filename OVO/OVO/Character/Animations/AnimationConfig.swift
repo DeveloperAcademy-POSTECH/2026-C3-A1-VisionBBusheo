@@ -1,4 +1,5 @@
 import Foundation
+import simd
 
 enum AnimationConfig {
     static let touchSequenceContinueDuration: TimeInterval = 5
@@ -25,6 +26,17 @@ enum AnimationConfig {
     static let petShakeYawAngle: Float = 11 * Float.pi / 180
     static let petShakeCycleCount: Float = 2
     static let petSoundNames = ["ovo_sound8.wav"]
+    static let petMaxLevel = 4
+    static let petLevelUpBodyPopScale = SIMD3<Float>(1.06, 1.02, 1.04)
+    static let petLevelUpEyesPopScale = SIMD3<Float>(1.14, 1.14, 1.0)
+    static let petLevelUpPopDuration: TimeInterval = 0.16
+    static let petLevelUpOpenEyesDurationRatio: Double = 0.22
+    static let petLevelUpTintColor = SIMD4<Float>(1.0, 0.95, 0.80, 1.0)
+    static let petLevelUpTintStrength: Float = 0.22
+    static let petLevelUpSoundNames = ["ovo_sound8.wav"]
+    static let petLevel2ReleaseSoundNames = ["ovo_sound8.wav"]
+    static let petLevel3ReleaseSoundNames = ["ovo_sound8.wav"]
+    static let petLevel4ReleaseSoundNames = ["ovo_sound8.wav"]
 
     static let appearRiseHeight: Float = 0.2
     static let appearGrowDuration: TimeInterval = 0.35
