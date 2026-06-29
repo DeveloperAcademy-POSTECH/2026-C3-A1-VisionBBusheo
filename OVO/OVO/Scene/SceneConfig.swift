@@ -50,6 +50,8 @@ enum SceneConfig {
     static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
     static let islandMinimumHeight: Float = 0.6
     static let islandMaximumHeight: Float = 3.0
+    static let islandHorizontalLimitX: Float = 3.0
+    static let islandHorizontalLimitZ: Float = 3.0
     static let islandBobbingAmplitude: Float = 0.03
     static let islandBobbingDuration: TimeInterval = 1.8
 
