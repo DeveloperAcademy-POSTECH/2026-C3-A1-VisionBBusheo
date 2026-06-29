@@ -87,7 +87,7 @@ extension CharacterController {
                     pose: pose,
                     body: body,
                     eyes: eyes,
-                    opensEyesFromPressed: true,
+                    opensEyesFromPressed: false,
                     maxDuration: AnimationConfig.petShakeDuration
                 )
             } else {
@@ -95,7 +95,7 @@ extension CharacterController {
                     pose: pose,
                     body: body,
                     eyes: eyes,
-                    opensEyesFromPressed: true,
+                    opensEyesFromPressed: false,
                     maxDuration: nil
                 )
             }
@@ -227,7 +227,6 @@ extension CharacterController {
     ) async {
         let frameDuration: UInt64 = 16_666_667
         let startTime = Date()
-        let eyeOpenDuration = AnimationConfig.petShakeDuration * AnimationConfig.petLevelUpOpenEyesDurationRatio
         var lastLevel = 1
 
         while !Task.isCancelled {
@@ -285,14 +284,9 @@ extension CharacterController {
                 let pressedScale = baseEyesTransform.scale * AnimationConfig.petEyesPressedScale
                 let shakeScale = baseEyesTransform.scale * AnimationConfig.petEyesShakeScale
                 if opensEyesFromPressed {
-                    let eyeOpenProgress = Float(min(elapsed / eyeOpenDuration, 1))
-                    nextEyes.scale = simd_mix(
-                        pressedScale,
-                        shakeScale,
-                        SIMD3<Float>(repeating: eyeOpenProgress)
-                    )
-                } else {
                     nextEyes.scale = shakeScale
+                } else {
+                    nextEyes.scale = pressedScale
                 }
                 eyes.transform = nextEyes
             }
