@@ -14,6 +14,11 @@ enum YaruPendingCommand {
 
 extension CharacterController {
     func playYaruAction(_ action: YaruAction, isUserInteraction: Bool = true) {
+        guard !isPetReleasePlaying else {
+            print("[YaruAction]: 쓰다듬기 복귀 애니메이션 재생 중이라 \(action.name) 요청을 무시합니다.")
+            return
+        }
+
         interruptPetAnimation()
 
         if queueYaruCommand(.action(action, isUserInteraction: isUserInteraction)) {

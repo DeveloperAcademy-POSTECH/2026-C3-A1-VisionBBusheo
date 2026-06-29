@@ -18,6 +18,11 @@ extension CharacterController {
             return
         }
 
+        guard !isPetReleasePlaying else {
+            print("[Touch]: 쓰다듬기 복귀 애니메이션 재생 중이라 터치를 무시합니다.")
+            return
+        }
+
         interruptPetAnimation()
         beginInteraction()
 

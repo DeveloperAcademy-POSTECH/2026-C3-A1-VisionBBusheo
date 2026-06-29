@@ -49,6 +49,7 @@ final class CharacterController {
     private var hasPlayedHandFollowGlideSound = false
     var isLeftHandPettingActive = false
     var isRightHandPettingActive = false
+    var isPetReleasePlaying = false
 
 
     // MARK: - Public Methods
@@ -81,6 +82,11 @@ final class CharacterController {
 
     // coordinator에서 전달받는 이벤트
     func handle(_ trigger: CharacterReactionTrigger) {
+        if isPetReleasePlaying {
+            print("[Petting] 복귀 애니메이션 재생 중이라 새 입력을 무시합니다.")
+            return
+        }
+
         switch trigger {
         case .touchedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
@@ -215,6 +221,11 @@ final class CharacterController {
     }
 
     func resetPosition() {
+        guard !isPetReleasePlaying else {
+            print("[Petting] 복귀 애니메이션이 끝난 뒤에 위치 리셋이 가능합니다.")
+            return
+        }
+
         if queueYaruCommand(.resetPosition) {
             return
         }

@@ -35,7 +35,7 @@ extension CharacterController {
         recordInteractionAndScheduleReturn()
         beginInteraction()
 
-        if petTask != nil {
+        if petTask != nil || isPetReleasePlaying {
             return
         }
 
@@ -100,12 +100,14 @@ extension CharacterController {
                 )
             }
 
+            self.isPetReleasePlaying = true
             await animatePetRelease(
                 level: petLevel,
                 pose: pose,
                 body: body,
                 eyes: eyes
             )
+            self.isPetReleasePlaying = false
 
             guard !Task.isCancelled else {
                 return
@@ -127,6 +129,10 @@ extension CharacterController {
     }
 
     private func interruptPetAnimation(resetFlags: Bool) {
+        guard !isPetReleasePlaying else {
+            return
+        }
+
         petTask?.cancel()
         petTask = nil
         petLevel = 1
