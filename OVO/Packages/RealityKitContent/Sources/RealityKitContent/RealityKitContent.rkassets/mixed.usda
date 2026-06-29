@@ -28,7 +28,11 @@ def Xform "Root"
 
         def RealityKitComponent "PointLight"
         {
-            float3 color = (0.88851947, 0.8931705, 0.7770524)
+<<<<<<< Updated upstream
+            float3 color = (0.91373765, 0.9660254, 0.9541195)
+=======
+            float3 color = (0.5928851, 0.80214465, 0.905869)
+>>>>>>> Stashed changes
             token info:id = "RealityKit.PointLight"
             float intensity = 5000
         }
