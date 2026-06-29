@@ -25,6 +25,10 @@ extension CharacterController {
         stopBobbingForInterrupt()
         enableCharacterBillboard()
         transition(to: .petting, force: true)
+        playYaruActionSound(
+            from: AnimationConfig.petSoundNames,
+            label: "pet"
+        )
 
         let body = bodyEntity ?? character?.findEntity(named: AnimationConfig.petBodyEntityName)
         let eyes = eyesEntity ?? character?.findEntity(named: AnimationConfig.petEyesEntityName)
@@ -55,15 +59,10 @@ extension CharacterController {
                 return
             }
 
-            await animatePetPhase(
-                duration: AnimationConfig.petReleaseDuration,
-                fromPose: pose,
+            await animatePetShake(
+                pose: pose,
                 body: body,
-                eyes: eyes,
-                bodyScale: AnimationConfig.petBodyReleaseScale,
-                eyesScale: AnimationConfig.petEyesReleaseScale,
-                yaruScale: SIMD3<Float>(repeating: 1),
-                yaruOffsetY: 0
+                eyes: eyes
             )
 
             guard !Task.isCancelled else {
@@ -71,7 +70,7 @@ extension CharacterController {
             }
 
             await animatePetPhase(
-                duration: AnimationConfig.petSettleDuration,
+                duration: AnimationConfig.petReleaseDuration,
                 fromPose: pose,
                 body: body,
                 eyes: eyes,
@@ -172,6 +171,50 @@ extension CharacterController {
                 try await Task.sleep(nanoseconds: frameDuration)
             } catch {
                 return
+            }
+        }
+    }
+
+    private func animatePetShake(
+        pose: PetAnimationPose,
+        body: Entity?,
+        eyes: Entity?
+    ) async {
+        await animatePet(duration: AnimationConfig.petShakeDuration) { progress in
+            guard let yaruRoot = self.yaruRoot else {
+                return
+            }
+
+            let shakeAngle = sin(
+                progress * .pi * 2 * AnimationConfig.petShakeCycleCount
+            ) * AnimationConfig.petShakeYawAngle
+
+            var nextYaru = pose.yaruRootTransform
+            nextYaru.scale = pose.yaruRootTransform.scale * AnimationConfig.petYaruPressedScale
+            nextYaru.translation = pose.yaruRootTransform.translation + [0, AnimationConfig.petYaruPressedOffsetY, 0]
+            nextYaru.rotation = pose.yaruRootTransform.rotation * simd_quatf(
+                angle: shakeAngle,
+                axis: [0, 1, 0]
+            )
+            yaruRoot.transform = nextYaru
+
+            if let body, let baseBodyTransform = pose.bodyTransform {
+                var nextBody = baseBodyTransform
+                nextBody.scale = baseBodyTransform.scale * AnimationConfig.petBodyPressedScale
+                body.transform = nextBody
+            }
+
+            if let eyes, let baseEyesTransform = pose.eyesTransform {
+                var nextEyes = baseEyesTransform
+                let pressedScale = baseEyesTransform.scale * AnimationConfig.petEyesPressedScale
+                let shakeScale = baseEyesTransform.scale * AnimationConfig.petEyesShakeScale
+                let eyeOpenProgress = min(progress / 0.22, 1)
+                nextEyes.scale = simd_mix(
+                    pressedScale,
+                    shakeScale,
+                    SIMD3<Float>(repeating: eyeOpenProgress)
+                )
+                eyes.transform = nextEyes
             }
         }
     }
