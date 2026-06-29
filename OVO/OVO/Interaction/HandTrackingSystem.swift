@@ -128,7 +128,7 @@ final class HandTrackingSystem {
                 onEvent(
                     .openPalmUpUpdated(
                         hand: side,
-                        palmPosition: debugInfo.palmPosition
+                        palmPosition: debugInfo.characterPalmTargetPosition
                     )
                 )
             } else {
@@ -166,12 +166,12 @@ final class HandTrackingSystem {
             candidateStartTimes[side] = nil
 
             print("✅ \(side.displayName) open palm up 확정")
-            print("   palmPosition:", debugInfo.palmPosition)
+            print("   palmPosition:", debugInfo.characterPalmTargetPosition)
 
             onEvent(
                 .openPalmUpDetected(
                     hand: side,
-                    palmPosition: debugInfo.palmPosition
+                    palmPosition: debugInfo.characterPalmTargetPosition
                 )
             )
         }
@@ -191,12 +191,12 @@ final class HandTrackingSystem {
         }
 
         markerSet.palmCenter.setPosition(
-            debugInfo.palmPosition,
+            debugInfo.characterPalmTargetPosition,
             relativeTo: nil
         )
 
         markerSet.palmNormalEnd.setPosition(
-            debugInfo.palmNormalEndPosition,
+            debugInfo.characterPalmTargetPosition,
             relativeTo: nil
         )
 
@@ -246,7 +246,7 @@ final class HandTrackingSystem {
           candidate: \(debugInfo.isCandidateForEnter)
           active: \(palmUpState[side] ?? false)
           hold: \(holdText)
-          palmPosition: \(debugInfo.palmPosition)
+          palmPosition: \(debugInfo.characterPalmTargetPosition)
         """)
     }
 
@@ -272,6 +272,8 @@ final class HandTrackingSystem {
             name: side.markerName,
             color: side.defaultColor
         )
+        
+        marker.isEnabled = SceneConfig.shouldShowFingerTipMarkers
 
         let anchor = side.makeIndexFingerAnchor()
 

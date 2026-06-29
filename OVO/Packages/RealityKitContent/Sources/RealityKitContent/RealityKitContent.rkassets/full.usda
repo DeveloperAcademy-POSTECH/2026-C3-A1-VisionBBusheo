@@ -10,7 +10,7 @@
 
 def Xform "Root"
 {
-    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "SkyDome", "SpotLight", "PointLight", "DirectionalLight2_1", "DirectionalLight2", "AudioMixGroups", "Origin", "Origin2", "PositionalAudio", "PositionalAudio2"]
+    reorder nameChildren = ["full_house", "full_sign", "DirectionalLight", "loop_sound_wav", "dbsound_avala_nature_landscape_trekking_246777_mp3", "daviddumaisaudio_high_tech_spectral_creature_194036_mp3", "freesound_community_game_creature_90736_mp3", "ParticleEmitter", "SkyMAT", "SkyDome", "SpotLight", "DirectionalLight2_1", "DirectionalLight2", "AudioMixGroups", "Origin", "Origin2", "PositionalAudio", "PositionalAudio2"]
     def "full_house" (
         active = true
         customData = {
@@ -22,7 +22,7 @@ def Xform "Root"
         reorder nameChildren = ["Materials", "Full_house", "clover", "clover_2", "flower", "flower_1", "flower_2", "flower_3", "flower_4", "clover_1", "clover_3"]
         quatf xformOp:orient = (-4.371139e-8, 0, 1, 0)
         float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (0, 0, 0)
+        double3 xformOp:translate = (7.450580596923828e-9, 0, 0.08078223466873169)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
         def "clover" (
@@ -170,14 +170,14 @@ def Xform "Root"
     def "full_sign" (
         active = true
         customData = {
-            float3 rotationEulerHint = (0, -0.28695855, 0)
+            float3 rotationEulerHint = (0, -0.45487064, 0)
         }
         references = @full_sign.usdc@
     )
     {
-        quatf xformOp:orient = (0.9897245, 0, -0.14298749, 0)
-        float3 xformOp:scale = (0.01, 0.01, 0.01)
-        double3 xformOp:translate = (0.9066314697265625, 0.649297297000885, -1.84404718875885)
+        quatf xformOp:orient = (0.9742479, 0, -0.22547963, 0)
+        float3 xformOp:scale = (0.009242736, 0.009242736, 0.009242735)
+        double3 xformOp:translate = (0.520211935043335, 0.7365269660949707, -1.6117743253707886)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -195,19 +195,19 @@ def Xform "Root"
 
     def Xform "Origin2"
     {
-        reorder nameChildren = ["nature", "AmbientAudio"]
+        reorder nameChildren = ["dbsound_avala_nature_landscape_trekking_246777_mp3", "AmbientAudio"]
         float3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-        def RealityKitAudioFile "nature"
+        def RealityKitComponent "AmbientAudio"
         {
-            uniform asset file = @sound/dbsound-avala-nature-landscape-trekking-246777.mp3@
-            uniform bool shouldLoop = 1
+            uniform token info:id = "RealityKit.AmbientAudio"
         }
 
-        def RealityKitComponent "ChannelAudio"
+        def RealityKitAudioFile "dbsound_avala_nature_landscape_trekking_246777_mp3"
         {
-            uniform token info:id = "RealityKit.ChannelAudio"
+            uniform asset file = @sound/dbsound-avala-nature-landscape-trekking-246777.mp3@
+            uniform bool shouldLoop = 0
         }
 
         def RealityKitComponent "AudioLibrary"
@@ -224,14 +224,19 @@ def Xform "Root"
 
     def Xform "PositionalAudio"
     {
-        reorder nameChildren = ["ChannelAudio", "pa1"]
+        reorder nameChildren = ["ChannelAudio", "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"]
         float3 xformOp:translate = (-4.4535427, 0.41407752, 3.9303503)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-        def RealityKitAudioFile "pa1"
+        def RealityKitComponent "ChannelAudio"
+        {
+            uniform token info:id = "RealityKit.ChannelAudio"
+        }
+
+        def RealityKitAudioFile "daviddumaisaudio_high_tech_spectral_creature_194036_mp3"
         {
             uniform asset file = @sound/creature/daviddumaisaudio-high-tech-spectral-creature-194036.mp3@
-            uniform bool shouldLoop = 1
+            uniform bool shouldLoop = 0
         }
 
         def RealityKitComponent "AudioLibrary"
@@ -244,23 +249,23 @@ def Xform "Root"
                 rel values = </Root/daviddumaisaudio_high_tech_spectral_creature_194036_mp3>
             }
         }
-
-        def RealityKitComponent "SpatialAudio"
-        {
-            uniform token info:id = "RealityKit.SpatialAudio"
-        }
     }
 
     def Xform "PositionalAudio2"
     {
-        reorder nameChildren = ["ChannelAudio", "pa2"]
+        reorder nameChildren = ["ChannelAudio", "freesound_community_game_creature_90736_mp3"]
         float3 xformOp:translate = (1.664124, 0.067254454, 2.789814)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-        def RealityKitAudioFile "pa2"
+        def RealityKitComponent "ChannelAudio"
+        {
+            uniform token info:id = "RealityKit.ChannelAudio"
+        }
+
+        def RealityKitAudioFile "freesound_community_game_creature_90736_mp3"
         {
             uniform asset file = @sound/creature/freesound_community-game-creature-90736.mp3@
-            uniform bool shouldLoop = 1
+            uniform bool shouldLoop = 0
         }
 
         def RealityKitComponent "AudioLibrary"
@@ -273,28 +278,23 @@ def Xform "Root"
                 rel values = </Root/freesound_community_game_creature_90736_mp3>
             }
         }
-
-        def RealityKitComponent "SpatialAudio"
-        {
-            uniform token info:id = "RealityKit.SpatialAudio"
-        }
     }
 
     def Xform "Origin"
     {
-        reorder nameChildren = ["AmbientAudio", "bgm"]
+        reorder nameChildren = ["AmbientAudio", "loop_sound_mp3"]
         float3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-        def RealityKitAudioFile "bgm"
+        def RealityKitComponent "AmbientAudio"
         {
-            uniform asset file = @sound/loop_sound.wav@
-            uniform bool shouldLoop = 1
+            uniform token info:id = "RealityKit.AmbientAudio"
         }
 
-        def RealityKitComponent "ChannelAudio"
+        def RealityKitAudioFile "loop_sound_mp3"
         {
-            uniform token info:id = "RealityKit.ChannelAudio"
+            uniform asset file = @sound/loop_sound.mp3@
+            uniform bool shouldLoop = 0
         }
 
         def RealityKitComponent "AudioLibrary"
@@ -326,8 +326,16 @@ def Xform "Root"
         {
             over "GridMATSG"
             {
+                string inputs:file3:varname (
+                    customData = {
+                        dictionary realitykit = {
+                            float2 positionInSubgraph = (-124.125, 87.5)
+                        }
+                    }
+                )
                 token outputs:mtlx:surface
                 token outputs:realitykit:vertex
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (112.375, 110.5)
 
                 over "GridMAT"
                 {
@@ -339,8 +347,16 @@ def Xform "Root"
 
             over "GroundMATSG"
             {
+                string inputs:file4:varname (
+                    customData = {
+                        dictionary realitykit = {
+                            float2 positionInSubgraph = (-124, 87.5)
+                        }
+                    }
+                )
                 token outputs:mtlx:surface
                 token outputs:realitykit:vertex
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (112.5, 110.5)
 
                 over "GroundMAT"
                 {
@@ -359,7 +375,8 @@ def Xform "Root"
                 string inputs:file5:varname (
                     customData = {
                         dictionary realitykit = {
-                            float2 positionInSubgraph = (-124.125, 87.5)
+                            float2 positionInSubgraph = (-184.76562, 39.16797)
+                            int stackingOrderInSubgraph = 91
                         }
                     }
                 )
@@ -373,20 +390,20 @@ def Xform "Root"
                 token outputs:mtlx:surface.connect = </Root/SkyDome/Looks/DomeMATSG/PreviewSurface.outputs:out>
                 token outputs:realitykit:vertex
                 token outputs:surface.connect = </Root/SkyDome/Looks/DomeMATSG/DomeMAT.outputs:surface>
-                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (112.375, 110.5)
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (83.64383, 134.46793)
+                int ui:nodegraph:realitykit:subgraphOutputs:stackingOrder = 84
 
                 over "DomeMAT" (
                     active = true
                 )
                 {
-                    color3f inputs:diffuseColor = (0, 0.9882353, 0.9607843) (
-                        colorSpace = "srgb_displayp3"
-                    )
-                    color3f inputs:emissiveColor = (0.99445504, 0.9944551, 0.99445504) (
+                    color3f inputs:diffuseColor = (0.039215688, 0.8235294, 0.75686276) (
                         colorSpace = "lin_srgb"
                     )
+                    color3f inputs:emissiveColor = (0.7773593, 0.7849805, 0.7849805) (
+                        colorSpace = "srgb_displayp3"
+                    )
                     delete color3f inputs:emissiveColor.connect = </Root/SkyDome/Looks/DomeMATSG/file5.outputs:rgb>
-                    float inputs:ior = 1.5
                     float inputs:opacityThreshold
                 }
 
@@ -405,6 +422,10 @@ def Xform "Root"
                     }
                 }
 
+                def "RampVertical"
+                {
+                }
+
                 def Shader "PreviewSurface" (
                     active = false
                 )
@@ -413,10 +434,14 @@ def Xform "Root"
                     color3f inputs:diffuseColor = (0.9845195, 0.9845195, 0.9845195) (
                         colorSpace = "lin_srgb"
                     )
+                    color3f inputs:emissiveColor = (0.8736719, 0.8736719, 0.8736719) (
+                        colorSpace = "srgb_displayp3"
+                    )
                     float inputs:roughness = 0.24
                     token outputs:out
                     float2 ui:nodegraph:node:pos = (-181.82031, 233.2539)
-                    int ui:nodegraph:node:stackingOrder = 8
+                    int ui:nodegraph:node:stackingOrder = 99
+                    string[] ui:nodegraph:realitykit:node:attributesShowingChildren = ["Advanced"]
                 }
             }
         }
@@ -483,87 +508,9 @@ def Xform "Root"
         }
     }
 
-    def Xform "DirectionalLight2_1" (
-        customData = {
-            float3 rotationEulerHint = (0, 1.5707963, 0)
-        }
-    )
+    def RealityKitAudioFile "loop_sound_wav"
     {
-        int ui:nodegraph:node:stackingOrder = 1
-        quatf xformOp:orient = (0.96029, 0, -0.27900383, 0)
-        float3 xformOp:scale = (0.99999994, 0.99999994, 0.99999994)
-        float3 xformOp:translate = (0, 0, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "DirectionalLight"
-        {
-            token info:id = "RealityKit.DirectionalLight"
-            float intensity = 1800
-
-            def RealityKitStruct "Shadow"
-            {
-            }
-        }
-    }
-
-    def Xform "DirectionalLight2"
-    {
-        quatf xformOp:orient = (0.72747093, 0, 0.6861386, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "DirectionalLight"
-        {
-            token info:id = "RealityKit.DirectionalLight"
-            float intensity = 1800
-
-            def RealityKitStruct "Shadow"
-            {
-            }
-        }
-    }
-
-    def Xform "DirectionalLight" (
-        customData = {
-            float3 rotationEulerHint = (-2.5607479, 0.55058724, 0.056761324)
-        }
-    )
-    {
-        quatf xformOp:orient = (-0.26807266, 0.92388284, -0.051644165, -0.26816112)
-        float3 xformOp:translate = (0, 0, 0)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "DirectionalLight"
-        {
-            token info:id = "RealityKit.DirectionalLight"
-            float intensity = 3200
-
-            def RealityKitStruct "Shadow"
-            {
-                token cullMode = "Default"
-                float depthBias = 1
-                bool isEnabled = 1
-                float maximumDistance = 2
-                token projectionType = "Automatic"
-                float2 zBounds = (0.01, 10)
-            }
-        }
-    }
-
-    def Xform "PointLight"
-    {
-        float3 xformOp:translate = (0.5267027, 1.3195912, -0.86829376)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def RealityKitComponent "PointLight"
-        {
-            token info:id = "RealityKit.PointLight"
-            float intensity = 10000
-        }
-    }
-
-    def RealityKitAudioFile "loop_sound_mp3"
-    {
-        uniform asset file = @sound/loop_sound.mp3@
+        uniform asset file = @sound/loop_sound.wav@
         uniform bool shouldLoop = 0
     }
 
@@ -585,10 +532,186 @@ def Xform "Root"
         uniform bool shouldLoop = 0
     }
 
-    def RealityKitAudioFile "loop_sound_wav"
+    def Xform "ParticleEmitter" (
+        customData = {
+            float3 rotationEulerHint = (0, 0, 0)
+        }
+    )
     {
-        uniform asset file = @sound/loop_sound.wav@
-        uniform bool shouldLoop = 0
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "VFXEmitter"
+        {
+            token info:id = "RealityKit.VFXEmitter"
+
+            def RealityKitStruct "currentState"
+            {
+                token birthDirection = "Constant"
+                token birthLocation = "Surface"
+                int64 burstCount = 2
+                float3 emissionDirection = (0, 0.1, 0)
+                double emissionDuration = 1
+                double emissionDurationVariation = 0
+                token emitterShape = "Sphere"
+                double idleDuration = 0
+                double idleDurationVariation = 0
+                bool isEmitting = 1
+                bool isLocal = 0
+                bool isSpawningEnabled = 0
+                bool loops = 1
+                float particleSpeed = 0.0001
+                float particleSpeedVariation = 0.003
+                float3 shapeSize = (3, 0.05, 3)
+                bool spawnInheritParentColor = 0
+                token spawnOccasion = "OnUpdate"
+                float spawnSpreadFactor = 0
+                float spawnSpreadFactorVariation = 0
+                float spawnVelocityFactor = 1
+                double warmupDuration = 0
+
+                def RealityKitStruct "mainEmitter"
+                {
+                    float3 acceleration = (0.05, 0.02, 0.02)
+                    float birthRate = 3
+                    token blendMode = "Additive"
+                    float dampingFactor = 0
+                    float4 endColorA = (0.772781, 0.48297548, 0.2797167, 1)
+                    float4 endColorB = (1, 1, 1, 1)
+                    bool isLightingEnabled = 0
+                    float noiseAnimationSpeed = 2
+                    float noiseScale = 1
+                    float noiseStrength = 0.03
+                    token opacityOverLife = "Constant"
+                    asset particleImage = @ParticleEmitterPresetTextures/Frame 145.png@
+                    double particleLifeSpan = 100
+                    double particleLifeSpanVariation = 0.2
+                    float particleMass = 4
+                    float particleSize = 0.04
+                    float3 radialGravityCenter = (1, 1, 0)
+                    float radialGravityStrength = 0
+                    float sizeMultiplierAtEndOfLifespan = 3
+                    float sizeMultiplierAtEndOfLifespanPower = 10
+                    token sortOrder = "IncreasingDepth"
+                    float4 startColorA = (1, 1, 1, 1)
+                    float4 startColorB = (1, 1, 1, 1)
+                    bool useEndColor = 0
+                    bool useEndColorRange = 0
+                    bool useStartColorRange = 0
+                    float3 vortexDirection = (0, 1, 0)
+                    float vortexStrength = 0
+                }
+
+                def RealityKitStruct "spawnedEmitter"
+                {
+                }
+            }
+        }
+    }
+
+    def Material "SkyMAT"
+    {
+        token outputs:mtlx:surface.connect = </Root/SkyMAT/PreviewSurface.outputs:out>
+        token outputs:realitykit:vertex
+        float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (335.25, 100.5)
+        int ui:nodegraph:realitykit:subgraphOutputs:stackingOrder = 38
+
+        def Shader "PreviewSurface"
+        {
+            uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
+            color3f inputs:diffuseColor.connect = </Root/SkyMAT/RampVertical.outputs:out>
+            float inputs:metallic
+            float inputs:roughness
+            token outputs:out
+            float2 ui:nodegraph:node:pos = (93.5, 100.5)
+            int ui:nodegraph:node:stackingOrder = 38
+            string[] ui:nodegraph:realitykit:node:attributesShowingChildren = ["inputs:diffuseColor"]
+        }
+
+        def Shader "RampVertical"
+        {
+            uniform token info:id = "ND_ramptb_color3"
+            color3f inputs:valueb = (1, 1, 1) (
+                colorSpace = "srgb_displayp3"
+            )
+            color3f inputs:valuet = (0.0030154043, 1, 0.88714194) (
+                colorSpace = "srgb_displayp3"
+            )
+            color3f outputs:out
+            float2 ui:nodegraph:node:pos = (-109.640625, 71.45703)
+            int ui:nodegraph:node:stackingOrder = 38
+        }
+    }
+
+    def Xform "DirectionalLight" (
+        customData = {
+            float3 rotationEulerHint = (-2.5607479, 0.55058724, 0.056761324)
+        }
+    )
+    {
+        quatf xformOp:orient = (-0.26807266, 0.92388284, -0.051644165, -0.26816112)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            float3 color = (1, 0.93799776, 0.8622225)
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 3500
+
+            def RealityKitStruct "Shadow"
+            {
+                token cullMode = "Default"
+                float depthBias = 1
+                bool isEnabled = 1
+                float maximumDistance = 2
+                token projectionType = "Automatic"
+                float2 zBounds = (0.01, 10)
+            }
+        }
+    }
+
+    def Xform "DirectionalLight2_1" (
+        customData = {
+            float3 rotationEulerHint = (0, 1.5707963, 0)
+        }
+    )
+    {
+        int ui:nodegraph:node:stackingOrder = 1
+        quatf xformOp:orient = (0.96029, 0, -0.27900383, 0)
+        float3 xformOp:scale = (0.99999994, 0.99999994, 0.99999994)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            float3 color = (1, 0.9824099, 0.8582367)
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 1200
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
+    }
+
+    def Xform "DirectionalLight2"
+    {
+        quatf xformOp:orient = (0.72747093, 0, 0.6861386, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "DirectionalLight"
+        {
+            float3 color = (1, 0.9907907, 0.8562369)
+            token info:id = "RealityKit.DirectionalLight"
+            float intensity = 1200
+
+            def RealityKitStruct "Shadow"
+            {
+            }
+        }
     }
 }
 

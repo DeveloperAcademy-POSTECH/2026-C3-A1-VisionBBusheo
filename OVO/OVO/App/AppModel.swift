@@ -13,8 +13,20 @@ class AppModel {
     var isShowingFull: Bool = false
 
     var immersionStyle: ImmersionStyle {
-        isShowingFull ? .full : .mixed
+        isShowingFull ? .full : .mixed // 원래는 .full
     }
+    
+    var islandPosition: SIMD3<Float> = SceneConfig.islandPosition
+
+    func updateIslandPosition(_ position: SIMD3<Float>) {
+        islandPosition = position
+    }
+    
+//    var immersionStyle: ImmersionStyle {
+//        isShowingFull
+//            ? .progressive(0.1...1.0, initialAmount: 0.5)   // 범위와 초기값 지정
+//            : .mixed
+//    }
     
     // MARK: - Feature Flags
     /// 주변 공간 인식 기능을 사용하게 될 경우  true로 전환 필요.
@@ -46,7 +58,7 @@ class AppModel {
     func routeAfterSplash() {
         if !hasSeenPermissionOnboarding {
             appPhase = .permissionOnboarding
-        } else if !hasCompletedTutorial {
+        } else if SceneConfig.shouldReplayTutorial || !hasCompletedTutorial {
             appPhase = .tutorial
         } else {
             appPhase = .readyToEnterImmersive
@@ -56,10 +68,10 @@ class AppModel {
     func finishPermissionOnboarding() {
         hasSeenPermissionOnboarding = true
 
-        if hasCompletedTutorial {
-            appPhase = .readyToEnterImmersive
-        } else {
+        if SceneConfig.shouldReplayTutorial || !hasCompletedTutorial {
             appPhase = .tutorial
+        } else {
+            appPhase = .readyToEnterImmersive
         }
     }
 
@@ -74,6 +86,7 @@ class AppModel {
 
     func leaveImmersiveExperience() {
         appPhase = .readyToEnterImmersive
+        islandPosition = SceneConfig.islandPosition   // 섬 위치 초기화
     }
     
     var hasSeenPermissionOnboarding: Bool {
@@ -110,6 +123,17 @@ class AppModel {
                 forKey: AppStorageKey.hasCompletedTutorial
             )
         }
+    }
+    
+    // 시연용 리셋 함수
+    func resetIntroFlowForDemo() {
+        guard SceneConfig.shouldReplayIntroFlow else { return }
+
+        appPhase = .splash
+
+        selectedMode = nil
+        shouldShowPermissionNotice = false
+        isShowingFull = false
     }
 
     init() {

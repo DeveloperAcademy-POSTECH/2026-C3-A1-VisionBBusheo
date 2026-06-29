@@ -8,6 +8,11 @@ extension CharacterController {
         keepsPassiveActionAllowed: Bool = false,
         forceStartSound: Bool? = nil
     ) {
+        guard !isPetReleasePlaying else {
+            print("[Glide]: 쓰다듬기 복귀 애니메이션 재생 중이라 글라이드를 무시합니다.")
+            return
+        }
+
         if queueYaruCommand(
             .glide(
                 to: targetPosition,
@@ -22,6 +27,7 @@ extension CharacterController {
 
         interruptAppear()
         stopTouchAnimationImmediately()
+        interruptPetAnimation()
         interruptGlide()
 
         let runID = makeGlideRunID()

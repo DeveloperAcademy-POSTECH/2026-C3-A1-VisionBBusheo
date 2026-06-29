@@ -16,13 +16,20 @@ final class CharacterController {
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
+    var petTask: Task<Void, Never>?
     var inactivityReturnTask: Task<Void, Never>?
     var passiveActionTask: Task<Void, Never>?
     var handFollowCancelTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
+    var activeYaruActionPose: YaruActionPose?
+    var petPose: PetAnimationPose?
+    var bodyEntity: Entity?
+    var eyesEntity: Entity?
+    var petLevel: Int = 1
     var glideRunID = 0
     var soundEffectVolume: Double = 80
+    var isAltTouchSoundEnabled = false
     var billboard = BillboardComponent()
 
     private let behaviorTracker = CharacterBehaviorTracker()
@@ -33,11 +40,16 @@ final class CharacterController {
     private var currentState: CharacterState = .idle
     // 제스처를 취하고 있는 손 위치 저장
     private var carryingHand: HandSide?
+    // 손바닥 제스처가 실제로 활성화된 동안만 해당 손의 터치를 막음
+    private var touchDisabledHand: HandSide?
     // 캐릭터를 마지막으로 이동시킨 손바닥 목표 위치
     private var lastPalmTargetPosition: SIMD3<Float>?
     // 마지막으로 캐릭터를 재이동시킨 시간
     private var lastPalmRetargetTime: Date?
     private var hasPlayedHandFollowGlideSound = false
+    var isLeftHandPettingActive = false
+    var isRightHandPettingActive = false
+    var isPetReleasePlaying = false
 
 
     // MARK: - Public Methods
@@ -58,6 +70,8 @@ final class CharacterController {
         self.bobbingPivot = bobbingPivot
         self.yaruRoot = yaruRoot
         initialSpawnPosition = rootEntity.position(relativeTo: nil)
+        bodyEntity = character.findEntity(named: AnimationConfig.petBodyEntityName)
+        eyesEntity = character.findEntity(named: AnimationConfig.petEyesEntityName)
         character.components.remove(BillboardComponent.self)
 
         beginInteraction(keepsPassiveActionAllowed: true)
@@ -68,10 +82,15 @@ final class CharacterController {
 
     // coordinator에서 전달받는 이벤트
     func handle(_ trigger: CharacterReactionTrigger) {
+        if isPetReleasePlaying {
+            print("[Petting] 복귀 애니메이션 재생 중이라 새 입력을 무시합니다.")
+            return
+        }
+
         switch trigger {
         case .touchedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
-                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
+//                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
                 return
             }
 
@@ -82,13 +101,27 @@ final class CharacterController {
 
         case .releasedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
-                print("제스처 중인 손의 터치 종료 무시: \(hand.displayName)")
+//                print("제스처 중인 손의 터치 종료 무시: \(hand.displayName)")
                 return
             }
 
             activeTouchCount = max(activeTouchCount - 1, 0)
             recordInteractionAndScheduleReturn()
             releaseTouchAnimation()
+            
+        case .pettedByHand(let hand, let intensity):
+            guard !isTouchDisabled(for: hand) else {
+                return
+            }
+
+            recordInteractionAndScheduleReturn()
+
+            print("[Petting] \(hand.displayName) 쓰다듬기 감지 / intensity:", intensity)
+            startPettingAnimation(for: hand)
+
+        case .pettingEnded(let hand):
+            print("[Petting] \(hand.displayName) 쓰다듬기 종료")
+            stopPettingAnimation(for: hand)
 
         case .openPalmUpPresented(let hand, let palmPosition):
             let isResumingHandFollow = carryingHand == hand
@@ -100,6 +133,7 @@ final class CharacterController {
             }
 
             carryingHand = hand
+            touchDisabledHand = hand
             lastPalmTargetPosition = nil
             lastPalmRetargetTime = nil
 
@@ -115,6 +149,7 @@ final class CharacterController {
             }
 
             cancelHandFollowStop()
+            touchDisabledHand = hand
 
             // force: false인 경우 -> 손바닥 제스처가 유지되는 중
             moveCharacterToPalm(
@@ -124,6 +159,10 @@ final class CharacterController {
 
         // 제스처 인식이 종료되었을 때 touch 액션 다시 허용, 손바닥 위치 추적 정보 초기화
         case .openPalmUpEnded(let hand):
+            if touchDisabledHand == hand {
+                touchDisabledHand = nil
+            }
+
             if carryingHand == hand {
                 scheduleHandFollowStop(for: hand)
             }
@@ -176,12 +215,17 @@ final class CharacterController {
         )
     }
 
-    // 제스처 취하고 있는 손 비활성화
+    // 손바닥 제스처가 활성화된 손만 터치 비활성화
     func isTouchDisabled(for hand: HandSide) -> Bool {
-        carryingHand == hand
+        touchDisabledHand == hand
     }
 
     func resetPosition() {
+        guard !isPetReleasePlaying else {
+            print("[Petting] 복귀 애니메이션이 끝난 뒤에 위치 리셋이 가능합니다.")
+            return
+        }
+
         if queueYaruCommand(.resetPosition) {
             return
         }
@@ -193,12 +237,16 @@ final class CharacterController {
         // 손 제스처 관련 변수 초기화
         cancelHandFollowStop()
         carryingHand = nil
+        touchDisabledHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
         hasPlayedHandFollowGlideSound = false
+        isLeftHandPettingActive = false
+        isRightHandPettingActive = false
 
         interruptAppear()
         interruptGlide()
+        interruptPetAnimation()
         cancelInactivityReturn()
         cancelPassiveAction()
         resetBobbing()
@@ -225,7 +273,7 @@ final class CharacterController {
 
         let oldState = currentState
         currentState = newState
-        print("[캐릭터 상태]: \(oldState.debugName) -> \(newState.debugName)")
+//        print("[캐릭터 상태]: \(oldState.debugName) -> \(newState.debugName)")
         printStateSnapshot()
 
         switch newState {
@@ -242,9 +290,13 @@ final class CharacterController {
             cancelPassiveAction()
             break
 
+        case .petting:
+            cancelPassiveAction()
+            break
+
         case .movingToHand:
             cancelPassiveAction()
-            print("캐릭터 손 위 이동 상태 진입")
+//            print("캐릭터 손 위 이동 상태 진입")
         }
     }
 
@@ -252,7 +304,7 @@ final class CharacterController {
         currentState != .gliding
     }
 
-    private func recordInteractionAndScheduleReturn() {
+    func recordInteractionAndScheduleReturn() {
         behaviorTracker.recordInteraction()
         scheduleInactivityReturn()
     }
@@ -281,7 +333,7 @@ final class CharacterController {
                 return
             }
 
-            print("[캐릭터 행동]: 1분 동안 상호작용 없음, 처음 스폰 위치로 복귀 시작")
+//            print("[캐릭터 행동]: 1분 동안 상호작용 없음, 처음 스폰 위치로 복귀 시작")
             allowPassiveAction()
             playGlideAnimation(
                 to: initialSpawnPosition ?? SceneConfig.characterPosition,
@@ -314,7 +366,7 @@ final class CharacterController {
                 return
             }
 
-            print("[캐릭터 행동]: \(hand.displayName) 손바닥 제스처 취소 유지, 현재 위치에서 따라가기 중단")
+//            print("[캐릭터 행동]: \(hand.displayName) 손바닥 제스처 취소 유지, 현재 위치에서 따라가기 중단")
             stopFollowingHand()
         }
     }
@@ -327,6 +379,7 @@ final class CharacterController {
     private func stopFollowingHand() {
         cancelHandFollowStop()
         carryingHand = nil
+        touchDisabledHand = nil
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
         hasPlayedHandFollowGlideSound = false
@@ -353,7 +406,8 @@ final class CharacterController {
               activeTouchCount == 0,
               appearTask == nil,
               glideTask == nil,
-              yaruActionTask == nil
+              yaruActionTask == nil,
+              petTask == nil
         else {
             return
         }
@@ -362,7 +416,7 @@ final class CharacterController {
             let delay = Double.random(
                 in: AnimationConfig.passiveActionMinDelay...AnimationConfig.passiveActionMaxDelay
             )
-            print("[캐릭터 상태]: 소극 액션 예약됨 - \(String(format: "%.1f", delay))초 뒤")
+//            print("[캐릭터 상태]: 소극 액션 예약됨 - \(String(format: "%.1f", delay))초 뒤")
             let nanoseconds = UInt64(delay * 1_000_000_000)
 
             do {
@@ -380,19 +434,20 @@ final class CharacterController {
                   self.activeTouchCount == 0,
                   self.appearTask == nil,
                   self.glideTask == nil,
-                  self.yaruActionTask == nil
+                  self.yaruActionTask == nil,
+                  self.petTask == nil
             else {
                 return
             }
 
-            print("[캐릭터 행동]: 무상호작용 중 소극 액션 재생")
+//            print("[캐릭터 행동]: 무상호작용 중 소극 액션 재생")
             self.playRandomPassiveYaruAction()
         }
     }
 
     private func cancelPassiveAction() {
         if passiveActionTask != nil {
-            print("[캐릭터 상태]: 예약된 소극 액션 취소")
+//            print("[캐릭터 상태]: 예약된 소극 액션 취소")
         }
 
         passiveActionTask?.cancel()
@@ -404,7 +459,7 @@ final class CharacterController {
         isPassiveActionAllowed = true
 
         if changed {
-            print("[캐릭터 플래그]: 소극액션허용 꺼짐 -> 켜짐")
+//            print("[캐릭터 플래그]: 소극액션허용 꺼짐 -> 켜짐")
             printStateSnapshot()
         }
 
@@ -416,7 +471,7 @@ final class CharacterController {
         isPassiveActionAllowed = false
 
         if changed {
-            print("[캐릭터 플래그]: 소극액션허용 켜짐 -> 꺼짐")
+//            print("[캐릭터 플래그]: 소극액션허용 켜짐 -> 꺼짐")
             printStateSnapshot()
         }
 
@@ -428,7 +483,7 @@ final class CharacterController {
         isInteracting = true
 
         if changed {
-            print("[캐릭터 플래그]: 상호작용중 꺼짐 -> 켜짐")
+//            print("[캐릭터 플래그]: 상호작용중 꺼짐 -> 켜짐")
             printStateSnapshot()
         }
 
@@ -444,15 +499,15 @@ final class CharacterController {
         isInteracting = false
 
         if changed {
-            print("[캐릭터 플래그]: 상호작용중 켜짐 -> 꺼짐")
+//            print("[캐릭터 플래그]: 상호작용중 켜짐 -> 꺼짐")
             printStateSnapshot()
         }
     }
 
     private func printStateSnapshot() {
-        print(
-            "[캐릭터 상태]: 현재=\(currentState.debugName), 소극액션허용=\(isPassiveActionAllowed.koreanText), 상호작용중=\(isInteracting.koreanText), 터치중인손수=\(activeTouchCount)"
-        )
+//        print(
+//            "[캐릭터 상태]: 현재=\(currentState.debugName), 소극액션허용=\(isPassiveActionAllowed.koreanText), 상호작용중=\(isInteracting.koreanText), 터치중인손수=\(activeTouchCount)"
+//        )
     }
 }
 
@@ -465,6 +520,8 @@ private extension CharacterState {
             "터치됨"
         case .gliding:
             "글라이드 중"
+        case .petting:
+            "쓰다듬기 반응"
         case .movingToHand(let handSide):
             "손 위 이동(\(handSide.displayName))"
         }

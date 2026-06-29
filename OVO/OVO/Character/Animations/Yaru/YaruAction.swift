@@ -105,31 +105,52 @@ enum YaruAction {
     }
 
     var soundNames: [String] {
+        soundNames(usesAltTouchSound: false)
+    }
+
+    func soundNames(usesAltTouchSound: Bool) -> [String] {
+        if usesAltTouchSound {
+            switch self {
+            case .pulse:
+                return AnimationConfig.altTouchPulseSoundNames
+            case .spin:
+                return AnimationConfig.altTouchSpinSoundNames
+            case .jumpSpin:
+                return AnimationConfig.altTouchJumpSpinSoundNames
+            case .headSpin:
+                return AnimationConfig.altTouchHeadSpinSoundNames
+            case .angry:
+                return AnimationConfig.altTouchAngrySoundNames
+            default:
+                break
+            }
+        }
+
         switch self {
         case .spin:
-            AnimationConfig.yaruSpinSoundNames
+            return AnimationConfig.yaruSpinSoundNames
         case .jump:
-            AnimationConfig.yaruJumpSoundNames
+            return AnimationConfig.yaruJumpSoundNames
         case .flip:
-            AnimationConfig.yaruFlipSoundNames
+            return AnimationConfig.yaruFlipSoundNames
         case .headSpin:
-            AnimationConfig.yaruHeadSpinSoundNames
+            return AnimationConfig.yaruHeadSpinSoundNames
         case .combo:
-            AnimationConfig.yaruComboSoundNames
+            return AnimationConfig.yaruComboSoundNames
         case .angry:
-            AnimationConfig.yaruAngrySoundNames
+            return AnimationConfig.yaruAngrySoundNames
         case .pulse:
-            AnimationConfig.yaruPulseSoundNames
+            return AnimationConfig.yaruPulseSoundNames
         case .jumpSpin:
-            AnimationConfig.yaruJumpSpinSoundNames
+            return AnimationConfig.yaruJumpSpinSoundNames
         case .tilt:
-            AnimationConfig.yaruTiltSoundNames
+            return AnimationConfig.yaruTiltSoundNames
         case .smallHop:
-            AnimationConfig.yaruSmallHopSoundNames
+            return AnimationConfig.yaruSmallHopSoundNames
         case .wiggle:
-            AnimationConfig.yaruWiggleSoundNames
+            return AnimationConfig.yaruWiggleSoundNames
         case .peek:
-            AnimationConfig.yaruPeekSoundNames
+            return AnimationConfig.yaruPeekSoundNames
         }
     }
 }

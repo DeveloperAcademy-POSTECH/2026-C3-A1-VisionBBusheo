@@ -143,20 +143,6 @@ final class RealitySceneCoordinator {
         eventSubscriptions.append(subscription)
     }
     
-    
-    // mixed.usda 불러오는 부분
-    func loadImmersiveScene() async -> Entity? {
-        guard let scene = try? await Entity(
-            named: SceneConfig.immersiveSceneName,
-            in: realityKitContentBundle
-        ) else {
-            print("\(SceneConfig.immersiveSceneName) 씬을 불러오지 못했습니다.")
-            return nil
-        }
-        
-        return scene
-    }
-    
     // ovo.usdc 불러오는 부분
     func loadCharacterEntity() async -> Entity? {
         do {
@@ -200,6 +186,24 @@ final class RealitySceneCoordinator {
             }
             
             characterController.handle(.releasedByHand(hand))
+            
+        case .pettingDetected(let hand, let intensity):
+            guard !characterController.isTouchDisabled(for: hand) else {
+                print("제스처를 취한 손의 pettingDetected 무시:", hand.displayName)
+                return
+            }
+
+            characterController.handle(
+                .pettedByHand(
+                    hand: hand,
+                    intensity: intensity
+                )
+            )
+            
+        case .pettingEnded(let hand):
+            characterController.handle(
+                .pettingEnded(hand: hand)
+            )
 
         // 커스텀 제스처의 경우 손바닥 위치 제공
         case .openPalmUpDetected(let hand, let palmPosition):
@@ -239,6 +243,23 @@ final class RealitySceneCoordinator {
         characterController.resetPosition()
     }
 
+    func playPetAnimation() {
+        characterController.playPetAnimation()
+    }
+
+    func beginPettingForDebug() {
+        characterController.handle(
+            .pettedByHand(
+                hand: .right,
+                intensity: 1
+            )
+        )
+    }
+
+    func endPettingForDebug() {
+        characterController.handle(.pettingEnded(hand: .right))
+    }
+
     
     // MARK: - Sound
     func setSoundEffectVolume(_ volume: Double) {
@@ -248,6 +269,22 @@ final class RealitySceneCoordinator {
     func setupSceneAudio(in fullSceneRoot: Entity, appModel: AppModel) {
         guard !didSetupSceneAudio else { return }
         didSetupSceneAudio = true
+        
+        
+        
+        
+        func dump(_ e: Entity, _ depth: Int = 0) {
+            print(String(repeating: "  ", count: depth) + "- \(e.name)")
+            for c in e.children { dump(c, depth + 1) }
+        }
+        print("===== full 씬 트리 =====")
+        dump(fullSceneRoot)
+        print("=======================")
+        
+        
+        
+        
+        
 
         let channelGain = Self.linearToDecibel(appModel.backgroundVolume / 100)
         let ambientGain = Self.linearToDecibel(appModel.positionalVolume / 100)
@@ -361,6 +398,10 @@ final class RealitySceneCoordinator {
     // MARK: - for Debugging
     func playImmersionTransitionSound(isShowingFull: Bool) {
         characterController.playImmersionTransitionSound(isShowingFull: isShowingFull)
+    }
+
+    func setAltTouchSoundEnabled(_ isEnabled: Bool) {
+        characterController.isAltTouchSoundEnabled = isEnabled
     }
 
     func beginTouchForDebug() {
