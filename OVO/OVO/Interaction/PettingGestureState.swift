@@ -9,9 +9,11 @@ enum PettingAxis {
 final class PettingGestureState {
     private var previousPosition: SIMD3<Float>?
 
+    // 현재 추적 중인 쓰다듬기 축
     private var activeAxis: PettingAxis?
 
-    // horizontal일 때, 처음 움직인 수평 방향을 기준선으로 저장
+    // horizontal 쓰다듬기일 때 기준이 되는 수평 방향
+    // world x만 보지 않고 xz 평면 방향을 저장함
     private var horizontalGestureDirection: SIMD2<Float>?
 
     private var previousDirection: Float = 0
@@ -21,13 +23,24 @@ final class PettingGestureState {
     private var lastDetectedAt: Date?
     private var lastMeaningfulMovementAt: Date?
 
+    private(set) var isPettingActive = false
+
     func reset(with currentPosition: SIMD3<Float>? = nil) {
         previousPosition = currentPosition
         activeAxis = nil
         horizontalGestureDirection = nil
+
         previousDirection = 0
         directionChangeCount = 0
         accumulatedMovement = 0
+    }
+
+    func resetAll(with currentPosition: SIMD3<Float>? = nil) {
+        reset(with: currentPosition)
+
+        lastDetectedAt = nil
+        lastMeaningfulMovementAt = nil
+        isPettingActive = false
     }
 
     func update(currentPosition: SIMD3<Float>) -> (axis: PettingAxis, intensity: Float)? {
@@ -44,15 +57,13 @@ final class PettingGestureState {
         let verticalDelta = movement.y
         let verticalMagnitude = abs(verticalDelta)
 
-        let selectedAxis: PettingAxis
+        let selectedAxis = selectAxis(
+            horizontalMagnitude: horizontalMagnitude,
+            verticalMagnitude: verticalMagnitude
+        )
 
-        if horizontalMagnitude >= verticalMagnitude * SceneConfig.pettingAxisDominanceRatio {
-            selectedAxis = .horizontal
-        } else if verticalMagnitude >= horizontalMagnitude * SceneConfig.pettingAxisDominanceRatio {
-            selectedAxis = .vertical
-        } else {
-            // 애매하면 이전 축을 유지
-            selectedAxis = activeAxis ?? .horizontal
+        guard let selectedAxis else {
+            return nil
         }
 
         let axisDelta: Float
@@ -64,7 +75,7 @@ final class PettingGestureState {
             }
 
             if horizontalGestureDirection == nil {
-                horizontalGestureDirection = simd_normalize(horizontalVector)
+                horizontalGestureDirection = normalizedOrNil(horizontalVector)
             }
 
             guard let horizontalGestureDirection else {
@@ -89,12 +100,16 @@ final class PettingGestureState {
             activeAxis = selectedAxis
         }
 
-        // horizontal <-> vertical이 바뀌면 새 제스처로 다시 시작
+        // 축이 바뀌면 새로운 쓰다듬기 후보로 다시 시작
         if activeAxis != selectedAxis {
             activeAxis = selectedAxis
-            horizontalGestureDirection = selectedAxis == .horizontal
-                ? simd_normalize(horizontalVector)
-                : nil
+
+            if selectedAxis == .horizontal {
+                horizontalGestureDirection = normalizedOrNil(horizontalVector)
+            } else {
+                horizontalGestureDirection = nil
+            }
+
             previousDirection = 0
             directionChangeCount = 0
             accumulatedMovement = 0
@@ -118,6 +133,7 @@ final class PettingGestureState {
         }
 
         lastDetectedAt = Date()
+        isPettingActive = true
 
         let intensity = min(
             accumulatedMovement / SceneConfig.pettingIntensityReferenceMovement,
@@ -125,6 +141,9 @@ final class PettingGestureState {
         )
 
         let detectedAxis = selectedAxis
+
+        // 한 번 감지 후 다음 감지를 위해 누적값만 초기화
+        // isPettingActive는 유지해야 pettingEnded를 보낼 수 있음
         reset(with: currentPosition)
 
         return (detectedAxis, intensity)
@@ -148,6 +167,22 @@ final class PettingGestureState {
             < SceneConfig.pettingRecentMovementDuration
     }
 
+    func shouldEndPetting() -> Bool {
+        guard isPettingActive,
+              let lastMeaningfulMovementAt
+        else {
+            return false
+        }
+
+        return Date().timeIntervalSince(lastMeaningfulMovementAt)
+            >= SceneConfig.pettingEndGraceDuration
+    }
+
+    func markPettingEnded() {
+        isPettingActive = false
+        reset()
+    }
+
     private func canDetectNow() -> Bool {
         guard let lastDetectedAt else {
             return true
@@ -155,5 +190,36 @@ final class PettingGestureState {
 
         return Date().timeIntervalSince(lastDetectedAt)
             >= SceneConfig.pettingEventCooldown
+    }
+
+    private func selectAxis(
+        horizontalMagnitude: Float,
+        verticalMagnitude: Float
+    ) -> PettingAxis? {
+        if horizontalMagnitude < SceneConfig.pettingMinimumFrameMovementDelta,
+           verticalMagnitude < SceneConfig.pettingMinimumFrameMovementDelta {
+            return nil
+        }
+
+        if horizontalMagnitude >= verticalMagnitude * SceneConfig.pettingAxisDominanceRatio {
+            return .horizontal
+        }
+
+        if verticalMagnitude >= horizontalMagnitude * SceneConfig.pettingAxisDominanceRatio {
+            return .vertical
+        }
+
+        // 애매하면 기존 축 유지
+        return activeAxis
+    }
+
+    private func normalizedOrNil(_ vector: SIMD2<Float>) -> SIMD2<Float>? {
+        let length = simd_length(vector)
+
+        guard length > 0.000001 else {
+            return nil
+        }
+
+        return vector / length
     }
 }

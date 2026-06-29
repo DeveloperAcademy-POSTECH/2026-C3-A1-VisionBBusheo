@@ -109,6 +109,9 @@ final class CharacterController {
             print("[Petting] \(hand.displayName) 쓰다듬기 감지 / intensity:", intensity)
             playPetAnimation()
 
+        case .pettingEnded(let hand):
+            print("[Petting] \(hand.displayName) 쓰다듬기 종료")
+
         case .openPalmUpPresented(let hand, let palmPosition):
             let isResumingHandFollow = carryingHand == hand
                 && handFollowCancelTask != nil

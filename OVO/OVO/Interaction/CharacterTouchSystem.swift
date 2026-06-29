@@ -102,7 +102,20 @@ final class CharacterTouchSystem {
         if isInPettingRange && distance > SceneConfig.pettingEndThreshold {
             isInPettingRange = false
             touchCandidateStartedAt = nil
-            pettingState.reset()
+
+            if pettingState.isPettingActive {
+                print("\(handMarker.displayName) 쓰다듬기 범위 이탈로 종료")
+
+                pettingState.markPettingEnded()
+
+                onEvent(
+                    .pettingEnded(
+                        hand: handMarker.side
+                    )
+                )
+            } else {
+                pettingState.reset()
+            }
 
             print("\(handMarker.displayName) 쓰다듬기 감지 범위 이탈")
         }
@@ -137,6 +150,18 @@ final class CharacterTouchSystem {
                 )
 
                 return
+            }
+            
+            if pettingState.shouldEndPetting() {
+                print("\(handMarker.displayName) 쓰다듬기 종료")
+
+                pettingState.markPettingEnded()
+
+                onEvent(
+                    .pettingEnded(
+                        hand: handMarker.side
+                    )
+                )
             }
         }
 
