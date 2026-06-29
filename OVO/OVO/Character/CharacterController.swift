@@ -16,11 +16,16 @@ final class CharacterController {
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
+    var petTask: Task<Void, Never>?
     var inactivityReturnTask: Task<Void, Never>?
     var passiveActionTask: Task<Void, Never>?
     var handFollowCancelTask: Task<Void, Never>?
     var turnController: AnimationPlaybackController?
     var pendingYaruCommand: YaruPendingCommand?
+    var activeYaruActionPose: YaruActionPose?
+    var petPose: PetAnimationPose?
+    var bodyEntity: Entity?
+    var eyesEntity: Entity?
     var glideRunID = 0
     var soundEffectVolume: Double = 80
     var isAltTouchSoundEnabled = false
@@ -41,6 +46,8 @@ final class CharacterController {
     // 마지막으로 캐릭터를 재이동시킨 시간
     private var lastPalmRetargetTime: Date?
     private var hasPlayedHandFollowGlideSound = false
+    var isLeftHandPettingActive = false
+    var isRightHandPettingActive = false
 
 
     // MARK: - Public Methods
@@ -61,6 +68,8 @@ final class CharacterController {
         self.bobbingPivot = bobbingPivot
         self.yaruRoot = yaruRoot
         initialSpawnPosition = rootEntity.position(relativeTo: nil)
+        bodyEntity = character.findEntity(named: AnimationConfig.petBodyEntityName)
+        eyesEntity = character.findEntity(named: AnimationConfig.petEyesEntityName)
         character.components.remove(BillboardComponent.self)
 
         beginInteraction(keepsPassiveActionAllowed: true)
@@ -101,12 +110,11 @@ final class CharacterController {
             recordInteractionAndScheduleReturn()
 
             print("[Petting] \(hand.displayName) 쓰다듬기 감지 / intensity:", intensity)
+            startPettingAnimation(for: hand)
 
-            // TODO: 쓰다듬기 애니메이션 연결
-            
         case .pettingEnded(let hand):
             print("[Petting] \(hand.displayName) 쓰다듬기 종료")
-            // TODO: 쓰다듬기 애니메이션 종료
+            stopPettingAnimation(for: hand)
 
         case .openPalmUpPresented(let hand, let palmPosition):
             let isResumingHandFollow = carryingHand == hand
@@ -221,9 +229,12 @@ final class CharacterController {
         lastPalmTargetPosition = nil
         lastPalmRetargetTime = nil
         hasPlayedHandFollowGlideSound = false
+        isLeftHandPettingActive = false
+        isRightHandPettingActive = false
 
         interruptAppear()
         interruptGlide()
+        interruptPetAnimation()
         cancelInactivityReturn()
         cancelPassiveAction()
         resetBobbing()
@@ -267,6 +278,10 @@ final class CharacterController {
             cancelPassiveAction()
             break
 
+        case .petting:
+            cancelPassiveAction()
+            break
+
         case .movingToHand:
             cancelPassiveAction()
 //            print("캐릭터 손 위 이동 상태 진입")
@@ -277,7 +292,7 @@ final class CharacterController {
         currentState != .gliding
     }
 
-    private func recordInteractionAndScheduleReturn() {
+    func recordInteractionAndScheduleReturn() {
         behaviorTracker.recordInteraction()
         scheduleInactivityReturn()
     }
@@ -379,7 +394,8 @@ final class CharacterController {
               activeTouchCount == 0,
               appearTask == nil,
               glideTask == nil,
-              yaruActionTask == nil
+              yaruActionTask == nil,
+              petTask == nil
         else {
             return
         }
@@ -406,7 +422,8 @@ final class CharacterController {
                   self.activeTouchCount == 0,
                   self.appearTask == nil,
                   self.glideTask == nil,
-                  self.yaruActionTask == nil
+                  self.yaruActionTask == nil,
+                  self.petTask == nil
             else {
                 return
             }
@@ -491,6 +508,8 @@ private extension CharacterState {
             "터치됨"
         case .gliding:
             "글라이드 중"
+        case .petting:
+            "쓰다듬기 반응"
         case .movingToHand(let handSide):
             "손 위 이동(\(handSide.displayName))"
         }

@@ -22,6 +22,7 @@ extension CharacterController {
 
         interruptAppear()
         stopTouchAnimationImmediately()
+        interruptPetAnimation()
         interruptGlide()
 
         let runID = makeGlideRunID()

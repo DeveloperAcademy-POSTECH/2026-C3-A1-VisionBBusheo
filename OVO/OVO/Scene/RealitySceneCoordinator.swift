@@ -243,6 +243,23 @@ final class RealitySceneCoordinator {
         characterController.resetPosition()
     }
 
+    func playPetAnimation() {
+        characterController.playPetAnimation()
+    }
+
+    func beginPettingForDebug() {
+        characterController.handle(
+            .pettedByHand(
+                hand: .right,
+                intensity: 1
+            )
+        )
+    }
+
+    func endPettingForDebug() {
+        characterController.handle(.pettingEnded(hand: .right))
+    }
+
     
     // MARK: - Sound
     func setSoundEffectVolume(_ volume: Double) {

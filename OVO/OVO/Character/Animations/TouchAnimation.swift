@@ -18,6 +18,7 @@ extension CharacterController {
             return
         }
 
+        interruptPetAnimation()
         beginInteraction()
 
         let runtime = touchYaruRuntime()

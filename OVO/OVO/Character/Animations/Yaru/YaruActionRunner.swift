@@ -14,6 +14,8 @@ enum YaruPendingCommand {
 
 extension CharacterController {
     func playYaruAction(_ action: YaruAction, isUserInteraction: Bool = true) {
+        interruptPetAnimation()
+
         if queueYaruCommand(.action(action, isUserInteraction: isUserInteraction)) {
             return
         }
@@ -116,6 +118,7 @@ extension CharacterController {
                 yaruRootTransform: yaruRoot.transform,
                 characterTransform: character.transform
             )
+            self.activeYaruActionPose = pose
 
             self.playYaruActionSound(
                 from: action.soundNames(usesAltTouchSound: self.isAltTouchSoundEnabled),
@@ -128,6 +131,7 @@ extension CharacterController {
             }
 
             self.restoreYaruActionPose(pose)
+            self.activeYaruActionPose = nil
             self.yaruActionTask = nil
             print("[YaruAction]: \(action.name) 완료")
 
@@ -141,6 +145,20 @@ extension CharacterController {
 
             self.transition(to: .idle, force: true)
         }
+    }
+
+    func interruptYaruAction() {
+        pendingYaruCommand = nil
+        stopYaruTouchLoop()
+        yaruActionTask?.cancel()
+        yaruActionTask = nil
+
+        if let pose = activeYaruActionPose {
+            restoreYaruActionPose(pose)
+            activeYaruActionPose = nil
+        }
+
+        restoreYaruAngryAppearance()
     }
 
     func restoreYaruActionPose(_ pose: YaruActionPose) {
