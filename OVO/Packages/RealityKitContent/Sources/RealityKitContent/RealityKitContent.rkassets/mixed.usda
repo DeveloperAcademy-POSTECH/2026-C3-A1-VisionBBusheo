@@ -28,9 +28,9 @@ def Xform "Root"
 
         def RealityKitComponent "PointLight"
         {
-            float3 color = (0.91373765, 0.9660254, 0.9541195)
+            float3 color = (0.88851947, 0.8931705, 0.7770524)
             token info:id = "RealityKit.PointLight"
-            float intensity = 6000
+            float intensity = 5000
         }
     }
 }
