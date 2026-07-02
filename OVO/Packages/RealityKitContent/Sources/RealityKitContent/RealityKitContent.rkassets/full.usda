@@ -570,7 +570,7 @@ def Xform "Root"
                 float spawnSpreadFactor = 0
                 float spawnSpreadFactorVariation = 0
                 float spawnVelocityFactor = 1
-                double warmupDuration = 0
+                double warmupDuration = 12
 
                 def RealityKitStruct "mainEmitter"
                 {
