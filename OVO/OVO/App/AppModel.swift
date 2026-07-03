@@ -9,24 +9,34 @@ class AppModel {
     let mainWindowID = "main"
     let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
     
-    /// Fully immersive space가 열렸는지 닫혔는지 구분
-    var isShowingFull: Bool = false
-
-    var immersionStyle: ImmersionStyle {
-        isShowingFull ? .full : .mixed // 원래는 .full
+    enum ImmersionLevel {
+        case mixed, progressive, full
     }
+    var immersionLevel: ImmersionLevel = .mixed
+    
+    var immersionStyle: ImmersionStyle {
+        switch immersionLevel {
+        case .mixed:       return .mixed
+        case .progressive: return .progressive(0.0...1.0, initialAmount: 0.5)
+        case .full:        return .full
+        }
+    }
+    
+    /// Fully immersive space가 열렸는지 닫혔는지 구분
+    var isShowingFull: Bool {
+        get { immersionLevel == .full }
+        set { immersionLevel = newValue ? .full : .mixed }
+    }
+    
+    /// opacity 조절을 위한 상태 flag
+    var isTransitioningImmersion: Bool = false
     
     var islandPosition: SIMD3<Float> = SceneConfig.islandPosition
 
     func updateIslandPosition(_ position: SIMD3<Float>) {
         islandPosition = position
     }
-    
-//    var immersionStyle: ImmersionStyle {
-//        isShowingFull
-//            ? .progressive(0.1...1.0, initialAmount: 0.5)   // 범위와 초기값 지정
-//            : .mixed
-//    }
+
     
     // MARK: - Feature Flags
     /// 주변 공간 인식 기능을 사용하게 될 경우  true로 전환 필요.

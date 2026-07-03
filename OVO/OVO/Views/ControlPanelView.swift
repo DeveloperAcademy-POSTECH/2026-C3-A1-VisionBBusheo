@@ -3,6 +3,8 @@ import SwiftUI
 struct ControlPanelView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator?
+    
+    @State private var isTransitioning = false
 
     private let buttonPanelWidth: CGFloat = 140  // 92
     private let contentPanelWidth: CGFloat = 600
@@ -24,6 +26,8 @@ struct ControlPanelView: View {
             alignment: .topLeading
         )
         .animation(.easeInOut(duration: 0.25), value: appModel.selectedMode)
+        .opacity(isTransitioning ? 0 : 1)
+        .animation(.easeInOut(duration: 0.35), value: isTransitioning)
     }
 
     private var controlButtons: some View {
@@ -31,11 +35,19 @@ struct ControlPanelView: View {
             ControlPanelIconButton(
                 imageName: "Home",
                 accessibilityLabel: "Full",
-                isSelected: appModel.isShowingFull,
-                isDisabled: appModel.immersiveSpaceState == .inTransition
+//                isSelected: appModel.isShowingFull,
+//                isDisabled: appModel.immersiveSpaceState == .inTransition
+                isSelected: appModel.immersionLevel != .mixed,
+                isDisabled: appModel.immersiveSpaceState == .inTransition || isTransitioning
             ) {
                 appModel.selectedMode = nil
-                appModel.isShowingFull.toggle()
+                switch appModel.immersionLevel {
+                case .mixed:       appModel.immersionLevel = .progressive
+                case .progressive: appModel.immersionLevel = .full
+                case .full:        appModel.immersionLevel = .mixed
+                }
+//                appModel.isShowingFull.toggle()
+                transitionImmersionLevel()
             }
 
             ControlPanelIconButton(
@@ -85,6 +97,22 @@ struct ControlPanelView: View {
             Color.clear
                 .frame(width: contentPanelWidth, height: contentPanelHeight)
         }
+    }
+    
+    private func transitionImmersionLevel() {
+       appModel.selectedMode = nil
+       Task { @MainActor in
+           withAnimation(.easeOut(duration: 0.35)) { isTransitioning = true }
+           try? await Task.sleep(for: .milliseconds(350))
+
+           switch appModel.immersionLevel {
+           case .mixed:       appModel.immersionLevel = .progressive
+           case .progressive: appModel.immersionLevel = .full
+           case .full:        appModel.immersionLevel = .mixed
+           }
+
+           withAnimation(.easeIn(duration: 0.35)) { isTransitioning = false }
+       }
     }
 
     private func togglePanel(_ mode: AppModel.ControlMode) {

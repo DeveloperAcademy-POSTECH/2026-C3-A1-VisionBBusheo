@@ -28,14 +28,21 @@ struct OVOApp: App {
                     }
                 }
         }
-        .immersionStyle(selection: styleBinding, in: .mixed, .full) // 원래는 full
+        .immersionStyle(selection: styleBinding, in: .mixed, .progressive(0.0...1.0), .full)
      }
     
     private var styleBinding: Binding<ImmersionStyle> {
         Binding<ImmersionStyle>(
-            get: { appModel.isShowingFull ? .full : .mixed },
+            get: { appModel.immersionStyle },
             set: { newStyle in
-                appModel.isShowingFull = (newStyle is FullImmersionStyle)
+                // Digital Crown으로 조작할 때 역방향 동기화
+                if newStyle is FullImmersionStyle {
+                    appModel.immersionLevel = .full
+                } else if newStyle is MixedImmersionStyle {
+                    appModel.immersionLevel = .mixed
+                } else {
+                    appModel.immersionLevel = .progressive
+                }
             }
         )
     }
