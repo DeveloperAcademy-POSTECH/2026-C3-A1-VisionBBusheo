@@ -32,13 +32,26 @@ final class RealitySceneCoordinator {
     private var positionalLoops: [LoopingAudio] = []
     private var didSetupSceneAudio = false
     
-
+    func debugPrintCharacterParent() {
+        print("character parent:", characterController.rootEntity?.parent?.name ?? "nil")
+    }
+    
+    func debugPrintCharacterState() {
+        let root = characterController.rootEntity
+        print("root parent:", root?.parent?.name ?? "nil")
+        print("root isEnabled:", root?.isEnabled ?? false)
+        print("root isEnabledInHierarchy:", root?.isEnabledInHierarchy ?? false)
+        print("root position:", root?.position(relativeTo: nil) ?? .zero)
+        print("root scale:", root?.scale(relativeTo: nil) ?? .zero)
+    }
+    
     func setup(
         content: RealityViewContent,
         appModel: AppModel
 
         
     ) async {
+        print("⚙️ setup called")
         // 캐릭터 찾기
         guard let character = await loadCharacterEntity() else {
             return
@@ -277,9 +290,9 @@ final class RealitySceneCoordinator {
             print(String(repeating: "  ", count: depth) + "- \(e.name)")
             for c in e.children { dump(c, depth + 1) }
         }
-        print("===== full 씬 트리 =====")
-        dump(fullSceneRoot)
-        print("=======================")
+//        print("===== full 씬 트리 =====")
+//        dump(fullSceneRoot)
+//        print("=======================")
         
         
         

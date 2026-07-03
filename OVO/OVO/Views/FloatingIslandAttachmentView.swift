@@ -17,6 +17,7 @@ struct FloatingIslandAttachmentView: View {
     
     var body: some View {
         RealityView { content, attachments in
+            print("🏝 island make closure fired")
             // mixed_house와 full_sign은 같은 공중섬 역할이므로 공통 IslandVisualRoot 아래에 올린다.
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체한다.
             islandController.configureRoot(at: appModel.islandPosition)
@@ -43,10 +44,10 @@ struct FloatingIslandAttachmentView: View {
                 ControlPanelView(sceneCoordinator: sceneCoordinator)
                     .environment(appModel)
             }
-        } // attachments
-        .onChange(of: appModel.isShowingFull) { _, isFull in
-            islandController.updateMode(isShowingFull: isFull)
-        }
+        } 
+//        .onChange(of: appModel.isShowingFull) { _, isFull in
+//            islandController.updateMode(isShowingFull: isFull)
+//        }
         .gesture(
             DragGesture()
                 .targetedToEntity(where: .has(InputTargetComponent.self))

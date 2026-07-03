@@ -10,14 +10,13 @@ class AppModel {
     let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
     
     enum ImmersionLevel {
-        case mixed, progressive, full
+        case mixed, full
     }
     var immersionLevel: ImmersionLevel = .mixed
     
     var immersionStyle: ImmersionStyle {
         switch immersionLevel {
         case .mixed:       return .mixed
-        case .progressive: return .progressive(0.0...1.0, initialAmount: 0.5)
         case .full:        return .full
         }
     }

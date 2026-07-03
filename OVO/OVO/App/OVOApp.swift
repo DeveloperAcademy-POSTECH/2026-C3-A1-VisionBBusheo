@@ -40,8 +40,6 @@ struct OVOApp: App {
                     appModel.immersionLevel = .full
                 } else if newStyle is MixedImmersionStyle {
                     appModel.immersionLevel = .mixed
-                } else {
-                    appModel.immersionLevel = .progressive
                 }
             }
         )

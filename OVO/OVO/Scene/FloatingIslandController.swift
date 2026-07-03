@@ -65,6 +65,12 @@ final class FloatingIslandController {
 
         updateControlPanelPosition()
     }
+    
+    func debugPrintState() { // for dubugging
+        print("🏝 mixedIslandModel: \(String(describing: mixedIslandModel))")
+        print("🏝 mixedIslandModel.isEnabled: \(mixedIslandModel?.isEnabled ?? false)")
+        print("🏝 mixedIslandModel.parent: \(String(describing: mixedIslandModel?.parent))")
+    }
 
     func updateControlPanelPosition() {
         guard let controlPanel else { return }
