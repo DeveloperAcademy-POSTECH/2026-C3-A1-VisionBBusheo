@@ -26,7 +26,6 @@ struct ControlPanelView: View {
             height: contentPanelHeight,
             alignment: .topLeading
         )
-//        .animation(.easeInOut(duration: 0.25), value: appModel.selectedMode)
         .opacity(isTransitioning ? 0 : 1)
         .animation(.easeInOut(duration: 0.35), value: isTransitioning)
         .onDisappear {                   
@@ -40,10 +39,8 @@ struct ControlPanelView: View {
             ControlPanelIconButton(
                 imageName: "Home",
                 accessibilityLabel: "Full",
-//                isSelected: appModel.isShowingFull,
-//                isDisabled: appModel.immersiveSpaceState == .inTransition
                 isSelected: appModel.immersionLevel != .mixed,
-                isDisabled: appModel.immersiveSpaceState == .inTransition
+                isDisabled: appModel.immersiveSpaceState == .inTransition || isTransitioning
             ) {
                 appModel.selectedMode = nil
                 transitionImmersionLevel()
@@ -121,6 +118,25 @@ struct ControlPanelView: View {
             withAnimation(.easeIn(duration: 0.35)) { isTransitioning = false }
             }
     }
+    
+//    private func transitionImmersionLevel() {
+//        appModel.selectedMode = nil
+//        Task { @MainActor in
+//                withAnimation(.easeOut(duration: 0.25)) {
+//                    isTransitioning = true
+//                }
+//
+//                try? await Task.sleep(for: .milliseconds(250))
+//
+//                appModel.immersionLevel = appModel.immersionLevel == .mixed ? .full: .mixed
+//
+//                try? await Task.sleep(for: .milliseconds(250))
+//
+//                withAnimation(.easeIn(duration: 0.25)) {
+//                    isTransitioning = false
+//                }
+//            }
+//    }
 
     private func togglePanel(_ mode: AppModel.ControlMode) {
         if appModel.selectedMode == mode {

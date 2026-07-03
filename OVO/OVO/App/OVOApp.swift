@@ -35,10 +35,9 @@ struct OVOApp: App {
         Binding<ImmersionStyle>(
             get: { appModel.immersionStyle },
             set: { newStyle in
-                // Digital Crown으로 조작할 때 역방향 동기화
                 if newStyle is FullImmersionStyle {
                     appModel.immersionLevel = .full
-                } else if newStyle is MixedImmersionStyle {
+                } else {
                     appModel.immersionLevel = .mixed
                 }
             }
