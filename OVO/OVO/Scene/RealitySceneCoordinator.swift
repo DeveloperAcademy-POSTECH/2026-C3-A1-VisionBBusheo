@@ -9,6 +9,7 @@ final class RealitySceneCoordinator {
     private final class LoopingAudio {
         var controller: AudioPlaybackController
         var gain: Double
+        var isStopped = false
         init(controller: AudioPlaybackController, gain: Double) {
             self.controller = controller
             self.gain = gain
@@ -293,11 +294,7 @@ final class RealitySceneCoordinator {
 //        dump(fullSceneRoot)
 //        print("=======================")
         
-        
-        
-        
-        
-
+    
         let channelGain = Self.linearToDecibel(appModel.backgroundVolume / 100)
         let ambientGain = Self.linearToDecibel(appModel.positionalVolume / 100)
 
@@ -316,14 +313,14 @@ final class RealitySceneCoordinator {
             }
         }
         for (name, key) in ambientTargets {
-            if let loop = playLooping(name, key: key, in: fullSceneRoot, gain: ambientGain) {
+            if let loop = playLooping(name, key: key, in: fullSceneRoot, gain: ambientGain, gapRange: 4...9) {
                 positionalLoops.append(loop)
             }
         }
     }
     
     private func playLooping(_ entityName: String, key: String,
-                             in root: Entity, gain: Double) -> LoopingAudio? {
+                             in root: Entity, gain: Double, gapRange: ClosedRange<Double> = 0...0) -> LoopingAudio? {
         guard let entity = root.findEntity(named: entityName) else {
             print("[Audio] 엔티티 못찾음: \(entityName)"); return nil
         }
@@ -339,7 +336,7 @@ final class RealitySceneCoordinator {
         controller.gain = -60                              // 무음에서 시작
         let loop = LoopingAudio(controller: controller, gain: gain)
 
-        scheduleRepeat(loop, resource: resource, on: entity, label: "\(entityName)/\(key)")
+        scheduleRepeat(loop, resource: resource, on: entity, label: "\(entityName)/\(key)", gapRange: gapRange)
 
         controller.play()
         controller.fade(to: gain, duration: 0.8)           // 서서히 목표 볼륨까지
@@ -351,15 +348,26 @@ final class RealitySceneCoordinator {
     
     /// 컨트롤러 완료 시 새 컨트롤러로 다시 재생하고 박스를 갱신
     private func scheduleRepeat(_ loop: LoopingAudio, resource: AudioResource,
-                                on entity: Entity, label: String) {
+                                on entity: Entity, label: String, gapRange: ClosedRange<Double> = 0...0) {
         loop.controller.completionHandler = { [weak self, weak entity] in
             guard let self, let entity else { return }
+            guard !loop.isStopped else { return }
 
             let next = entity.prepareAudio(resource)
             next.gain = loop.gain          /// 현재 볼륨 유지
             loop.controller = next         /// 박스가 새 컨트롤러를 가리킴
-            self.scheduleRepeat(loop, resource: resource, on: entity, label: label)
-            next.play()
+            self.scheduleRepeat(loop, resource: resource, on: entity, label: label, gapRange: gapRange)
+            
+            // 다음 재생까지 간격을 둠(랜덤이면 더 자연스러움)
+            let gap = Double.random(in: gapRange)
+            if gap > 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + gap) {
+                    guard !loop.isStopped else { return }   // 지연 중 stop되면 재생 취소
+                    next.play()
+                }
+            } else {
+                next.play()
+            }
         }
     }
     
@@ -367,6 +375,7 @@ final class RealitySceneCoordinator {
         let fadeDuration = 0.8
 
         for loop in bgmLoops + positionalLoops {
+            loop.isStopped = true
             loop.controller.completionHandler = nil       /// 반복 끊기
             loop.controller.fade(to: -60, duration: fadeDuration)  /// 서서히 무음으로
         }
