@@ -17,14 +17,13 @@ struct FloatingIslandAttachmentView: View {
     
     var body: some View {
         RealityView { content, attachments in
-            print("🏝 island make closure fired")
             // mixed_house와 full_sign은 같은 공중섬 역할이므로 공통 IslandVisualRoot 아래에 올린다.
             // mixed/full 전환 시 active island model만 mixed_house <-> full_sign으로 교체한다.
             islandController.configureRoot(at: appModel.islandPosition)
             content.add(islandController.rootEntity)
 
             if !islandController.hasIslandModels {
-                await loadAndAttachIslandModels()
+                await loadAndAttachIslandModels(isShowingFull: appModel.isShowingFull)
             }
             
             islandController.updateMode(isShowingFull: appModel.isShowingFull)
@@ -45,9 +44,6 @@ struct FloatingIslandAttachmentView: View {
                     .environment(appModel)
             }
         } 
-//        .onChange(of: appModel.isShowingFull) { _, isFull in
-//            islandController.updateMode(isShowingFull: isFull)
-//        }
         .gesture(
             DragGesture()
                 .targetedToEntity(where: .has(InputTargetComponent.self))
@@ -73,14 +69,14 @@ struct FloatingIslandAttachmentView: View {
         )
     }
 
-    private func loadAndAttachIslandModels() async {
+    private func loadAndAttachIslandModels(isShowingFull: Bool) async {
         guard let mixedIsland = await loadIslandModel(named: SceneConfig.mixedIslandModelName),
               let fullIsland = await loadIslandModel(named: SceneConfig.fullIslandModelName) else {
             print("공중섬 모델 구성을 완료하지 못했습니다.")
             return
         }
 
-        if islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland) {
+        if islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland, isShowingFull: isShowingFull) {
             startIslandBobbing(on: islandController.visualRoot)
         }
     }

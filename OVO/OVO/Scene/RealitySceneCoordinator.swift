@@ -51,7 +51,6 @@ final class RealitySceneCoordinator {
 
         
     ) async {
-        print("⚙️ setup called")
         // 캐릭터 찾기
         guard let character = await loadCharacterEntity() else {
             return

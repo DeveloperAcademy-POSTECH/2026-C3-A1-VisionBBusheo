@@ -21,7 +21,6 @@ struct ImmersiveView: View {
     var body: some View {
         ZStack {
             RealityView { content, attachments in
-                    print("🟢 make closure fired")
                     await sceneCoordinator.setup(content: content, appModel: appModel)
 
                     if let house = try? await Entity(named: SceneConfig.fullSceneName, in: realityKitContentBundle) {
@@ -103,9 +102,7 @@ struct ImmersiveView: View {
             guard hasEnteredImmersiveView else {  return  }
 
             sceneCoordinator.playImmersionTransitionSound(isShowingFull: isShowingFull)
-        
         }
-        
     }
     
     
