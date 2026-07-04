@@ -3,6 +3,9 @@ import SwiftUI
 struct ControlPanelView: View {
     @Environment(AppModel.self) private var appModel
     let sceneCoordinator: RealitySceneCoordinator?
+    
+    @State private var isTransitioning = false
+    @State private var transitionTask: Task<Void, Never>?
 
     private let buttonPanelWidth: CGFloat = 140  // 92
     private let contentPanelWidth: CGFloat = 600
@@ -23,7 +26,12 @@ struct ControlPanelView: View {
             height: contentPanelHeight,
             alignment: .topLeading
         )
-        .animation(.easeInOut(duration: 0.25), value: appModel.selectedMode)
+        .opacity(isTransitioning ? 0 : 1)
+        .animation(.easeInOut(duration: 0.35), value: isTransitioning)
+        .onDisappear {                   
+            transitionTask?.cancel()
+            isTransitioning = false
+        }
     }
 
     private var controlButtons: some View {
@@ -31,11 +39,11 @@ struct ControlPanelView: View {
             ControlPanelIconButton(
                 imageName: "Home",
                 accessibilityLabel: "Full",
-                isSelected: appModel.isShowingFull,
-                isDisabled: appModel.immersiveSpaceState == .inTransition
+                isSelected: appModel.immersionLevel != .mixed,
+                isDisabled: appModel.immersiveSpaceState == .inTransition || isTransitioning
             ) {
                 appModel.selectedMode = nil
-                appModel.isShowingFull.toggle()
+                transitionImmersionLevel()
             }
 
             ControlPanelIconButton(
@@ -86,6 +94,49 @@ struct ControlPanelView: View {
                 .frame(width: contentPanelWidth, height: contentPanelHeight)
         }
     }
+    
+    private func transitionImmersionLevel() {
+       transitionTask?.cancel() /// 기존 Task 취소
+       appModel.selectedMode = nil
+        
+        transitionTask = Task { @MainActor in
+            // 1. 현재 화면을 서서히 페이드 아웃
+            withAnimation(.easeOut(duration: 0.35)) { isTransitioning = true }
+
+            do {
+                try await Task.sleep(for: .milliseconds(350))
+            } catch {
+                withAnimation { isTransitioning = false }
+                return
+            }
+
+            // 2. 화면이 가려진 사이에 실제 모드 전환 (mixed ↔ full 토글)
+            appModel.immersionLevel = (appModel.immersionLevel == .full) ? .mixed : .full
+
+            // 3. 새 화면을 서서히 페이드 인
+            try? await Task.sleep(for: .milliseconds(600))  // 전환 반영 살짝 대기
+            withAnimation(.easeIn(duration: 0.35)) { isTransitioning = false }
+            }
+    }
+    
+//    private func transitionImmersionLevel() {
+//        appModel.selectedMode = nil
+//        Task { @MainActor in
+//                withAnimation(.easeOut(duration: 0.25)) {
+//                    isTransitioning = true
+//                }
+//
+//                try? await Task.sleep(for: .milliseconds(250))
+//
+//                appModel.immersionLevel = appModel.immersionLevel == .mixed ? .full: .mixed
+//
+//                try? await Task.sleep(for: .milliseconds(250))
+//
+//                withAnimation(.easeIn(duration: 0.25)) {
+//                    isTransitioning = false
+//                }
+//            }
+//    }
 
     private func togglePanel(_ mode: AppModel.ControlMode) {
         if appModel.selectedMode == mode {

@@ -23,7 +23,7 @@ struct FloatingIslandAttachmentView: View {
             content.add(islandController.rootEntity)
 
             if !islandController.hasIslandModels {
-                await loadAndAttachIslandModels()
+                await loadAndAttachIslandModels(isShowingFull: appModel.isShowingFull)
             }
             
             islandController.updateMode(isShowingFull: appModel.isShowingFull)
@@ -43,10 +43,7 @@ struct FloatingIslandAttachmentView: View {
                 ControlPanelView(sceneCoordinator: sceneCoordinator)
                     .environment(appModel)
             }
-        } // attachments
-        .onChange(of: appModel.isShowingFull) { _, isFull in
-            islandController.updateMode(isShowingFull: isFull)
-        }
+        } 
         .gesture(
             DragGesture()
                 .targetedToEntity(where: .has(InputTargetComponent.self))
@@ -72,14 +69,14 @@ struct FloatingIslandAttachmentView: View {
         )
     }
 
-    private func loadAndAttachIslandModels() async {
+    private func loadAndAttachIslandModels(isShowingFull: Bool) async {
         guard let mixedIsland = await loadIslandModel(named: SceneConfig.mixedIslandModelName),
               let fullIsland = await loadIslandModel(named: SceneConfig.fullIslandModelName) else {
             print("공중섬 모델 구성을 완료하지 못했습니다.")
             return
         }
 
-        if islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland) {
+        if islandController.attachIslandModels(mixed: mixedIsland, full: fullIsland, isShowingFull: isShowingFull) {
             startIslandBobbing(on: islandController.visualRoot)
         }
     }

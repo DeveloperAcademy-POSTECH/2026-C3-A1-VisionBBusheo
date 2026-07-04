@@ -32,7 +32,7 @@ final class FloatingIslandController {
     }
 
     @discardableResult
-    func attachIslandModels(mixed: Entity, full: Entity) -> Bool {
+    func attachIslandModels(mixed: Entity, full: Entity, isShowingFull: Bool) -> Bool {
         guard !hasIslandModels else { return false }
 
         mixedIslandModel = mixed
@@ -40,6 +40,12 @@ final class FloatingIslandController {
 
         configureHoverInteraction(for: mixed)
         configureHoverInteraction(for: full)
+
+        // 초기 상태는 fade 없이 즉시 적용 (실제 mode 전환 때만 updateMode에서 fadeOpacity로 부드럽게 전환)
+        mixed.components.set(OpacityComponent(opacity: isShowingFull ? 0 : 1))
+        full.components.set(OpacityComponent(opacity: isShowingFull ? 1 : 0))
+        setInteractive(mixed, isInteractive: !isShowingFull)
+        setInteractive(full, isInteractive: isShowingFull)
 
         visualRoot.addChild(mixed)
         visualRoot.addChild(full)
@@ -60,10 +66,34 @@ final class FloatingIslandController {
     }
 
     func updateMode(isShowingFull: Bool) {
-        mixedIslandModel?.isEnabled = !isShowingFull
-        fullIslandModel?.isEnabled = isShowingFull
+        guard let mixedIslandModel, let fullIslandModel else { return }
+
+        let showing = isShowingFull ? fullIslandModel : mixedIslandModel
+        let hiding = isShowingFull ? mixedIslandModel : fullIslandModel
+
+        /// house와 동일하게 isEnabled를 항상 true로 유지하고 opacity로만 표시 여부를 제어해,
+        /// isEnabled 최초 토글 시점에 렌더링 리소스가 준비되며 생기는 깜빡임을 방지
+        showing.fadeOpacity(to: 1, duration: 0.5)
+        setInteractive(showing, isInteractive: true)
+
+        hiding.fadeOpacity(to: 0, duration: 0.6)
+        setInteractive(hiding, isInteractive: false)
 
         updateControlPanelPosition()
+    }
+
+    private func setInteractive(_ entity: Entity, isInteractive: Bool) {
+        if isInteractive {
+            entity.components.set(InputTargetComponent())
+        } else {
+            entity.components.remove(InputTargetComponent.self)
+        }
+    }
+    
+    func debugPrintState() { // for dubugging
+        print("🏝 mixedIslandModel: \(String(describing: mixedIslandModel))")
+        print("🏝 mixedIslandModel.isEnabled: \(mixedIslandModel?.isEnabled ?? false)")
+        print("🏝 mixedIslandModel.parent: \(String(describing: mixedIslandModel?.parent))")
     }
 
     func updateControlPanelPosition() {

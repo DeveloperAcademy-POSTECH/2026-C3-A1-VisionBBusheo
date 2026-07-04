@@ -28,14 +28,18 @@ struct OVOApp: App {
                     }
                 }
         }
-        .immersionStyle(selection: styleBinding, in: .mixed, .full) // 원래는 full
+        .immersionStyle(selection: styleBinding, in: .mixed, .progressive(0.0...1.0), .full)
      }
     
     private var styleBinding: Binding<ImmersionStyle> {
         Binding<ImmersionStyle>(
-            get: { appModel.isShowingFull ? .full : .mixed },
+            get: { appModel.immersionStyle },
             set: { newStyle in
-                appModel.isShowingFull = (newStyle is FullImmersionStyle)
+                if newStyle is FullImmersionStyle {
+                    appModel.immersionLevel = .full
+                } else {
+                    appModel.immersionLevel = .mixed
+                }
             }
         )
     }
