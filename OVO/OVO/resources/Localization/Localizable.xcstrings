@@ -1,0 +1,474 @@
+{
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "[설정 > 개인정보 보호]에서 권한을 허용해 오보와 함께 놀아보세요!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow permission in [Settings > Privacy] to play with OVO."
+          }
+        }
+      }
+    },
+    "© 2026 VisionBBusheo\nAll Rights Reserved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 VisionBBusheo. All Rights Reserved."
+          }
+        }
+      }
+    },
+    "© 2026 visionBBusheo. All Rights Reserved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 VisionBBusheo. All Rights Reserved."
+          }
+        }
+      }
+    },
+    "1. 오보를 터치하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Touch OVO"
+          }
+        }
+      }
+    },
+    "1회 재생" : {
+      "shouldTranslate" : false
+    },
+    "2. 오보를 손 위에 올리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Place OVO on Your Hand"
+          }
+        }
+      }
+    },
+    "3. 오보를 쓰다듬기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Pet OVO"
+          }
+        }
+      }
+    },
+    "4. 오보의 공간으로 들어가기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Enter OVO’s Space"
+          }
+        }
+      }
+    },
+    "5. 당신의 공간으로 돌아오기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Return to Your Space"
+          }
+        }
+      }
+    },
+    "6. 튜토리얼 및 설정 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6. View Tutorial and Settings"
+          }
+        }
+      }
+    },
+    "7. 공중섬 움직이기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7. Move the Floating Island"
+          }
+        }
+      }
+    },
+    "Hide Immersive Space" : {
+      "shouldTranslate" : false
+    },
+    "Pet 하는 중" : {
+      "shouldTranslate" : false
+    },
+    "Release" : {
+      "shouldTranslate" : false
+    },
+    "Show Immersive Space" : {
+      "shouldTranslate" : false
+    },
+    "Touch" : {
+      "shouldTranslate" : false
+    },
+    "Yaru 액션" : {
+      "shouldTranslate" : false
+    },
+    "개인정보 처리방침" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "건너뛰기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "공중섬 옆의 버튼으로 언제든지 튜토리얼과 설정창을 다시 열 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the buttons next to the floating island to reopen the tutorial and settings anytime."
+          }
+        }
+      }
+    },
+    "공중섬에 있는 집 아이콘을 누르면 오보의 공간으로 들어갈 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the home icon on the floating island to enter OVO’s space."
+          }
+        }
+      }
+    },
+    "공중섬을 핀치한 채로 움직여 원하는 위치에 놓을 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch and drag the floating island to place it where you want."
+          }
+        }
+      }
+    },
+    "권한 허용하러 가기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Permission Settings"
+          }
+        }
+      }
+    },
+    "권한 확인 중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking Permission"
+          }
+        }
+      }
+    },
+    "나중에 개인정보 처리방침 내용을 여기에 추가합니다." : {
+
+    },
+    "나중에 오픈소스 라이선스 내용을 여기에 추가합니다." : {
+
+    },
+    "다음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "다음으로" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "디버그 콘솔 끄기" : {
+      "shouldTranslate" : false
+    },
+    "디버그 콘솔 켜기" : {
+      "shouldTranslate" : false
+    },
+    "만나러 가기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet OVO"
+          }
+        }
+      }
+    },
+    "배경음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music"
+          }
+        }
+      }
+    },
+    "사용자의 손동작을 추적하여 오보와의 상호작용을 가능하게 합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This allows OVO to recognize your hand movements and interact with you."
+          }
+        }
+      }
+    },
+    "설정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "손 떼기" : {
+      "shouldTranslate" : false
+    },
+    "손 모양 및 움직임에 대한 권한이 없어\n오보와 상호작용할 수 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand shape and movement permission is not allowed,so you cannot interact with OVO."
+          }
+        }
+      }
+    },
+    "손동작 추적" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand Movement Tracking"
+          }
+        }
+      }
+    },
+    "손바닥을 위로 하여 손을 활짝 펼치면 오보가 당신의 손 위에 올라옵니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your palm facing upward, and OVO will move onto your hand."
+          }
+        }
+      }
+    },
+    "아래" : {
+      "shouldTranslate" : false
+    },
+    "오보가 방 안의 구조를 인식하고 자연스럽게 돌아다닐 수 있도록 도와줍니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helps OVO understand the room structure and move around naturally."
+          }
+        }
+      }
+    },
+    "오보를 가까이에서 부드럽게 쓰다듬으면 오보가 즐거워합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gently pet OVO nearby, and OVO will happily respond."
+          }
+        }
+      }
+    },
+    "오보를 손으로 터치하면 오보가 소리를 내며 반응합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch OVO with your hand, and OVO will make sound in response."
+          }
+        }
+      }
+    },
+    "오보와 교감하기 위해서는\n손 모양 및 움직임에 대한 권한이 필요합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To interact with OVO, hand shape and movement permission is required."
+          }
+        }
+      }
+    },
+    "오보와 만날 시간입니다!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s time to meet OVO!"
+          }
+        }
+      }
+    },
+    "오보와 안전하고 깊은 교감을 나누기 위해\n다음과 같은 권한 허용이 필요합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To interact safely and deeply with OVO, please allow the following permissions."
+          }
+        }
+      }
+    },
+    "오보의 공간에서 집 아이콘을 다시 누르면 당신의 공간으로 돌아올 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the home icon again in OVO’s space to return to your space."
+          }
+        }
+      }
+    },
+    "오픈소스 라이선스" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Source Licenses"
+          }
+        }
+      }
+    },
+    "위" : {
+      "shouldTranslate" : false
+    },
+    "이동 거리" : {
+      "shouldTranslate" : false
+    },
+    "자유롭게 터치하거나 손 위에 올려 교감해 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch OVO freely or place OVO on your hand to interact."
+          }
+        }
+      }
+    },
+    "주변 공간 인식" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surrounding Space Recognition"
+          }
+        }
+      }
+    },
+    "처음 위치에 다시 스폰" : {
+      "shouldTranslate" : false
+    },
+    "컨트롤러 없이 사용자의 손으로 오보와 교감할 수 있도록 도와줍니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets you interact with OVO using your hands, without a controller."
+          }
+        }
+      }
+    },
+    "크래딧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits"
+          }
+        }
+      }
+    },
+    "크레딧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits"
+          }
+        }
+      }
+    },
+    "현재 버전 1.0.0" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Version 1.0.0"
+          }
+        }
+      }
+    },
+    "환경음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambient"
+          }
+        }
+      }
+    },
+    "효과음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFX"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.2"
+}
