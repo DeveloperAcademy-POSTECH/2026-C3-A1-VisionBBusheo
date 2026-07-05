@@ -510,8 +510,8 @@ def Xform "Root"
 
     def RealityKitAudioFile "loop_sound_wav"
     {
-        uniform asset file = @sound/loop_sound.wav@
-        uniform bool shouldLoop = 0
+        uniform asset file = @sound/idoberg-cozy-momment-ambient-loop-v11-523256.mp3@
+        uniform bool shouldLoop = 1
     }
 
     def RealityKitAudioFile "dbsound_avala_nature_landscape_trekking_246777_mp3"
