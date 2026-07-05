@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingDetailContainer<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
     var onBack: () -> Void
 
