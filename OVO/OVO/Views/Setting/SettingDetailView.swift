@@ -1,23 +1,21 @@
 import SwiftUI
 
 struct SettingDetailContainer<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
     var onBack: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 24) {
             ZStack {
                 Text(title)
-                    .font(.largeTitle)
-                    .fontWeight(.semibold)
+                    .font(.title)
 
                 HStack {
                     Button {
                         onBack()
                     } label: {
                         Image(systemName: "chevron.left")
-                            .font(.title3)
                     }
                     .buttonStyle(.bordered)
                     .clipShape(Circle())
@@ -25,7 +23,6 @@ struct SettingDetailContainer<Content: View>: View {
                     Spacer()
                 }
             }
-            .padding(.vertical, 20)
 
             ScrollView {
                 content

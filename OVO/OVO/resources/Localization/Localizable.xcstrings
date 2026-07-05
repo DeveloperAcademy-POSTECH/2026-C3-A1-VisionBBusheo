@@ -31,6 +31,16 @@
         }
       }
     },
+    "1. 수집하는 개인정보" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Personal Information We Collect"
+          }
+        }
+      }
+    },
     "1. 오보를 터치하기" : {
       "localizations" : {
         "en" : {
@@ -44,6 +54,16 @@
     "1회 재생" : {
       "shouldTranslate" : false
     },
+    "2. 권한 사용 목적" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Use of Permissions"
+          }
+        }
+      }
+    },
     "2. 오보를 손 위에 올리기" : {
       "localizations" : {
         "en" : {
@@ -54,12 +74,32 @@
         }
       }
     },
+    "3. 개인정보의 제3자 제공" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Sharing with Third Parties"
+          }
+        }
+      }
+    },
     "3. 오보를 쓰다듬기" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "3. Pet OVO"
+          }
+        }
+      }
+    },
+    "4. 개인정보의 보관 및 파기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Retention and Deletion"
           }
         }
       }
@@ -84,6 +124,26 @@
         }
       }
     },
+    "5. 문의" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Contact"
+          }
+        }
+      }
+    },
+    "6. 시행일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6. Effective Date"
+          }
+        }
+      }
+    },
     "6. 튜토리얼 및 설정 보기" : {
       "localizations" : {
         "en" : {
@@ -104,8 +164,118 @@
         }
       }
     },
+    "Apache License 2.0 전문 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Full Apache License 2.0"
+          }
+        }
+      }
+    },
     "Hide Immersive Space" : {
       "shouldTranslate" : false
+    },
+    "Licensed under the Apache License, Version 2.0." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licensed under the Apache License, Version 2.0."
+          }
+        }
+      }
+    },
+    "Lottie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lottie"
+          }
+        }
+      }
+    },
+    "Lottie 저장소 열기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Lottie Repository"
+          }
+        }
+      }
+    },
+    "Lottie는 Airbnb, Inc.에서 제공하는 오픈소스 애니메이션 라이브러리입니다. OVO는 튜토리얼 애니메이션을 표시하기 위해 Lottie를 사용합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lottie is an open source animation library provided by Airbnb, Inc. OVO uses Lottie to display tutorial animations."
+          }
+        }
+      }
+    },
+    "OVO는 Apple Vision Pro의 손 추적 및 공간 인식 기능을 사용합니다. 손 추적 권한은 사용자의 손동작을 인식해 오보와 상호작용하기 위해 사용되며, 공간 인식 권한은 오보와 공중섬이 주변 공간에 자연스럽게 배치될 수 있도록 사용됩니다. 이 정보는 기기 내에서만 사용되며 개발자 또는 외부 서버로 전송되지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVO uses hand tracking and world sensing features on Apple Vision Pro. Hand tracking permission is used to recognize your hand movements so you can interact with OVO. World sensing permission is used to place and move OVO and the floating island naturally within your surrounding space. Information processed through these permissions is used only on your device to provide app features. It is not transmitted to the developer or to an external server."
+          }
+        }
+      }
+    },
+    "OVO는 다음 오픈소스 소프트웨어를 사용합니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVO uses the following open source software."
+          }
+        }
+      }
+    },
+    "OVO는 사용자의 개인정보를 수집, 저장 또는 외부로 전송하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVO does not collect, store, or transmit personal information."
+          }
+        }
+      }
+    },
+    "OVO는 사용자의 개인정보를 수집하거나 저장하지 않으므로 별도의 보관 및 파기 대상이 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVO does not collect or store personal information, so there is no personal information to retain or delete."
+          }
+        }
+      }
+    },
+    "OVO는 사용자의 개인정보를 수집하지 않으므로 제3자에게 제공하는 개인정보가 없습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVO does not collect personal information, so no personal information is shared with third parties."
+          }
+        }
+      }
+    },
+    "OVO는 이름, 이메일 주소, 연락처, 위치정보 등 사용자를 식별할 수 있는 개인정보를 수집하지 않습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVO does not collect personal information that can identify you, such as your name, email address, phone number, or location information."
+          }
+        }
+      }
     },
     "Pet 하는 중" : {
       "shouldTranslate" : false
@@ -119,6 +289,16 @@
     "Touch" : {
       "shouldTranslate" : false
     },
+    "Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied."
+          }
+        }
+      }
+    },
     "Yaru 액션" : {
       "shouldTranslate" : false
     },
@@ -128,6 +308,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "개인정보 처리방침 웹페이지 열기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Privacy Policy Webpage"
+          }
+        }
+      }
+    },
+    "개인정보 처리방침에 관한 문의는 개발팀에 연락해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For questions about this Privacy Policy, please contact the development team."
           }
         }
       }
@@ -192,12 +392,6 @@
         }
       }
     },
-    "나중에 개인정보 처리방침 내용을 여기에 추가합니다." : {
-
-    },
-    "나중에 오픈소스 라이선스 내용을 여기에 추가합니다." : {
-
-    },
     "다음" : {
       "localizations" : {
         "en" : {
@@ -240,6 +434,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Music"
+          }
+        }
+      }
+    },
+    "본 개인정보 처리방침은 2026년 7월 5일부터 적용됩니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Privacy Policy is effective as of July 5, 2026."
           }
         }
       }
@@ -376,6 +580,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Source Licenses"
+          }
+        }
+      }
+    },
+    "웹페이지에서는 한국어와 영어 버전의 개인정보 처리방침을 확인할 수 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can view both the Korean and English versions of the Privacy Policy on the webpage."
           }
         }
       }
