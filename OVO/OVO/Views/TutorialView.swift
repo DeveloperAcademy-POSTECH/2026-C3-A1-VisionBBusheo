@@ -86,8 +86,8 @@ struct TutorialView: View {
 }
 
 private struct TutorialPageView: View {
-    let title: String
-    let description: String
+    let title: LocalizedStringKey
+    let description: LocalizedStringKey
     let lottieName: String
     let shouldLoadLottie: Bool
 
