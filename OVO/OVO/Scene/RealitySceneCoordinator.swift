@@ -309,7 +309,7 @@ final class RealitySceneCoordinator {
         ]
 
         for (name, key, dur) in channelTargets {
-            if let loop = playLoopingCrossfade(name, key: key, in: fullSceneRoot, gain: channelGain, duration: dur, crossfade: 2.0) {
+            if let loop = playLoopingCrossfade(name, key: key, in: fullSceneRoot, gain: channelGain, duration: dur, crossfade: 2.0, startDelay: 1.0) {
                 bgmLoops.append(loop)
             }
         }
@@ -322,7 +322,7 @@ final class RealitySceneCoordinator {
     
     // MARK: - Crossfade (BGM 전용)
         private func playLoopingCrossfade(_ entityName: String, key: String, in root: Entity, gain: Double,
-                                          duration: Double, crossfade: Double = 2.0) -> LoopingAudio? {
+                                          duration: Double, crossfade: Double = 2.0, startDelay: Double = 0) -> LoopingAudio? {
             guard let entity = root.findEntity(named: entityName) else { return nil }
             guard let library = entity.components[AudioLibraryComponent.self] else { return nil }
             guard let resource = library.resources[key] else { return nil }
@@ -331,11 +331,23 @@ final class RealitySceneCoordinator {
             controller.gain = -60                      // 무음에서 시작
             let loop = LoopingAudio(controller: controller, gain: gain)
 
-            controller.play()
-            controller.fade(to: gain, duration: crossfade)   // 첫 재생도 fade in
+            // 첫 재생 + crossfade 예약을 지연 실행하도록 묶음
+            let startWork = DispatchWorkItem { [weak self, weak entity] in
+                guard let self, let entity, !loop.isStopped else { return }
+                controller.play()
+                controller.fade(to: gain, duration: crossfade)
+                self.scheduleCrossfade(loop, resource: resource, on: entity,
+                                       label: "\(entityName)/\(key)",
+                                       duration: duration, crossfade: crossfade)
+                print("[Audio] crossfade 재생 시작: \(entityName) / \(key)")
+            }
 
-            scheduleCrossfade(loop, resource: resource, on: entity,
-                              label: "\(entityName)/\(key)", duration: duration, crossfade: crossfade)
+            if startDelay > 0 {
+                loop.pendingWork = startWork                          // stop 시 취소 가능하게
+                DispatchQueue.main.asyncAfter(deadline: .now() + startDelay, execute: startWork)
+            } else {
+                startWork.perform()
+            }
 
             return loop
         }
