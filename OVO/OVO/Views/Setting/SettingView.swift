@@ -90,7 +90,6 @@ struct SettingView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(24)
             .toolbar(.hidden, for: .navigationBar)
         }
         .onAppear {
