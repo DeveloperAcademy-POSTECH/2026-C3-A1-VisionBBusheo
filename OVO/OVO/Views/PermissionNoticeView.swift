@@ -44,7 +44,7 @@ struct PermissionNoticeView: View {
 }
 
 struct PermissionPrimaryButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let isLoading: Bool
     let action: () -> Void
 

@@ -62,8 +62,8 @@ struct PermissionOnboardingView: View {
 }
 
 private struct PermissionListLayout: View {
-    let title: String
-    let buttonTitle: String
+    let title: LocalizedStringKey
+    let buttonTitle: LocalizedStringKey
     let isRequesting: Bool
     let onNext: () -> Void
 
@@ -103,8 +103,8 @@ private struct PermissionListLayout: View {
 
 private struct PermissionItemRow: View {
     let imageName: String
-    let title: String
-    let description: String
+    let title: LocalizedStringKey
+    let description: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .center, spacing: 24) {
@@ -129,9 +129,9 @@ private struct PermissionItemRow: View {
 }
 
 private struct HandOnlyPermissionLayout: View {
-    let title: String
-    let subtitle: String
-    let buttonTitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let buttonTitle: LocalizedStringKey
     let isRequesting: Bool
     let onNext: () -> Void
 

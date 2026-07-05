@@ -8,9 +8,8 @@ struct CreditView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Text("Credit")
-                    .font(.largeTitle)
-                    .fontWeight(.semibold)
+                Text("크래딧")
+                    .font(.title)
 
                 HStack {
                     Button {
@@ -21,7 +20,7 @@ struct CreditView: View {
                         }
                     } label: {
                         Image(systemName: "chevron.left")
-                            .font(.title3)
+                            .font(.title)
                     }
                     .buttonStyle(.bordered)
                     .clipShape(Circle())
@@ -29,17 +28,16 @@ struct CreditView: View {
                     Spacer()
                 }
             }
-            .padding(.vertical, 20)
 
-            Spacer(minLength: 36)
+            Spacer()
 
             Image("Logo")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 120, height: 60)
-                .padding(.bottom, 20)
+                .frame(width: 140, height: 50)
+                .padding(.bottom, 12)
 
-            VStack(spacing: 22) {
+            VStack(spacing: 16) {
                 CreditRoleGroup(
                     role: "visionOS Developer",
                     names: [
@@ -60,12 +58,11 @@ struct CreditView: View {
                 )
             }
 
-            Spacer(minLength: 36)
+            Spacer()
 
             Text("© 2026 visionBBusheo. All Rights Reserved.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.bottom, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .toolbar(.hidden, for: .navigationBar)
@@ -96,5 +93,5 @@ private struct CreditRoleGroup: View {
 #Preview(windowStyle: .automatic) {
     CreditView()
         .padding(30)
-        .frame(width: 520, height: 620)
+        .frame(width: 600, height: 600)
 }

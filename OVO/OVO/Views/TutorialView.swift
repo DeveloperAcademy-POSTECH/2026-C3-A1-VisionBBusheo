@@ -3,7 +3,7 @@ import SwiftUI
 struct TutorialView: View {
     @State private var currentPage = 0
 
-    private let totalPages = 5
+    private let totalPages = 7
     var onStart: () -> Void
 
     var body: some View {
@@ -11,7 +11,7 @@ struct TutorialView: View {
             TabView(selection: $currentPage) {
                 TutorialPageView(
                     title: "1. 오보를 터치하기",
-                    description: "오보를 손으로 터치하면 오보가 빛을 내며 반응합니다.",
+                    description: "오보를 손으로 터치하면 오보가 소리를 내며 반응합니다.",
                     lottieName: "tutorial_1",
                     shouldLoadLottie: abs(currentPage - 0) <= 1
                 )
@@ -19,35 +19,51 @@ struct TutorialView: View {
 
                 TutorialPageView(
                     title: "2. 오보를 손 위에 올리기",
-                    description: "손바닥이 보이게 손을 펼치면 오보가 당신의 손 위에 올라옵니다.",
+                    description: "손바닥을 위로 하여 손을 활짝 펼치면 오보가 당신의 손 위에 올라옵니다.",
                     lottieName: "tutorial_2",
                     shouldLoadLottie: abs(currentPage - 1) <= 1
                 )
                 .tag(1)
-
+                
                 TutorialPageView(
-                    title: "3. 오보의 공간으로 들어가기",
-                    description: "공중섬에 있는 집 아이콘을 클릭하면 오보의 공간으로 들어갈 수 있습니다.",
+                    title: "3. 오보를 쓰다듬기",
+                    description: "오보를 가까이에서 부드럽게 쓰다듬으면 오보가 즐거워합니다.",
                     lottieName: "tutorial_3",
                     shouldLoadLottie: abs(currentPage - 2) <= 1
                 )
                 .tag(2)
 
                 TutorialPageView(
-                    title: "4. 당신의 공간으로 돌아오기",
-                    description: "오보의 공간으로 들어간 후, 공중섬에 있는 집 아이콘을 다시 클릭하면\n당신의 공간으로 돌아올 수 있습니다.",
+                    title: "4. 오보의 공간으로 들어가기",
+                    description: "공중섬에 있는 집 아이콘을 누르면 오보의 공간으로 들어갈 수 있습니다.",
                     lottieName: "tutorial_4",
                     shouldLoadLottie: abs(currentPage - 3) <= 1
                 )
                 .tag(3)
 
                 TutorialPageView(
-                    title: "5. 튜토리얼 및 설정 보기",
-                    description: "공중섬 옆에 버튼이 있어 언제 어디서든 튜토리얼 및 설정창을 볼 수 있습니다.",
+                    title: "5. 당신의 공간으로 돌아오기",
+                    description: "오보의 공간에서 집 아이콘을 다시 누르면 당신의 공간으로 돌아올 수 있습니다.",
                     lottieName: "tutorial_5",
                     shouldLoadLottie: abs(currentPage - 4) <= 1
                 )
                 .tag(4)
+
+                TutorialPageView(
+                    title: "6. 튜토리얼 및 설정 보기",
+                    description: "공중섬 옆의 버튼으로 언제든지 튜토리얼과 설정창을 다시 열 수 있습니다.",
+                    lottieName: "tutorial_6",
+                    shouldLoadLottie: abs(currentPage - 5) <= 1
+                )
+                .tag(5)
+                
+                TutorialPageView(
+                    title: "7. 공중섬 움직이기",
+                    description: "공중섬을 핀치한 채로 움직여 원하는 위치에 놓을 수 있습니다.",
+                    lottieName: "tutorial_7",
+                    shouldLoadLottie: abs(currentPage - 6) <= 1
+                )
+                .tag(6)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
 
@@ -86,8 +102,8 @@ struct TutorialView: View {
 }
 
 private struct TutorialPageView: View {
-    let title: String
-    let description: String
+    let title: LocalizedStringKey
+    let description: LocalizedStringKey
     let lottieName: String
     let shouldLoadLottie: Bool
 

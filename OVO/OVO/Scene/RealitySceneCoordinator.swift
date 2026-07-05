@@ -10,6 +10,7 @@ final class RealitySceneCoordinator {
         var controller: AudioPlaybackController
         var gain: Double
         var isStopped = false
+        var pendingWork: DispatchWorkItem? /// 예약된 crossfade 취소용
         init(controller: AudioPlaybackController, gain: Double) {
             self.controller = controller
             self.gain = gain
@@ -286,10 +287,10 @@ final class RealitySceneCoordinator {
         
         
         
-        func dump(_ e: Entity, _ depth: Int = 0) {
-            print(String(repeating: "  ", count: depth) + "- \(e.name)")
-            for c in e.children { dump(c, depth + 1) }
-        }
+    func dump(_ e: Entity, _ depth: Int = 0) {
+        print(String(repeating: "  ", count: depth) + "- \(e.name)")
+        for c in e.children { dump(c, depth + 1) }
+    }
 //        print("===== full 씬 트리 =====")
 //        dump(fullSceneRoot)
 //        print("=======================")
@@ -298,17 +299,17 @@ final class RealitySceneCoordinator {
         let channelGain = Self.linearToDecibel(appModel.backgroundVolume / 100)
         let ambientGain = Self.linearToDecibel(appModel.positionalVolume / 100)
 
-        let channelTargets = [
-            ("Origin",  SceneConfig.backGroundSound),
-            ("Origin2", SceneConfig.natureSound),
+        let channelTargets: [(String, String, Double)] = [
+            ("Origin",  SceneConfig.backGroundSound, 31.0),
+            ("Origin2", SceneConfig.natureSound, 83.0),
         ]
         let ambientTargets = [
             ("PositionalAudio",  SceneConfig.creature1),
             ("PositionalAudio2", SceneConfig.creatrue2),
         ]
 
-        for (name, key) in channelTargets {
-            if let loop = playLooping(name, key: key, in: fullSceneRoot, gain: channelGain) {
+        for (name, key, dur) in channelTargets {
+            if let loop = playLoopingCrossfade(name, key: key, in: fullSceneRoot, gain: channelGain, duration: dur, crossfade: 2.0, startDelay: 1.0) {
                 bgmLoops.append(loop)
             }
         }
@@ -318,6 +319,74 @@ final class RealitySceneCoordinator {
             }
         }
     }
+    
+    // MARK: - Crossfade (BGM 전용)
+        private func playLoopingCrossfade(_ entityName: String, key: String, in root: Entity, gain: Double,
+                                          duration: Double, crossfade: Double = 2.0, startDelay: Double = 0) -> LoopingAudio? {
+            guard let entity = root.findEntity(named: entityName) else { return nil }
+            guard let library = entity.components[AudioLibraryComponent.self] else { return nil }
+            guard let resource = library.resources[key] else { return nil }
+
+            let controller = entity.prepareAudio(resource)
+            controller.gain = -60                      // 무음에서 시작
+            let loop = LoopingAudio(controller: controller, gain: gain)
+
+            // 첫 재생 + crossfade 예약을 지연 실행하도록 묶음
+            let startWork = DispatchWorkItem { [weak self, weak entity] in
+                guard let self, let entity, !loop.isStopped else { return }
+                controller.play()
+                controller.fade(to: gain, duration: crossfade)
+                self.scheduleCrossfade(loop, resource: resource, on: entity,
+                                       label: "\(entityName)/\(key)",
+                                       duration: duration, crossfade: crossfade)
+                print("[Audio] crossfade 재생 시작: \(entityName) / \(key)")
+            }
+
+            if startDelay > 0 {
+                loop.pendingWork = startWork                          // stop 시 취소 가능하게
+                DispatchQueue.main.asyncAfter(deadline: .now() + startDelay, execute: startWork)
+            } else {
+                startWork.perform()
+            }
+
+            return loop
+        }
+
+    
+        /// 곡이 끝나기 (crossfade)초 전에 다음 곡을 미리 시작해 두 컨트롤러를 겹침
+        private func scheduleCrossfade(_ loop: LoopingAudio, resource: AudioResource,
+                                       on entity: Entity, label: String, duration: Double, crossfade: Double) {
+            let total = duration
+            guard total > crossfade else { return }
+            let fireAfter = total - crossfade
+
+            let work = DispatchWorkItem { [weak self, weak entity] in
+                guard let self, let entity, !loop.isStopped else { return }
+
+                // 1) 현재 곡 fade out 후 정지
+                let outgoing = loop.controller
+                outgoing.fade(to: -60, duration: crossfade)
+                DispatchQueue.main.asyncAfter(deadline: .now() + crossfade) { [weak outgoing] in
+                    outgoing?.stop()
+                }
+
+                // 2) 다음 곡을 무음에서 시작해 fade in (동시에 겹침)
+                let next = entity.prepareAudio(resource)
+                next.gain = -60
+                loop.controller = next               // 박스가 새 컨트롤러를 가리킴
+                next.play()
+                next.fade(to: loop.gain, duration: crossfade)
+
+                // 3) 다음 crossfade 재귀 예약
+                self.scheduleCrossfade(loop, resource: resource, on: entity,
+                                       label: label, duration: duration, crossfade: crossfade)
+            }
+
+            loop.pendingWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + fireAfter, execute: work)
+        }
+    
+    
     
     private func playLooping(_ entityName: String, key: String,
                              in root: Entity, gain: Double, gapRange: ClosedRange<Double> = 0...0) -> LoopingAudio? {
@@ -376,6 +445,8 @@ final class RealitySceneCoordinator {
 
         for loop in bgmLoops + positionalLoops {
             loop.isStopped = true
+            loop.pendingWork?.cancel()
+            loop.pendingWork = nil
             loop.controller.completionHandler = nil       /// 반복 끊기
             loop.controller.fade(to: -60, duration: fadeDuration)  /// 서서히 무음으로
         }
