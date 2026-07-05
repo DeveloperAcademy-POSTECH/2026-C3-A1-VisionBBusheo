@@ -8,8 +8,8 @@ enum SceneConfig {
     static let fullyImmersiveSignName = "full_sign"
     
     // 시연용 플래그
-    static let shouldReplayIntroFlow = true
-    static let shouldReplayTutorial = true
+    static let shouldReplayIntroFlow = false
+    static let shouldReplayTutorial = false
 
     // 0.0 = 캐릭터 visualBounds의 중앙
     static let targetHeightOffsetRatio: Float = 0.0
