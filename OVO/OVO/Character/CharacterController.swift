@@ -50,6 +50,12 @@ final class CharacterController {
     var isLeftHandPettingActive = false
     var isRightHandPettingActive = false
     var isPetReleasePlaying = false
+    // 스케일 복원의 기준값. connect 시점에 한 번 저장하고,
+    // 애니메이션 도중 오염된 transform이 복원 기준이 되는 것을 막는다
+    var restCharacterScale: SIMD3<Float>?
+    var restYaruRootScale: SIMD3<Float>?
+    var restBodyScale: SIMD3<Float>?
+    var restEyesScale: SIMD3<Float>?
 
 
     // MARK: - Public Methods
@@ -73,6 +79,11 @@ final class CharacterController {
         bodyEntity = character.findEntity(named: AnimationConfig.petBodyEntityName)
         eyesEntity = character.findEntity(named: AnimationConfig.petEyesEntityName)
         character.components.remove(BillboardComponent.self)
+
+        restCharacterScale = character.scale
+        restYaruRootScale = yaruRoot.scale
+        restBodyScale = bodyEntity?.scale
+        restEyesScale = eyesEntity?.scale
 
         beginInteraction(keepsPassiveActionAllowed: true)
         playAppearAnimation()
@@ -218,6 +229,26 @@ final class CharacterController {
     // 손바닥 제스처가 활성화된 손만 터치 비활성화
     func isTouchDisabled(for hand: HandSide) -> Bool {
         touchDisabledHand == hand
+    }
+
+    // 스케일을 connect 시점의 기준값으로 되돌린다.
+    // 애니메이션 인터럽트가 겹치며 오염된 스케일이 남는 것(짜부)의 최종 방어선
+    func restoreRestScales() {
+        if let restYaruRootScale {
+            yaruRoot?.scale = restYaruRootScale
+        }
+
+        if let restBodyScale {
+            bodyEntity?.scale = restBodyScale
+        }
+
+        if let restEyesScale {
+            eyesEntity?.scale = restEyesScale
+        }
+
+        if let restCharacterScale {
+            character?.scale = restCharacterScale
+        }
     }
 
     func resetPosition() {
