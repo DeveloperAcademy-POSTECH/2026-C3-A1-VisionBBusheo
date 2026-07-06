@@ -35,6 +35,9 @@ class AppModel {
     func updateIslandPosition(_ position: SIMD3<Float>) {
         islandPosition = position
     }
+    
+    /// full 진입 첫 순간에만 재배치 하도록
+    var didPositionFullScene = false
 
     
     // MARK: - Feature Flags
