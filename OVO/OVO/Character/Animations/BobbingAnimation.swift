@@ -1,3 +1,11 @@
+// 캐릭터 둥실거림(bobbing).
+//
+// RealityKit 애니메이션 대신 매 프레임 사인 곡선으로 y를 직접 구동한다
+// (InteractionCore.BobbingMotion). 위상이 연속이고 진폭이 지수 평활로
+// 수렴하므로, 손이 가까워져 진폭 목표가 줄어도 움직임이 끊기지 않는다.
+
+import Foundation
+import InteractionCore
 import RealityKit
 
 extension CharacterController {
@@ -7,91 +15,60 @@ extension CharacterController {
             return
         }
 
-        if let bobbingController {
-            let currentPosition = bobbingPivot.position
-            bobbingController.stop()
-            self.bobbingController = nil
-            bobbingPivot.position = currentPosition
-        }
-
-        let currentPosition = clampedBobbingPosition(bobbingPivot.position)
-        bobbingPivot.position = currentPosition
-
-        let nextPosition = nextBobbingTarget(from: currentPosition)
-
-        var bobbingAnimation = FromToByAnimation<Transform>(
-            name: "bobbing",
-            from: .init(
-                scale: .init(repeating: 1),
-                rotation: bobbingPivot.transform.rotation,
-                translation: currentPosition
-            ),
-            to: .init(
-                scale: .init(repeating: 1),
-                rotation: bobbingPivot.transform.rotation,
-                translation: nextPosition
-            ),
-            duration: AnimationConfig.bobbingDuration,
-            timing: .easeInOut,
-            bindTarget: .transform
-        )
-
-        bobbingAnimation.repeatMode = .autoReverse
-
-        guard let resource = try? AnimationResource.generate(
-            with: bobbingAnimation
-        ) else {
-            print("BobbingAnimation: bobbing animation resource 생성 실패")
-            return
-        }
-
-        bobbingController = bobbingPivot.playAnimation(resource.repeat())
+        // 현재 위치에서 자연스럽게 이어지도록 위상을 맞춘다
+        bobbingMotion.resume(matchingOffset: bobbingPivot.position.y)
+        isBobbingActive = true
         print("[Bobbing]: start")
     }
 
     func pauseBobbing() {
-        bobbingController?.pause()
+        isBobbingActive = false
         print("[Bobbing]: pause")
     }
 
     func stopBobbingForInterrupt() {
-        bobbingController?.stop()
-        bobbingController = nil
+        isBobbingActive = false
         print("[Bobbing]: interrupt stop")
     }
 
     func resetBobbing() {
-        bobbingController?.stop()
-        bobbingController = nil
+        isBobbingActive = false
         bobbingPivot?.position = .zero
+        bobbingMotion.resume(matchingOffset: 0)
         print("[Bobbing]: reset")
     }
 
-    private func clampedBobbingPosition(_ position: SIMD3<Float>) -> SIMD3<Float> {
-        [
-            0,
-            min(
-                max(position.y, -AnimationConfig.bobbingAmplitude),
-                AnimationConfig.bobbingAmplitude
-            ),
-            0
-        ]
-    }
-
-    private func nextBobbingTarget(from position: SIMD3<Float>) -> SIMD3<Float> {
-        let targetY: Float
-
-        if position.y >= 0 {
-            targetY = -AnimationConfig.bobbingAmplitude
-        } else {
-            targetY = AnimationConfig.bobbingAmplitude
+    // 매 프레임 호출 (RealitySceneCoordinator의 씬 업데이트 구독)
+    func updateBobbing(deltaTime: TimeInterval) {
+        guard isBobbingActive, let bobbingPivot else {
+            return
         }
 
-        return [
-            0,
-            targetY,
-            0
-        ]
+        let targetAmplitude = isHandNearCharacter
+            ? AnimationConfig.bobbingCalmAmplitude
+            : AnimationConfig.bobbingAmplitude
+
+        let offsetY = bobbingMotion.advance(
+            deltaTime: deltaTime,
+            targetAmplitude: targetAmplitude,
+            halfPeriod: AnimationConfig.bobbingDuration,
+            smoothingTimeConstant: AnimationConfig.bobbingAmplitudeSmoothingTau
+        )
+
+        bobbingPivot.position = [0, offsetY, 0]
     }
 
+    // 손-캐릭터 표면 최소 거리를 받아 bobbing 진폭 목표를 갱신한다.
+    // 히스테리시스를 두어 경계에서 목표가 흔들리지 않게 한다
+    func updateHandProximity(minSurfaceDistance: Float) {
+        if isHandNearCharacter {
+            if minSurfaceDistance > AnimationConfig.bobbingCalmExitDistance {
+                isHandNearCharacter = false
+            }
+        } else {
+            if minSurfaceDistance < AnimationConfig.bobbingCalmEnterDistance {
+                isHandNearCharacter = true
+            }
+        }
+    }
 }

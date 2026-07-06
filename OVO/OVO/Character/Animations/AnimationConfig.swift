@@ -10,6 +10,14 @@ enum AnimationConfig {
 
     static let bobbingAmplitude: Float = 0.04
     static let bobbingDuration: TimeInterval = 1.2
+    // 손이 캐릭터 표면에서 이 거리 안으로 들어오면 bobbing 진폭을 줄인다
+    static let bobbingCalmEnterDistance: Float = 0.15
+    // 이 거리보다 멀어지면 진폭을 원래대로 되돌린다 (히스테리시스)
+    static let bobbingCalmExitDistance: Float = 0.18
+    // 손 근접 시의 bobbing 진폭 (위로 1cm, 아래로 1cm)
+    static let bobbingCalmAmplitude: Float = 0.01
+    // 진폭 목표 변경 시 수렴 시상수. 작을수록 빨리 수렴
+    static let bobbingAmplitudeSmoothingTau: TimeInterval = 0.35
 
     static let glideSpeed: Float = 0.35
     static let glideTurnDuration: TimeInterval = 0.35

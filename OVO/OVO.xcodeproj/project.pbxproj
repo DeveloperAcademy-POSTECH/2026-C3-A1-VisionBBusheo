@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		332E32532FCB185000DB8E28 /* Signing.example.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 332E32522FCB185000DB8E28 /* Signing.example.xcconfig */; };
 		338535DD2FC73182006993DC /* RealityKitContent in Frameworks */ = {isa = PBXBuildFile; productRef = 338535DC2FC73182006993DC /* RealityKitContent */; };
+		33AB10012FD1AA0000000001 /* InteractionCore in Frameworks */ = {isa = PBXBuildFile; productRef = 33AB10022FD1AA0000000002 /* InteractionCore */; };
 		3399BA062FCDDB6D00B2FEB1 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 3399BA052FCDDB6D00B2FEB1 /* Lottie */; };
 /* End PBXBuildFile section */
 
@@ -17,6 +18,7 @@
 		332E33312FCB38F300DB8E28 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
 		338535D72FC73182006993DC /* OVO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OVO.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		338535DB2FC73182006993DC /* RealityKitContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RealityKitContent; sourceTree = "<group>"; };
+		33AB10032FD1AA0000000003 /* InteractionCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = InteractionCore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -46,6 +48,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				338535DD2FC73182006993DC /* RealityKitContent in Frameworks */,
+				33AB10012FD1AA0000000001 /* InteractionCore in Frameworks */,
 				3399BA062FCDDB6D00B2FEB1 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -76,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				338535DB2FC73182006993DC /* RealityKitContent */,
+				33AB10032FD1AA0000000003 /* InteractionCore */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -101,6 +105,7 @@
 			name = OVO;
 			packageProductDependencies = (
 				338535DC2FC73182006993DC /* RealityKitContent */,
+				33AB10022FD1AA0000000002 /* InteractionCore */,
 				3399BA052FCDDB6D00B2FEB1 /* Lottie */,
 			);
 			productName = OVO;
@@ -396,6 +401,10 @@
 		338535DC2FC73182006993DC /* RealityKitContent */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RealityKitContent;
+		};
+		33AB10022FD1AA0000000002 /* InteractionCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InteractionCore;
 		};
 		3399BA052FCDDB6D00B2FEB1 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;

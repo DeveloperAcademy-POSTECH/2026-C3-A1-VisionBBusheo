@@ -121,6 +121,7 @@ extension CharacterController {
             setPettingActive(false, for: hand)
             restorePetPose()
             petTask = nil
+            petReactionEndedAt = Date()
             transition(to: .idle, force: true)
         }
     }
@@ -138,6 +139,8 @@ extension CharacterController {
             return
         }
 
+        let wasPetting = petTask != nil
+
         petTask?.cancel()
         petTask = nil
         petLevel = 1
@@ -148,6 +151,10 @@ extension CharacterController {
         }
 
         restorePetPose()
+
+        if wasPetting {
+            petReactionEndedAt = Date()
+        }
     }
 
     private func animatePetPhase(

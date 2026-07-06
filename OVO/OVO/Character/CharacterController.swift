@@ -1,4 +1,5 @@
 import Foundation
+import InteractionCore
 import RealityKit
 
 @MainActor
@@ -12,7 +13,13 @@ final class CharacterController {
     var motionRoot: Entity?
     var bobbingPivot: Entity?
     var yaruRoot: Entity?
-    var bobbingController: AnimationPlaybackController?
+    // bobbing은 매 프레임 사인 곡선으로 직접 구동한다 (BobbingAnimation 참고)
+    var bobbingMotion = BobbingMotion(
+        initialAmplitude: AnimationConfig.bobbingAmplitude
+    )
+    var isBobbingActive = false
+    // 손이 캐릭터 표면 근처에 있으면 bobbing 진폭을 줄인다
+    var isHandNearCharacter = false
     var glideTask: Task<Void, Never>?
     var appearTask: Task<Void, Never>?
     var yaruActionTask: Task<Void, Never>?
@@ -50,6 +57,8 @@ final class CharacterController {
     var isLeftHandPettingActive = false
     var isRightHandPettingActive = false
     var isPetReleasePlaying = false
+    // 쓰다듬기 반응(복귀 포함)이 끝난 시각. 직후 유예 동안 터치를 막는다
+    var petReactionEndedAt: Date?
     // 스케일 복원의 기준값. connect 시점에 한 번 저장하고,
     // 애니메이션 도중 오염된 transform이 복원 기준이 되는 것을 막는다
     var restCharacterScale: SIMD3<Float>?
@@ -102,6 +111,12 @@ final class CharacterController {
         case .touchedByHand(let hand):
             guard !isTouchDisabled(for: hand) else {
 //                print("제스처 중인 손의 터치 시작 무시: \(hand.displayName)")
+                return
+            }
+
+            // 감지 계층의 게이트를 통과했더라도 컨트롤러에서 한 번 더 방어
+            guard !isPokeSuppressed() else {
+                print("[Petting] 쓰다듬기 진행/유예 중이라 터치 시작을 무시합니다.")
                 return
             }
 
@@ -251,6 +266,29 @@ final class CharacterController {
         }
     }
 
+    // 쓰다듬기 반응이 진행 중인지 (복귀 애니메이션 포함)
+    var isPettingInProgress: Bool {
+        petTask != nil
+            || isPetReleasePlaying
+            || isLeftHandPettingActive
+            || isRightHandPettingActive
+    }
+
+    // 쓰다듬기 진행 중이거나 종료 직후 유예 동안 터치(찌르기)를 막는다.
+    // "터치는 쓰다듬기 애니메이션이 끝난 후부터 감지"를 보장하는 게이트
+    func isPokeSuppressed() -> Bool {
+        if isPettingInProgress {
+            return true
+        }
+
+        if let endedAt = petReactionEndedAt,
+           Date().timeIntervalSince(endedAt) < SceneConfig.petEndTouchGraceDuration {
+            return true
+        }
+
+        return false
+    }
+
     func resetPosition() {
         guard !isPetReleasePlaying else {
             print("[Petting] 복귀 애니메이션이 끝난 뒤에 위치 리셋이 가능합니다.")
@@ -274,6 +312,7 @@ final class CharacterController {
         hasPlayedHandFollowGlideSound = false
         isLeftHandPettingActive = false
         isRightHandPettingActive = false
+        petReactionEndedAt = nil
 
         interruptAppear()
         interruptGlide()
