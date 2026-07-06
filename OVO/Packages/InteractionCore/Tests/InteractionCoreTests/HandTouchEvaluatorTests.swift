@@ -199,7 +199,7 @@ struct PettingDetectionTests {
     func surfaceStrokeBecomesPettingNotTouch() {
         let harness = EvaluatorHarness()
 
-        // 표면 바로 위에서 좌우 왕복 (접선 속도 ~0.2m/s, 편도 6.6cm)
+        // 표면 바로 위에서 좌우 왕복 2회 (접선 속도 ~0.2m/s, 편도 6.6cm)
         let sweep1 = harness.arcStroke(
             radius: 0.055,
             startAngle: 0,
@@ -212,14 +212,20 @@ struct PettingDetectionTests {
             angleStepPerFrame: -0.06,
             frames: 20
         )
+        let sweep3 = harness.arcStroke(
+            radius: 0.055,
+            startAngle: sweep2.endAngle,
+            angleStepPerFrame: 0.06,
+            frames: 20
+        )
 
-        let events = sweep1.events + sweep2.events
+        let events = sweep1.events + sweep2.events + sweep3.events
         #expect(pettingCount(events) >= 1)
         #expect(touchBeganCount(events) == 0)
     }
 
-    @Test("긴 단방향 스트로크도 쓰다듬기로 인정된다")
-    func longSingleStrokeIsPetting() {
+    @Test("긴 단방향 스트로크는 쓰다듬기로 인정되지 않는다")
+    func longSingleStrokeIsNotPetting() {
         let harness = EvaluatorHarness()
 
         // 편도 약 13cm (0.055 * 0.04 * 60프레임)
@@ -230,8 +236,7 @@ struct PettingDetectionTests {
             frames: 60
         )
 
-        #expect(pettingCount(sweep.events) >= 1)
-        #expect(touchBeganCount(sweep.events) == 0)
+        #expect(pettingCount(sweep.events) == 0)
     }
 
     @Test("짧은 왕복(누적 부족)은 쓰다듬기가 되지 않는다")
@@ -298,8 +303,9 @@ struct PettingDetectionTests {
         var angle: Float = 0
         let step: Float = 0.06
 
-        for i in 0..<40 {
-            angle += (i < 20 ? step : -step)
+        for i in 0..<60 {
+            let direction: Float = i < 20 ? step : (i < 40 ? -step : step)
+            angle += direction
             let palm: SIMD3<Float> = [
                 0.055 * sin(angle),
                 0,
@@ -337,8 +343,14 @@ struct ExclusionTests {
             angleStepPerFrame: -0.06,
             frames: 20
         )
+        let sweep3 = harness.arcStroke(
+            radius: 0.055,
+            startAngle: sweep2.endAngle,
+            angleStepPerFrame: 0.06,
+            frames: 20
+        )
 
-        precondition(pettingCount(sweep1.events + sweep2.events) >= 1)
+        precondition(pettingCount(sweep1.events + sweep2.events + sweep3.events) >= 1)
         return harness
     }
 

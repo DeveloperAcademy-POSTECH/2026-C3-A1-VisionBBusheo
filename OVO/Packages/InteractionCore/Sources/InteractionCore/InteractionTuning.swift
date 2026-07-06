@@ -29,8 +29,7 @@ public struct InteractionTuning: Sendable {
 
     /// 스트로크성(접선 우세) 움직임이 진행 중이면 터치 확정을 미루는 최대 시간.
     /// 이 시간이 지나도 쓰다듬기가 확정되지 않으면 터치로 처리한다.
-    /// 아주 느린 스트로크(0.09m/s)도 단방향 인정 기준(9cm)을 1초 안에 채우므로
-    /// 그보다 여유 있게 잡는다
+    /// 느린 왕복 스트로크에도 충분한 관찰 시간을 주기 위해 여유 있게 잡는다
     public var touchHoldWhileStrokingMax: TimeInterval = 1.2
 
     // MARK: - 속도 추정
@@ -54,9 +53,6 @@ public struct InteractionTuning: Sendable {
 
     /// 쓰다듬기로 인정하기 위한 최소 접선 누적 이동량 (방향 반전이 있을 때)
     public var pettingMinimumTangentialMovement: Float = 0.05
-
-    /// 방향 반전 없이 단방향 스트로크로 인정하는 접선 누적 이동량
-    public var pettingSingleStrokeMinimumMovement: Float = 0.09
 
     /// 첫 의미 있는 움직임부터 이 시간 이상 지나야 쓰다듬기 확정.
     /// 빠르게 스치는 접촉(때리듯 만지기)이 쓰다듬기로 오인되는 것을 막는다

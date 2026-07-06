@@ -11,7 +11,7 @@ import simd
 /// 1. 접선 누적 이동량이 기준 이상
 /// 2. 첫 의미 있는 움직임부터 최소 지속 시간 경과
 /// 3. 접선 누적이 반경 누적보다 우세 (찌르기 왕복 배제)
-/// 4. 방향 반전 1회 이상 또는 단방향 큰 스트로크
+/// 4. 방향 반전 2회 이상
 public final class PettingGestureState {
     private let tuning: InteractionTuning
     private let now: () -> Date
@@ -130,11 +130,9 @@ public final class PettingGestureState {
             return nil
         }
 
-        let isRoundTrip = reversalCount >= 1
-        let isLongSingleStroke = tangentialAccumulated
-            >= tuning.pettingSingleStrokeMinimumMovement
+        let hasIntentionalBackAndForth = reversalCount >= 2
 
-        guard isRoundTrip || isLongSingleStroke else {
+        guard hasIntentionalBackAndForth else {
             return nil
         }
 

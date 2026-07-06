@@ -46,29 +46,27 @@ private final class PettingHarness {
 @Suite("PettingGestureState: 스트로크 누적")
 struct PettingGestureStateTests {
 
-    @Test("왕복 스트로크는 최소 지속시간과 누적을 채우면 확정된다")
-    func roundTripStrokeFires() {
+    @Test("왕복 2회 스트로크는 최소 지속시간과 누적을 채우면 확정된다")
+    func twoReversalStrokeFires() {
         let harness = PettingHarness()
 
-        // 오른쪽 4cm(10프레임) + 왼쪽 4cm(10프레임) = 누적 8cm, 0.33초
+        // 오른쪽 4cm + 왼쪽 4cm + 오른쪽 4cm = 반전 2회, 누적 12cm, 0.5초
         var detections = harness.stroke(direction: [1, 0, 0], frames: 10)
         detections += harness.stroke(direction: [-1, 0, 0], frames: 10)
+        detections += harness.stroke(direction: [1, 0, 0], frames: 10)
 
         #expect(detections.count == 1)
         #expect(harness.state.isPettingActive)
     }
 
-    @Test("단방향 스트로크는 더 큰 누적 기준을 채워야 확정된다")
-    func singleStrokeNeedsLargerMovement() {
+    @Test("단방향 스트로크는 길어도 쓰다듬기로 확정되지 않는다")
+    func singleStrokeDoesNotFire() {
         let harness = PettingHarness()
 
-        // 8cm 단방향 (기준 9cm 미달) → 미확정
-        let short = harness.stroke(direction: [1, 0, 0], frames: 20)
-        #expect(short.isEmpty)
-
-        // 4cm 더 → 12cm로 기준 초과 → 확정
-        let extended = harness.stroke(direction: [1, 0, 0], frames: 10)
-        #expect(extended.count == 1)
+        // 20cm 단방향이어도 반전이 없으면 미확정
+        let detections = harness.stroke(direction: [1, 0, 0], frames: 50)
+        #expect(detections.isEmpty)
+        #expect(!harness.state.isPettingActive)
     }
 
     @Test("최소 지속시간 전에는 누적이 충분해도 확정되지 않는다")
@@ -110,7 +108,7 @@ struct PettingGestureStateTests {
         }
 
         #expect(harness.state.reversalCount == 0)
-        // 누적 6cm이지만 반전도 없고 단방향 기준(9cm)도 미달 → 미확정
+        // 누적 6cm이지만 유효한 반전이 없어 미확정
         #expect(!harness.state.isPettingActive)
     }
 
@@ -120,17 +118,20 @@ struct PettingGestureStateTests {
 
         var detections = harness.stroke(direction: [1, 0, 0], frames: 10)
         detections += harness.stroke(direction: [-1, 0, 0], frames: 10)
+        detections += harness.stroke(direction: [1, 0, 0], frames: 10)
         #expect(detections.count == 1)
 
-        // 곧바로 이어지는 왕복 (0.33초 < 쿨다운 0.5초)
-        var immediate = harness.stroke(direction: [1, 0, 0], frames: 10)
-        immediate += harness.stroke(direction: [-1, 0, 0], frames: 10)
+        // 곧바로 이어지는 왕복 2회 (쿨다운 0.5초 안쪽)
+        var immediate = harness.stroke(direction: [1, 0, 0], frames: 6)
+        immediate += harness.stroke(direction: [-1, 0, 0], frames: 6)
+        immediate += harness.stroke(direction: [1, 0, 0], frames: 6)
         #expect(immediate.isEmpty)
 
         // 쿨다운이 지나면 다시 확정
         var later = harness.stroke(direction: [1, 0, 0], frames: 15)
         later += harness.stroke(direction: [-1, 0, 0], frames: 15)
-        #expect(later.count == 1)
+        later += harness.stroke(direction: [1, 0, 0], frames: 15)
+        #expect(later.count >= 1)
     }
 
     @Test("움직임이 끊기면 유예 시간 뒤 종료 판정이 된다")
@@ -139,6 +140,7 @@ struct PettingGestureStateTests {
 
         var detections = harness.stroke(direction: [1, 0, 0], frames: 10)
         detections += harness.stroke(direction: [-1, 0, 0], frames: 10)
+        detections += harness.stroke(direction: [1, 0, 0], frames: 10)
         #expect(detections.count == 1)
         #expect(!harness.state.shouldEndPetting())
 
