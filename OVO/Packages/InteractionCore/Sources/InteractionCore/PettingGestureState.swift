@@ -51,15 +51,6 @@ public final class PettingGestureState {
         firstMeaningfulMovementAt = nil
     }
 
-    /// 감지 이력까지 포함한 전체 초기화
-    public func resetAll() {
-        reset()
-        lastMeaningfulMovementAt = nil
-        lastDetectedAt = nil
-        recentTangentialSamples.removeAll()
-        isPettingActive = false
-    }
-
     /// 매 프레임 분해된 이동 성분을 받아 쓰다듬기 확정 여부를 반환한다.
     /// - Parameters:
     ///   - tangentialMovement: 캐릭터 기준 접선 방향 이동 벡터
