@@ -12,6 +12,8 @@ struct ImmersiveView: View {
     
     @State private var sceneCoordinator = RealitySceneCoordinator()
     @State private var islandController = FloatingIslandController()
+    @State private var worldPositionProvider = WorldPositionProvider()
+    
     @State private var fullHouse: Entity?
     @State private var permissionNoticeEntity: Entity?
     @State private var hasEnteredImmersiveView = false
@@ -60,15 +62,23 @@ struct ImmersiveView: View {
                     /// immersionStyle에 따라 full_house를 넣고 뻄
                     guard let house = fullHouse else {  return  }
                     let showingFull = appModel.immersionLevel == .full
-
+                    
                     if showingFull {
-                        house.fadeOpacity(to: 1, duration: 0.5)   // 배경 스르르 등장
+                        if !appModel.didPositionFullScene {                  // ← 진입 시 1회만
+                            appModel.didPositionFullScene = true
+                            worldPositionProvider.reposition(
+                                house,
+                                defaultPosition: SceneConfig.fullScenePosition
+                            )
+                        }
+                        house.fadeOpacity(to: 1, duration: 0.5)
                         sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
-                    } else { // 이게 맞음
+                    } else {
+                        appModel.didPositionFullScene = false               // ← 나갈 때 리셋
                         sceneCoordinator.stopSceneAudio()
-                        house.fadeOpacity(to: 0, duration: 0.6)   // 배경 스르르 사라짐
+                        house.fadeOpacity(to: 0, duration: 0.6)
                     }
-//                    sceneCoordinator.debugPrintCharacterParent() // debugging
+
                     
                     islandController.updateMode(isShowingFull: showingFull)
                     
@@ -94,9 +104,10 @@ struct ImmersiveView: View {
             
         } // ZStack
         .onAppear {
-            appModel.isShowingFull = false // 여기도 추가
+            appModel.isShowingFull = false
             appModel.enterImmersiveExperience()
             hasEnteredImmersiveView = true
+            Task { await worldPositionProvider.start() } /// Head Tracking
         }
         .onChange(of: appModel.isShowingFull) { _, isShowingFull in
             guard hasEnteredImmersiveView else {  return  }
