@@ -175,6 +175,10 @@ extension CharacterController {
         if let eyesTransform = pose.eyesTransform {
             eyesEntity?.transform = eyesTransform
         }
+
+        // 캡처한 pose가 다른 애니메이션 도중의 오염된 transform일 수 있으므로,
+        // 스케일만큼은 항상 connect 시점의 기준값으로 되돌린다
+        restoreRestScales()
     }
 
     func animateYaruAction(

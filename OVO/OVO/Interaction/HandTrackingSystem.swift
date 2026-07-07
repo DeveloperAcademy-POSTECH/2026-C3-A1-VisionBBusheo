@@ -272,7 +272,7 @@ final class HandTrackingSystem {
             name: side.markerName,
             color: side.defaultColor
         )
-        
+
         marker.isEnabled = SceneConfig.shouldShowFingerTipMarkers
 
         let anchor = side.makeIndexFingerAnchor()
@@ -282,10 +282,17 @@ final class HandTrackingSystem {
 
         anchor.addChild(marker)
 
+        let strokeAnchors = side.makeStrokeAnchors()
+
+        for strokeAnchor in strokeAnchors {
+            strokeAnchor.anchoring.physicsSimulation = .none
+        }
+
         return HandMarker(
             side: side,
             anchor: anchor,
-            marker: marker
+            marker: marker,
+            strokeAnchors: strokeAnchors
         )
     }
 }

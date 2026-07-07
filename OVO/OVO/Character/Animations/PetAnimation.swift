@@ -100,6 +100,11 @@ extension CharacterController {
                 )
             }
 
+            // shake 루프가 취소로 끝났다면 복원은 인터럽트 측에서 이미 수행함
+            guard !Task.isCancelled else {
+                return
+            }
+
             self.isPetReleasePlaying = true
             await animatePetRelease(
                 level: petLevel,
@@ -116,6 +121,7 @@ extension CharacterController {
             setPettingActive(false, for: hand)
             restorePetPose()
             petTask = nil
+            petReactionEndedAt = Date()
             transition(to: .idle, force: true)
         }
     }
@@ -133,6 +139,8 @@ extension CharacterController {
             return
         }
 
+        let wasPetting = petTask != nil
+
         petTask?.cancel()
         petTask = nil
         petLevel = 1
@@ -143,6 +151,10 @@ extension CharacterController {
         }
 
         restorePetPose()
+
+        if wasPetting {
+            petReactionEndedAt = Date()
+        }
     }
 
     private func animatePetPhase(
@@ -259,6 +271,13 @@ extension CharacterController {
                     eyes: eyes
                 )
                 lastLevel = nextLevel
+
+                // await 재개 후 취소를 다시 확인해야 한다.
+                // 인터럽트가 이 사이에 복원을 수행했다면, 아래에서
+                // 눌린 스케일을 다시 기록해 짜부가 고착되는 것을 막는다
+                guard !Task.isCancelled else {
+                    return
+                }
             }
 
             let normalizedProgress = Float(elapsed / AnimationConfig.petShakeDuration)
@@ -450,6 +469,10 @@ extension CharacterController {
         if let eyesTransform = pose.eyesTransform {
             eyesEntity?.transform = eyesTransform
         }
+
+        // 캡처한 pose가 다른 애니메이션 도중의 오염된 transform일 수 있으므로,
+        // 스케일만큼은 항상 connect 시점의 기준값으로 되돌린다
+        restoreRestScales()
 
         restorePetTint()
         petPose = nil

@@ -68,4 +68,27 @@ enum HandSide: Equatable {
         }
         #endif
     }
+
+    // 쓰다듬기 추적 보조 앵커 (중지 끝, 손바닥).
+    // 손바닥으로 쓰다듬는 동작에서 검지 끝이 범위를 벗어나도 추적을 유지한다
+    func makeStrokeAnchors() -> [AnchorEntity] {
+        #if targetEnvironment(simulator)
+        return []
+        #else
+        let chirality: AnchoringComponent.Target.Chirality =
+            self == .left ? .left : .right
+
+        let middleFingerTip = AnchorEntity(
+            .hand(chirality, location: .joint(for: .middleFingerTip)),
+            trackingMode: .continuous
+        )
+
+        let palm = AnchorEntity(
+            .hand(chirality, location: .palm),
+            trackingMode: .continuous
+        )
+
+        return [middleFingerTip, palm]
+        #endif
+    }
 }

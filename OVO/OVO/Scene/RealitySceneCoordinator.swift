@@ -91,7 +91,15 @@ final class RealitySceneCoordinator {
             yaruRoot: yaruRoot
         )
         characterController.soundEffectVolume = appModel.soundEffectVolume
-        
+
+        // bobbing은 매 프레임 사인 곡선으로 구동한다 (손 인터랙션 여부와 무관)
+        let bobbingSubscription = content.subscribe(
+            to: SceneEvents.Update.self
+        ) { [weak self] event in
+            self?.characterController.updateBobbing(deltaTime: event.deltaTime)
+        }
+        eventSubscriptions.append(bobbingSubscription)
+
         guard appModel.canUseHandInteraction else {
             print("손 추적 권한이 없어 상호작용 시스템을 시작하지 않습니다.")
             return
@@ -102,8 +110,9 @@ final class RealitySceneCoordinator {
         // 핸드 트래커와 연결 후 마커 배치
         let handMarkers = handTrackingSystem.makeHandMarkers()
 
-        content.add(handMarkers.left.anchor)
-        content.add(handMarkers.right.anchor)
+        for anchor in handMarkers.left.allAnchors + handMarkers.right.allAnchors {
+            content.add(anchor)
+        }
 
         // 디버그 마커가 존재할 경우 배치
         let debugMarker: ModelEntity?
@@ -147,6 +156,16 @@ final class RealitySceneCoordinator {
             // 약한 참조로 메모리 순환 참조 방지
             isTouchDisabled: { [weak self] hand in
                 self?.characterController.isTouchDisabled(for: hand) ?? false
+            },
+            // 쓰다듬기 반응 중(종료 유예 포함)에는 터치(찌르기) 판정 자체를 막는다
+            isPokeSuppressed: { [weak self] in
+                self?.characterController.isPokeSuppressed() ?? false
+            },
+            // 손-표면 최소 거리로 bobbing 진폭을 조절한다
+            onHandProximity: { [weak self] minSurfaceDistance in
+                self?.characterController.updateHandProximity(
+                    minSurfaceDistance: minSurfaceDistance
+                )
             }
         ) { [weak self] event in
             // 접촉 이벤트와 캐릭터 컨트롤러 연결
