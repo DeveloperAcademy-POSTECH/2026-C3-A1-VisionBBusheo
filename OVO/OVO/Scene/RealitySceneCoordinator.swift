@@ -5,12 +5,11 @@ import RealityKitContent
 
 final class RealitySceneCoordinator {
     
-    /// 반복 재생 중 컨트롤러가 교체돼도 gain을 적용할 수 있도록 감싸는 박스
     private final class LoopingAudio {
         var controller: AudioPlaybackController
         var gain: Double
         var isStopped = false
-        var pendingWork: DispatchWorkItem? /// 예약된 crossfade 취소용
+        var pendingWork: DispatchWorkItem?
         init(controller: AudioPlaybackController, gain: Double) {
             self.controller = controller
             self.gain = gain
@@ -25,6 +24,7 @@ final class RealitySceneCoordinator {
     private let touchSystem = CharacterTouchSystem()
     // 캐릭터 반응 처리
     private let characterController = CharacterController()
+    
     
     // MARK: - 음향 어떤 모드로 할지
     private enum PositionalMode { case ambient, spatial }

@@ -28,12 +28,10 @@ struct ImmersiveView: View {
                     if let house = try? await Entity(named: SceneConfig.fullSceneName, in: realityKitContentBundle) {
                         house.position = SceneConfig.fullScenePosition
                         house.components.set(OpacityComponent(opacity: 0))
-                        content.add(house) // 트리에는 미리 추가
+                        content.add(house)
                         
-                        // MARK: - loading이 무거워 main thread 막아 매끄럽지 않음?
                         fullHouse = house
                         
-
                         if let sign = house.findEntity(named: SceneConfig.fullyImmersiveSignName) {
                             islandController.configureFullSign(sign)
                             
@@ -64,7 +62,7 @@ struct ImmersiveView: View {
                     let showingFull = appModel.immersionLevel == .full
                     
                     if showingFull {
-                        if !appModel.didPositionFullScene {                  // ← 진입 시 1회만
+                        if !appModel.didPositionFullScene {
                             appModel.didPositionFullScene = true
                             worldPositionProvider.reposition(
                                 house,
@@ -74,7 +72,7 @@ struct ImmersiveView: View {
                         house.fadeOpacity(to: 1, duration: 0.5)
                         sceneCoordinator.setupSceneAudio(in: house, appModel: appModel)
                     } else {
-                        appModel.didPositionFullScene = false               // ← 나갈 때 리셋
+                        appModel.didPositionFullScene = false
                         sceneCoordinator.stopSceneAudio()
                         house.fadeOpacity(to: 0, duration: 0.6)
                     }
@@ -102,7 +100,7 @@ struct ImmersiveView: View {
             )
                 .environment(appModel)
             
-        } // ZStack
+        } 
         .onAppear {
             appModel.isShowingFull = false
             appModel.enterImmersiveExperience()

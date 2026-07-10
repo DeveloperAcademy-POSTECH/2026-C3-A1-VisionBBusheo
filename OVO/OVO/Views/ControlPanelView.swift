@@ -7,7 +7,7 @@ struct ControlPanelView: View {
     @State private var isTransitioning = false
     @State private var transitionTask: Task<Void, Never>?
 
-    private let buttonPanelWidth: CGFloat = 140  // 92
+    private let buttonPanelWidth: CGFloat = 140
     private let contentPanelWidth: CGFloat = 600
     private let contentPanelHeight: CGFloat = 600
     private let gap: CGFloat = 20
@@ -35,7 +35,7 @@ struct ControlPanelView: View {
     }
 
     private var controlButtons: some View {
-        VStack(spacing: 50) {  // 12
+        VStack(spacing: 50) {
             ControlPanelIconButton(
                 imageName: "Home",
                 accessibilityLabel: "Full",
@@ -118,25 +118,6 @@ struct ControlPanelView: View {
             withAnimation(.easeIn(duration: 0.35)) { isTransitioning = false }
             }
     }
-    
-//    private func transitionImmersionLevel() {
-//        appModel.selectedMode = nil
-//        Task { @MainActor in
-//                withAnimation(.easeOut(duration: 0.25)) {
-//                    isTransitioning = true
-//                }
-//
-//                try? await Task.sleep(for: .milliseconds(250))
-//
-//                appModel.immersionLevel = appModel.immersionLevel == .mixed ? .full: .mixed
-//
-//                try? await Task.sleep(for: .milliseconds(250))
-//
-//                withAnimation(.easeIn(duration: 0.25)) {
-//                    isTransitioning = false
-//                }
-//            }
-//    }
 
     private func togglePanel(_ mode: AppModel.ControlMode) {
         if appModel.selectedMode == mode {
@@ -155,8 +136,8 @@ private struct ControlPanelIconButton: View {
     var isDisabled: Bool = false
     let action: () -> Void
 
-    private let buttonSize: CGFloat = 120  // 60
-    private let iconSize: CGFloat = 80  // 44
+    private let buttonSize: CGFloat = 120
+    private let iconSize: CGFloat = 80
 
     var body: some View {
         Button {

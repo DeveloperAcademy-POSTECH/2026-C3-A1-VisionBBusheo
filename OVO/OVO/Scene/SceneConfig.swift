@@ -5,7 +5,7 @@ import Foundation
 import InteractionCore
 
 enum SceneConfig {
-    static let characterEntityName = "ovo" // character
+    static let characterEntityName = "ovo"
     static let fullyImmersiveSignName = "full_sign"
     
     // 시연용 플래그
@@ -47,7 +47,7 @@ enum SceneConfig {
     static let islandRootEntityName = "IslandRootEntity"
     static let islandVisualRootName = "IslandVisualRoot"
     static let islandPanelAnchorName = "IslandPanelAnchor"
-    static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5] // 수정 필요
+    static let islandPosition:  SIMD3<Float> = [0.8, 1.2, -2.5]
     static let islandModelScale: SIMD3<Float> = [0.01, 0.01, 0.01]
     static let fullIslandModelYaw: Float = -0.4548707
     static let islandPanelOffset: SIMD3<Float> = [0.6, 0, 0]
