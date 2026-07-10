@@ -105,27 +105,6 @@ enum YaruAction {
     }
 
     var soundNames: [String] {
-        soundNames(usesAltTouchSound: false)
-    }
-
-    func soundNames(usesAltTouchSound: Bool) -> [String] {
-        if usesAltTouchSound {
-            switch self {
-            case .pulse:
-                return AnimationConfig.altTouchPulseSoundNames
-            case .spin:
-                return AnimationConfig.altTouchSpinSoundNames
-            case .jumpSpin:
-                return AnimationConfig.altTouchJumpSpinSoundNames
-            case .headSpin:
-                return AnimationConfig.altTouchHeadSpinSoundNames
-            case .angry:
-                return AnimationConfig.altTouchAngrySoundNames
-            default:
-                break
-            }
-        }
-
         switch self {
         case .spin:
             return AnimationConfig.yaruSpinSoundNames

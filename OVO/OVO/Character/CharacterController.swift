@@ -36,7 +36,6 @@ final class CharacterController {
     var petLevel: Int = 1
     var glideRunID = 0
     var soundEffectVolume: Double = 80
-    var isAltTouchSoundEnabled = false
     var billboard = BillboardComponent()
 
     private let behaviorTracker = CharacterBehaviorTracker()

@@ -127,7 +127,7 @@ extension CharacterController {
             self.activeYaruActionPose = pose
 
             self.playYaruActionSound(
-                from: action.soundNames(usesAltTouchSound: self.isAltTouchSoundEnabled),
+                from: action.soundNames,
                 label: action.name
             )
             await animation(pose)
