@@ -7,7 +7,7 @@ import ARKit
 class AppModel {
     let splashWindowID = "splash"
     let mainWindowID = "main"
-    let immersiveSpaceID = "ImmersiveSpace"  // show, hide immersive 할떄 필요한 id?
+    let immersiveSpaceID = "ImmersiveSpace"
     
     enum ImmersionLevel {
         case mixed, full

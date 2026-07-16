@@ -10,17 +10,13 @@ final class WorldPositionProvider {
     private let worldTracking = WorldTrackingProvider()
     private var isRunning = false
 
-    /// world tracking 시작 (앱 생애 1회 호출로 충분)
+    /// world tracking 시작
     func start() async {
         guard !isRunning else { return }
-        guard WorldTrackingProvider.isSupported else {
-            print("[World] WorldTrackingProvider 미지원")
-            return
-        }
+        guard WorldTrackingProvider.isSupported else {  return  }
         do {
             try await session.run([worldTracking])
             isRunning = true
-            print("[World] world tracking 시작")
         } catch {
             print("[World] 시작 실패: \(error)")
         }
@@ -37,12 +33,10 @@ final class WorldPositionProvider {
     /// 높이(y)는 모델 기준(defaultPosition.y)을 유지해 반구 바닥이 흔들리지 않게 함.
     func reposition(_ entity: Entity, defaultPosition: SIMD3<Float>) {
         guard let transform = currentDeviceTransform() else {
-            print("[World] 디바이스 위치 못 구함 → 기본 위치 사용")
             entity.position = defaultPosition
             return
         }
         let devicePos = transform.columns.3
         entity.position = SIMD3<Float>(devicePos.x, defaultPosition.y, devicePos.z)
-        print("[World] full 씬 재배치: \(entity.position)")
     }
 }

@@ -41,7 +41,6 @@ final class FloatingIslandController {
         configureHoverInteraction(for: mixed)
         configureHoverInteraction(for: full)
 
-        // 초기 상태는 fade 없이 즉시 적용 (실제 mode 전환 때만 updateMode에서 fadeOpacity로 부드럽게 전환)
         mixed.components.set(OpacityComponent(opacity: isShowingFull ? 0 : 1))
         full.components.set(OpacityComponent(opacity: isShowingFull ? 1 : 0))
         setInteractive(mixed, isInteractive: !isShowingFull)
@@ -71,8 +70,6 @@ final class FloatingIslandController {
         let showing = isShowingFull ? fullIslandModel : mixedIslandModel
         let hiding = isShowingFull ? mixedIslandModel : fullIslandModel
 
-        /// house와 동일하게 isEnabled를 항상 true로 유지하고 opacity로만 표시 여부를 제어해,
-        /// isEnabled 최초 토글 시점에 렌더링 리소스가 준비되며 생기는 깜빡임을 방지
         showing.fadeOpacity(to: 1, duration: 0.5)
         setInteractive(showing, isInteractive: true)
 
@@ -88,12 +85,6 @@ final class FloatingIslandController {
         } else {
             entity.components.remove(InputTargetComponent.self)
         }
-    }
-    
-    func debugPrintState() { // for dubugging
-        print("🏝 mixedIslandModel: \(String(describing: mixedIslandModel))")
-        print("🏝 mixedIslandModel.isEnabled: \(mixedIslandModel?.isEnabled ?? false)")
-        print("🏝 mixedIslandModel.parent: \(String(describing: mixedIslandModel?.parent))")
     }
 
     func updateControlPanelPosition() {
